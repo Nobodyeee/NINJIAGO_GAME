@@ -1,0 +1,80 @@
+<div id="mech-tools">
+ <div class="mech-row">
+  <button id="edit-open" class="primary">机关编辑</button>
+ </div>
+ <div id="mech-list"></div>
+ <button id="edit-backup" hidden>导出已保存的机关</button>
+ <p id="mech-result" role="status"></p>
+</div>
+<div id="mech-editor" hidden>
+ <div class="mech-row">
+  <select id="edit-library" aria-label="切换已保存的机关"></select>
+  <button id="edit-delete" hidden>删除</button>
+  <button id="edit-exit">退出</button>
+ </div>
+ <div class="mech-section">
+  <div class="mech-heading"><b>1　选择当前动作的零件</b><button id="edit-undo" title="Ctrl + Z">撤销</button><button id="edit-clear">清空</button></div>
+  <p>左键点选，再点取消。按住 Alt 点选可隐藏遮挡。一个动作组可以包含多个动作。</p>
+  <div id="edit-parts"></div>
+  <div class="mech-row"><button id="edit-focus">聚焦</button><button id="edit-only">只看所选</button><button id="edit-hide">隐藏遮挡</button><button id="edit-show">恢复显示</button></div>
+ </div>
+ <div class="mech-section">
+  <div class="mech-heading"><b>2　指定转轴</b>
+   <select id="edit-snap" aria-label="取点方式"><option value="surface">点击表面</option><option value="center">零件中心</option><option value="ring">吸附圆心</option></select>
+  </div>
+  <div class="mech-row"><button id="edit-a">取轴心 A</button><button id="edit-b">取方向点 B</button></div>
+  <div class="mech-row" id="edit-axes">
+   <button data-axis="x">X 左右</button><button data-axis="y">Y 竖直</button><button data-axis="z">Z 前后</button><button data-axis="ab">A → B</button>
+  </div>
+  <details id="edit-fine">
+   <summary>微调装配原位坐标（X、Y、Z，单位为格）</summary>
+   <div class="mech-row" id="edit-point-a">A</div>
+   <div class="mech-row" id="edit-point-b">B</div>
+  </details>
+ </div>
+ <div class="mech-section">
+  <div class="mech-heading"><b>2　当前动作</b><output id="edit-readout">0°</output><button id="edit-zero">归零</button></div>
+  <input id="edit-slide" type="range" min="-360" max="360" step="1" value="0" aria-label="试转角度">
+  <div class="mech-row mech-action-basic">
+   <select id="edit-type" aria-label="动作类型"><option value="toggle">按组播放</option><option value="spin">逐次累加</option><option value="continuous">无极调节</option></select>
+   <select id="edit-transform" aria-label="变换类型"><option value="rotate">旋转</option><option value="translate">平移</option></select>
+   <label id="edit-angle-wrap"><input id="edit-angle" type="number" min="-360" max="360" step="1" value="90" aria-label="动作角度"><span id="edit-angle-unit">°</span></label>
+   <label id="edit-distance-wrap" hidden><input id="edit-distance" type="number" min="-100" max="100" step=".05" value="4" aria-label="平移距离">格</label>
+  </div>
+  <div class="mech-row mech-action-controls">
+   <span id="edit-range-wrap" hidden class="mech-inline">范围 <input id="edit-min" type="number" step=".05" aria-label="最小范围"> 至 <input id="edit-max" type="number" step=".05" aria-label="最大范围"></span>
+   <label id="edit-unbounded-wrap" hidden class="mech-inline"><input id="edit-unbounded" type="checkbox" aria-label="不限旋转角度">不限角度</label>
+   <button id="edit-reverse">反向</button><button id="edit-try">试转</button>
+  </div>
+  <div id="edit-coupling-wrap" class="mech-coupling" hidden>
+   <div class="mech-row">
+    <select id="edit-coupling-mode" aria-label="配合方式"><option value="none">配合方式：无</option><option value="sync-rotate">配合方式：同步旋转</option><option value="rotate-translate">配合方式：旋转转直线</option></select>
+    <select id="edit-coupling-source" aria-label="配合主动动作"><option value="">选择主动动作</option></select>
+   </div>
+   <div id="edit-coupling-sync-wrap" class="mech-row" hidden><label class="mech-inline">减速比 <input id="edit-coupling-ratio" type="number" min="-100" max="100" step=".01" value="1" aria-label="减速比"></label><small>输入 2 表示从动转半圈</small></div>
+   <div id="edit-coupling-linear-wrap" class="mech-row" hidden><label class="mech-inline">圆周 <input id="edit-coupling-circumference" type="number" min="-1000" max="1000" step=".01" value="0" aria-label="配合圆周"> 格</label><button id="edit-coupling-circle" type="button">使用已识别圆周</button></div>
+   <small>用「吸附圆心」取轴心 A 时，会自动记录所选圆圈的圆周。拖动主动端或从动端都会按配合关系联动。</small>
+  </div>
+ </div>
+ <div class="mech-section">
+  <div class="mech-heading"><b>3　加入动作组</b><button id="edit-add-action">添加当前动作</button></div>
+  <div id="edit-action-list"></div>
+  <div class="mech-row"><input id="edit-action-name" maxlength="36" placeholder="当前动作名称，例如卷帘门" aria-label="当前动作名称"><label class="mech-inline">第 <input id="edit-step" type="number" min="1" max="99" step="1" value="1" aria-label="动作步骤"> 步</label><label class="mech-inline">等待 <input id="edit-delay" type="number" min="0" max="60000" step="50" value="0" aria-label="动作等待毫秒"> ms</label></div>
+  <p>同一步的动作同时执行。编辑后续步骤时，模型会先显示前几步完成后的位置，转轴随零件移动。归零仅重置当前步骤。</p>
+  </div>
+  <div class="mech-section">
+  <div class="mech-heading"><b>4　动作组设置</b></div>
+  <div class="mech-row"><input id="edit-name" maxlength="36" placeholder="动作组名称，例如广告牌" aria-label="动作组名称"><select id="edit-trigger" aria-label="动作组触发方式"><option value="part">点击绑定零件</option><option value="both">点击零件或动作组按钮</option><option value="button">仅点击动作组按钮</option></select></div>
+  <div class="mech-row" id="edit-playback-wrap">
+   <label for="edit-playback">播放方式</label>
+   <select id="edit-playback" aria-describedby="edit-playback-help"><option value="alternate">往返开合</option><option value="once">单次正放</option></select>
+  </div>
+  <p id="edit-playback-help"></p>
+  <div class="mech-row"><button id="edit-save" class="primary">保存并启用动作组</button></div>
+  <p role="status" id="edit-help"></p>
+  <div class="mech-row"><button id="edit-export" title="包含已保存的机关和未完成的选件草稿">导出 JSON</button><button id="edit-import">导入 JSON</button></div>
+  <input type="file" hidden id="edit-file" accept=".json,application/json">
+  <p id="edit-storage">保存在本浏览器。换页面或分享前请导出。</p>
+ </div>
+</div>
+<div id="mech-box" hidden></div>

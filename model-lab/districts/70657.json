@@ -1,0 +1,49 @@
+{
+  "code": "70657",
+  "title": "码头",
+  "english": "DOCKS",
+  "stud": 0.32,
+  "footprint": [
+    48,
+    32
+  ],
+  "boards": [
+    [
+      [
+        -24.0,
+        -16.0
+      ],
+      [
+        8.0,
+        16.0
+      ]
+    ],
+    [
+      [
+        8.0,
+        -16.0
+      ],
+      [
+        24.0,
+        16.0
+      ]
+    ]
+  ],
+  "parts": 3460,
+  "triangles": 1641413,
+  "groups": {
+    "source-5": 708,
+    "source-1": 1627,
+    "source-6": 10,
+    "source-3": 65,
+    "source-4": 705,
+    "source-7": 334,
+    "source-2": 11
+  },
+  "source": "https://mocs.app/get/ugj7cbxj_70657",
+  "view": [
+    0.4,
+    0.46,
+    1
+  ]
+}

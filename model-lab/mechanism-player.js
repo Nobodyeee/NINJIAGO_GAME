@@ -1,0 +1,321 @@
+// Shared by the standalone model and the action group editor.
+// Pivots are stored in studs in the assembled model.
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight}){
+ let actions=[],runtimeGroups=[],dragState=null;
+ const byPart=new Map();
+ const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
+ const original=new Map(),parentAtRest=new Map();
+ model.updateMatrixWorld(true);
+ for(const p of parts.values()){
+  original.set(p,{position:p.position.clone(),quaternion:p.quaternion.clone(),material:p.material});
+  if(!parentAtRest.has(p.parent)){
+   const transform=model.matrixWorld.clone().invert().multiply(p.parent.matrixWorld);
+   parentAtRest.set(p.parent,{toModel:transform,toLocal:transform.clone().invert()});
+  }
+ }
+ // A step is expressed in the assembled frame. Post-multiplying it onto each
+ // brick's earlier motion carries both the hinge point and its direction.
+ // E.g. cover = lift * turn * open, binding = lift * turn.
+ function appendMotion(frames,action,value){
+  if(!value)return;
+  const direction=directionOf(action);
+  if(!direction)return; // incomplete editor draft
+  const axis=V(...direction),motion=new T.Matrix4();
+  if(action.transform==='translate'){
+   motion.makeTranslation(axis.multiplyScalar(value*unit));
+  }else{
+   const pin=V(...action.pivot).multiplyScalar(unit);
+   motion.makeRotationAxis(axis,T.MathUtils.degToRad(value));
+   const rotatedPin=pin.clone().applyMatrix4(motion);
+   motion.setPosition(pin.sub(rotatedPin));
+  }
+  for(const ref of action.refs){
+   const before=frames.get(ref);
+   frames.set(ref,before?before.clone().multiply(motion):motion);
+  }
+ }
+ // Keep simultaneous actions in their original application order (rightmost
+ // matrix first). Do not reorder the stored actions or coupling indices.
+ const poseOrder=list=>list.slice().reverse().sort((a,b)=>a.step-b.step);
+ const amount=a=>a.transform==='translate'?Number(a.distance||0):Number(a.angleDeg||0);
+ function motionFrames(list){
+  const frames=new Map();
+  for(const a of list)appendMotion(frames,a,a.current);
+  return frames;
+ }
+ function pose(frames=motionFrames(actions)){
+  for(const [p,rest] of original){
+   p.position.copy(rest.position);p.quaternion.copy(rest.quaternion);
+  }
+  const local=new T.Matrix4(),rotation=new T.Quaternion();
+  for(const [ref,frame] of frames){
+   const p=parts.get(ref),{toLocal,toModel}=parentAtRest.get(p.parent);
+   local.multiplyMatrices(toLocal,frame).multiply(toModel);
+   p.position.applyMatrix4(local);
+   p.quaternion.premultiply(rotation.setFromRotationMatrix(local));
+  }
+ }
+ function moved(){return actions.some(a=>a.frame||a.current!==0)||!!dragState}
+ function cancelDrag(){
+  if(!dragState)return;
+  controls.enabled=true;
+  dragState=null;
+  const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
+  render();
+ }
+ function restToWorldFor(refs,frames){
+  const parent=parts.get(refs?.[0])?.parent||model;
+  const matrix=parent.matrixWorld.clone();
+  const record=parentAtRest.get(parent);
+  if(parent!==model&&record)matrix.multiply(record.toLocal);
+  const carried=frames.get(refs[0]);
+  if(carried)matrix.multiply(carried);
+  return matrix;
+ }
+ const dragRaycaster=new T.Raycaster();
+ function coupledDelta(coupling,delta){
+  if(coupling?.mode==='sync-rotate')return delta/Number(coupling.ratio||1);
+  if(coupling?.mode==='rotate-translate')return delta*Number(coupling.circumference||0)/360;
+  return 0;
+ }
+ function uncoupledDelta(coupling,delta){
+  if(coupling?.mode==='sync-rotate')return delta*Number(coupling.ratio||1);
+  if(coupling?.mode==='rotate-translate'){
+   const circumference=Number(coupling.circumference||0);
+   return circumference?delta*360/circumference:0;
+  }
+  return 0;
+ }
+ function limitCoupledValue(action,value){
+  return action.unbounded?value:Math.max(action.minValue,Math.min(action.maxValue,value));
+ }
+ // Propagate in both directions so either end of a linkage can be dragged.
+ // The configured source remains the reference for the ratio or circumference.
+ function propagateCoupling(group,driver,starts){
+  const queue=[driver],seen=new Set();
+  while(queue.length){
+   const current=queue.shift();
+   if(!current||seen.has(current.order))continue;
+   seen.add(current.order);
+   const base=starts.get(current)??current.current;
+   const delta=current.current-base;
+   for(const follower of group.actions){
+    const coupling=follower.coupling;
+    if(!coupling||Number(coupling.source)!==current.order)continue;
+    const followerBase=starts.get(follower)??follower.current;
+    follower.current=limitCoupledValue(follower,followerBase+coupledDelta(coupling,delta));
+    queue.push(follower);
+   }
+   const upstream=current.coupling;
+   const source=upstream&&group.actions[Number(upstream.source)];
+   if(source&&source!==current){
+    const sourceBase=starts.get(source)??source.current;
+    source.current=limitCoupledValue(source,sourceBase+uncoupledDelta(upstream,delta));
+    queue.push(source);
+   }
+  }
+ }
+ function screenRay(e){
+  const canvas=document.querySelector('canvas');
+  const rect=canvas.getBoundingClientRect();
+  const point=new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
+  dragRaycaster.setFromCamera(point,camera);
+  return dragRaycaster.ray.clone();
+ }
+ function axisLineParam(line,origin,axis,fallback){
+  const d=axis.dot(line.direction),r=origin.clone().sub(line.origin),b=axis.dot(r),c=line.direction.dot(r),den=1-d*d;
+  return den>.0001?(d*c-b)/den:axis.dot(fallback.clone().sub(origin));
+ }
+ function findContinuous(hit){
+  const groups=byPart.get(hit?.part)||[];
+  for(const group of groups){
+   const action=group.actions.find(a=>a.type==='continuous'&&a.refs.includes(Number(hit.part.userData.ref)));
+   if(action)return {group,action};
+  }
+  return null;
+ }
+ function dragStart(hit,e){
+  if(e.button!==0||!hit)return false;
+  const found=findContinuous(hit);
+  if(!found)return false;
+  if(!found.action.pivot)return false;
+  if(!directionOf(found.action))return false;
+  model.updateMatrixWorld(true);
+  const {group,action}=found;
+  const prior=actions.filter(a=>a.group.index<group.index||a.group===group&&a.step<action.step);
+  const matrix=restToWorldFor(action.refs,motionFrames(prior));
+  const pivot=V(...action.pivot).multiplyScalar(unit).applyMatrix4(matrix);
+  const axis=V(...directionOf(action)).transformDirection(matrix).normalize();
+  const line=screenRay(e);
+  if(action.transform==='translate'){
+   dragState={id:e.pointerId,action,group,kind:'translate',origin:pivot,axis,startParam:axisLineParam(line,pivot,axis,hit.point),baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
+  }else{
+   const fallback=hit.point.clone().sub(pivot).projectOnPlane(axis);
+   if(fallback.lengthSq()<1e-8)return false;
+   const plane=new T.Plane().setFromNormalAndCoplanarPoint(axis,pivot);
+   const point=line.intersectPlane(plane,V())||hit.point.clone();
+   const startVec=point.sub(pivot).projectOnPlane(axis);
+   if(startVec.lengthSq()<1e-8)return false;
+   dragState={id:e.pointerId,action,group,kind:'rotate',origin:pivot,axis,startVec:startVec.normalize(),baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
+  }
+  controls.enabled=false;
+  highlightAction(group);
+  const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='grabbing';
+  render();
+  return true;
+ }
+ function dragMove(e){
+  if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
+  if(!(e.buttons&1)){dragEnd(e);return true}
+  const state=dragState,line=screenRay(e),action=state.action;
+  let value=state.baseValue;
+  if(state.kind==='translate'){
+   value+= (axisLineParam(line,state.origin,state.axis,state.origin)-state.startParam)/unit;
+  }else{
+   const plane=new T.Plane().setFromNormalAndCoplanarPoint(state.axis,state.origin);
+   const point=line.intersectPlane(plane,V());
+   if(!point)return true;
+   const current=point.sub(state.origin).projectOnPlane(state.axis);
+   if(current.lengthSq()<1e-8)return true;
+   const angle=Math.atan2(state.axis.dot(state.startVec.clone().cross(current)),state.startVec.dot(current));
+   value+=T.MathUtils.radToDeg(angle);
+  }
+  if(!action.unbounded)value=Math.max(action.minValue,Math.min(action.maxValue,value));
+  action.current=value;
+  propagateCoupling(state.group,action,state.starts);
+  pose();render();
+  return true;
+ }
+ function dragEnd(e){
+  if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
+  controls.enabled=true;
+  dragState=null;
+  const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
+  render();
+  return true;
+ }
+ function dragCancel(){cancelDrag()}
+ function reset(){
+  for(const a of actions){
+   cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
+  }
+  cancelDrag();
+  for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
+  pose();
+ }
+ function play(group){
+  if(group.draggable)return;
+  const list=group.actions;
+  const once=group.playbackMode==='once';
+  if(once&&list.some(x=>x.frame))return;
+  clearHighlight();
+  for(const x of list)cancelAnimationFrame(x.frame);
+  // A one-shot group holds its final pose until the next trigger. Rewind
+  // only this group's values, leaving the other mechanisms where they are.
+  if(once){
+   for(const x of list)x.current=0;
+   pose();render();
+  }
+  const hasToggle=!once&&list.some(x=>x.type==='toggle');
+  const closing=hasToggle&&group.open;
+  const ordered=[...list].sort((a,b)=>a.step-b.step||a.order-b.order);
+  if(closing)ordered.reverse();
+  const steps=[];
+  for(const x of ordered){
+   let bucket=steps.find(s=>s.step===x.step);
+   if(!bucket){bucket={step:x.step,items:[],delay:0};steps.push(bucket)}
+   bucket.items.push(x);bucket.delay=Math.max(bucket.delay,Number(x.delayMs||0));
+  }
+  const schedule=new Map();let cursor=0;
+  for(const bucket of steps){
+   cursor+=bucket.delay;
+   for(const x of bucket.items)schedule.set(x,cursor);
+   cursor+=450;
+  }
+  const start=new Map(list.map(x=>[x,x.current]));
+  const end=new Map(list.map(x=>[x,x.type==='spin'?x.current+amount(x):closing?0:amount(x)]));
+  const begin=performance.now();
+  group.button?.setAttribute('aria-busy','true');
+  function tick(now){
+   let done=true;
+   for(const x of list){
+    const f=Math.min(1,Math.max(0,(now-begin-schedule.get(x))/450));
+    const s=f*f*(3-2*f);
+    x.current=start.get(x)+(end.get(x)-start.get(x))*s;
+    if(f<1)done=false;
+    if(f===1&&x.type==='spin'&&x.transform==='rotate')x.current%=360;
+   }
+   pose();render();
+   const next=done?0:requestAnimationFrame(tick);
+   for(const x of list)x.frame=next;
+   if(!next){
+    group.open=hasToggle&&!closing;
+    group.button?.removeAttribute('aria-busy');
+    updatePanel();
+   }
+  }
+  const first=requestAnimationFrame(tick);
+  for(const x of list)x.frame=first;
+  updatePanel();
+ }
+ function setGroups(saved){
+  reset();byPart.clear();actions=[];
+  runtimeGroups=saved.map((item,index)=>{
+   const group={...item,open:false,index,actions:[]};
+   for(const [order,itemAction] of item.actions.entries()){
+    const a={...itemAction,group,order,current:0,frame:0};
+    group.actions.push(a);
+    for(const ref of a.refs){
+     const p=parts.get(ref);if(!p||group.triggerMode==='button')continue;
+     if(!byPart.has(p))byPart.set(p,[]);
+     if(!byPart.get(p).includes(group))byPart.get(p).push(group);
+    }
+   }
+   actions.push(...poseOrder(group.actions));
+   group.draggable=group.actions.some(a=>a.type==='continuous');
+   return group;
+  });
+  return runtimeGroups;
+ }
+ function directionOf(d){
+  if(!d.pivot)return null;
+  if(d.direction!=='ab')return axes[d.direction];
+  if(!d.b)return null;
+  const line=V(...d.b).sub(V(...d.pivot));
+  return line.length()>.0001?line.normalize().toArray():null;
+ }
+ const tints=new Map();
+ function shade(p,style){
+  const mat=original.get(p).material;
+  if(!style){p.material=mat;return}
+  const id=mat.uuid+style;
+  if(!tints.has(id)){
+   const copy=mat.clone();
+   copy.emissive.setHex(0x6ee7c2);
+   copy.color.lerp(copy.emissive,.58);copy.emissiveIntensity=.34;
+   copy.opacity=1;copy.transparent=false;copy.depthWrite=true;
+   tints.set(id,copy);
+  }
+  p.material=tints.get(id);
+ }
+ let actionHot=null;
+ function clearActionHighlight(){
+  if(!actionHot)return;
+  const refs=new Set(actionHot.actions.flatMap(a=>a.refs));
+  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,null);
+  actionHot=null;
+  render();
+ }
+ function highlightAction(group){
+  if(actionHot===group)return;
+  clearActionHighlight();
+  if(!group)return;
+  actionHot=group;
+  const refs=new Set(group.actions.flatMap(a=>a.refs));
+  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,'mechanism');
+  render();
+ }
+ return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,highlightAction,clearActionHighlight,
+  get dragging(){return !!dragState},actionFor:p=>byPart.get(p)?.[0],setGroups,byPart,
+  directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
+}

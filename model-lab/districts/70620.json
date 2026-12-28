@@ -1,0 +1,17 @@
+{
+  "code": "70620",
+  "title": "城市",
+  "english": "CITY",
+  "stud": 0.32,
+  "footprint": [
+    32,
+    32
+  ],
+  "parts": 4756,
+  "triangles": 2373516,
+  "view": [
+    0.76,
+    0.44,
+    1
+  ]
+}

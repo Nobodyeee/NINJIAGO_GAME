@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>街景拼接</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#143f39;font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:#f9faf4}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{cursor:pointer;font:inherit;font-weight:600;color:inherit;border:1px solid #c8d7cd;background:#fffffff0;border-radius:9px;padding:8px 14px;white-space:nowrap}
+button:hover:enabled,button.active{background:#165c51;color:#fff;border-color:#165c51}
+button:disabled{opacity:.38;cursor:default}
+header,footer,.row,.controls{display:flex;gap:8px;align-items:center}
+header{justify-content:space-between;gap:14px;padding:12px 2.5vw;border-bottom:1px solid #d2e1d8}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.045em;margin:0}
+#summary,#sizes{font-size:12px;color:#466a60;white-space:nowrap}
+.meta{display:flex;gap:9px;margin-top:5px}
+#sizes{padding-left:9px;border-left:1px solid #c1d4cd}
+main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 54% 33%,#fcfcf5,#dfedeb 73%,#d0e1de)}
+#scene,#guide,#float{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#scene{cursor:grab}
+#guide,#float{pointer-events:none}
+#float{opacity:.83;will-change:transform}
+#float[hidden]{display:none}
+#guide polygon{fill:#239a753b;stroke:#0a8966;stroke-width:2.6;stroke-linejoin:round}
+#guide path{stroke:#117b63;stroke-width:2.3;fill:transparent;stroke-linejoin:round}
+#guide .moving{fill:#e6ae5c26;stroke:#ad6c22;stroke-dasharray:7 5}
+#guide .hint{fill:#ffffff10;stroke:#1d695eb5;stroke-width:1.6;stroke-dasharray:5 5}
+#guide .selected{fill:none;stroke:#0f705f;stroke-width:1.75;stroke-opacity:.7}
+#guide polygon:last-child:not(.hint):not(.selected){fill:#1fa98542;stroke:#086149;stroke-width:3}
+#tools{position:absolute;right:2.5vw;top:14px}
+#tools button{font-size:13px}
+#loading,#status{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#fffffff0;padding:9px 18px;border-radius:10px;box-shadow:0 3px 12px #2043390d;max-width:96%;width:max-content}
+#status{bottom:12px;color:#355751;font-size:13px}
+#status.bad{color:#8b4223}
+#status.ok{background:#115a4d;color:white}
+#loading{top:45%}#loading:empty{display:none}
+footer{gap:20px;padding:13px 2.5vw 15px;border-top:1px solid #cfdfd6;justify-content:center}
+#rack{display:flex;gap:9px;flex:1;max-width:1000px;min-width:0}
+.tile{display:flex;align-items:center;justify-content:flex-start;text-align:left;flex:1;min-width:0;gap:10px;line-height:1.35;padding:6px 9px 6px 6px;cursor:grab;touch-action:none;overflow:hidden}
+.tile img{width:clamp(38px,4.3vw,60px);height:60px;object-fit:cover;border-radius:5px;pointer-events:none}
+.tile b{display:block;font-size:16px}
+.tile small{display:block;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:4px}
+.tile[aria-pressed=true]{box-shadow:0 0 0 1px #175e53;border-color:#175e53;background:#e0f2e9}
+.tile.out{border-style:dashed}.tile.out img{opacity:.45}
+.tile:hover:enabled{color:#143f39;background:#e5efea}
+body.dragging,body.dragging #scene,body.dragging button{cursor:grabbing}
+#edit{display:grid;grid-template-columns:auto auto;gap:6px}
+#edit div{grid-column:1/-1;font-weight:600;font-size:13px}
+#edit button{font-size:13px}
+#drop{display:none;font-weight:600;padding:10px 15px;border:1px dashed #986147;color:#89452a;border-radius:10px;pointer-events:none}
+.removable #drop{display:block}.removable #edit{display:none}
+.over{background:#f8e4d7}
+@media(max-width:960px){
+ header{padding:9px 14px}h1{font-size:19px}button{font-size:12px;padding:8px 10px}
+ footer{gap:12px;padding:9px 14px}#rack{gap:6px}.tile{padding:5px;flex-direction:column;align-items:center;gap:2px;text-align:center}
+ .tile b{font-size:13px}.tile small{margin-top:0}.tile img{height:47px;width:53px}#tools{top:9px;right:10px}
+}
+@media(max-width:650px){
+ header{flex-wrap:wrap;gap:6px;padding:8px 10px}header>div:first-child{display:flex;gap:12px;align-items:center;width:100%}.meta{margin-top:0}
+ .controls{width:100%;gap:5px}.controls button{flex:1;padding:6px}
+ footer{flex-wrap:wrap;gap:7px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+ #rack{flex-basis:100%}.tile img{height:45px;width:100%;object-fit:contain}.tile small{font-size:10px}
+ #edit{display:flex;align-items:center;width:100%}#edit div{flex:1}#drop{width:100%;text-align:center;padding:7px}
+ #status{font-size:12px;padding:6px 11px;bottom:8px}
+ #tools button,#edit button{padding:6px 9px;font-size:12px}
+}
+@media(max-height:510px){
+ header{padding:4px 10px;flex-wrap:nowrap}header>div:first-child{width:auto}.meta,.tile img,.tile small{display:none}
+ .controls{width:auto}h1{font-size:16px}footer{padding:5px 10px;flex-wrap:nowrap}#rack{flex:1}
+ #edit{display:flex;width:auto}#edit div{display:none}#tools{top:4px}.tile{padding:8px 3px}
+ #status{bottom:4px;padding:4px 12px;font-size:11px}
+}
+</style>
+<script type="importmap">@LIB@</script>
+<header>
+ <div><h1>街景拼接</h1><div class="meta"><span id="summary">逐件版</span><span id="sizes"></span></div></div>
+ <div class="controls"><button id="undo" title="Ctrl + Z">撤销</button><button id="all">五套一排</button><button id="save">导出布局</button><button id="load">导入布局</button></div>
+ <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main>
+ <canvas id="scene" aria-label="拖动建筑拼接，按住滚轮拖动旋转视角"></canvas>
+ <svg id="guide" aria-hidden="true"></svg>
+ <canvas id="float" aria-hidden="true" hidden></canvas>
+ <div id="tools" class="row"><button id="top">俯视</button><button id="focus">看选中套装</button><button id="home" class="active">全景</button></div>
+ <div id="status" aria-live="polite">拖动建筑拼接 · 按住滚轮拖动旋转视角</div>
+ <div id="loading" role="status">正在载入逐件模型…</div>
+</main>
+<footer><div id="rack" aria-label="拖动套装到街景"></div><div id="edit"><div id="selected"></div><button id="rotate" title="R">旋转 90°</button><button id="remove" title="Delete">移出</button></div><div id="drop">拖到这里移出街景</div></footer>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const catalog=@CATALOG@;
+@LAYOUT@
+@BUILDER@
+</script>
+</html>

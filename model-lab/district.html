@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>@CODE@ 幻影忍者城市@TITLE@</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#183c3b;background:radial-gradient(ellipse at 54% 38%,#fcfbf4,#deebe9 72%,#ccdeda);font:14px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+footer{position:fixed;left:clamp(14px,2.4vw,40px);bottom:clamp(14px,3vh,32px);z-index:1;pointer-events:none;user-select:none;max-width:calc(100vw - 28px);display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;padding:7px 12px;border-radius:10px;background:#f9fcf9e6;color:#44635d;font-size:12px;line-height:1.55}
+footer span{white-space:nowrap}
+footer b{color:#174e45;font-weight:600;margin-right:.32em}
+#set-badge{position:fixed;z-index:4;top:14px;left:clamp(14px,2.4vw,40px);pointer-events:none;user-select:none;color:#174e45;line-height:1.15}
+#set-badge div{display:flex;align-items:baseline;gap:7px;font:600 10px ui-monospace,monospace;letter-spacing:.09em;color:#4d7770}
+#set-badge strong{font-size:11px;color:#318276}
+#set-badge b{display:block;margin-top:4px;font-size:17px;letter-spacing:.015em}
+p{margin:3px 0;color:#395953;font-size:13px}
+summary{cursor:pointer;font-size:13px}
+@media(max-width:640px){footer{padding:6px 10px;gap:2px 12px;font-size:11px;max-width:min(305px,calc(100vw - 28px))}}
+button{font:inherit;font-weight:600;color:inherit;background:transparent;border:none;border-radius:9px;padding:10px 16px;cursor:pointer}
+button:hover{background:#d4e7e4}
+button[aria-pressed="true"]{color:#fff;background:#175951}
+#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;background:#ffffffe8;border-radius:12px}
+#msg:empty{display:none}
+@ASSEMBLY_STYLE@
+</style>
+<script type="importmap">@IMPORTS@</script>
+<canvas aria-label="@TITLE@互动模型" aria-describedby="gestures"></canvas>
+<div id="set-badge" aria-label="@CODE@ NINJAGO @ENGLISH@ @TITLE@"><div><strong>@CODE@</strong><span> / NINJAGO @ENGLISH@</span></div><b>@TITLE@</b></div>
+<footer id="gestures"><span><b>左键</b>交互</span><span><b>左键双击</b>全景</span><span><b>按住滚轮</b>旋转</span><span><b>滚轮</b>缩放</span><span><b>右键拖动</b>平移</span></footer>
+@ASSEMBLY_PANEL@
+<div id="msg" role="status">正在载入@TITLE@…</div>
+<template id="credits">@CREDITS@</template>
+<script id="data" type="application/octet-stream">@MODEL@</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s);
+const stickerImages=@STICKERS@;
+const stickerRecords=@STICKER_REFS@;
+@STICKER_SURFACE@
+@ASSEMBLY_JS@
+async function open(){
+ const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ const camera=new T.PerspectiveCamera(32,1,.04,380),scene=new T.Scene();
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.mouseButtons.LEFT=null;
+ controls.mouseButtons.MIDDLE=T.MOUSE.ROTATE;
+ controls.minPolarAngle=.001;
+ controls.maxPolarAngle=Math.PI-.001;
+ controls.minDistance=1;
+ controls.maxDistance=190;
+ controls.zoomToCursor=true;
+ const sun=new T.DirectionalLight(0xfff1d8,2.18);
+ sun.position.set(8,20,12);
+ const fill=new T.DirectionalLight(0xc5e1ff,1.18);
+ fill.position.set(-8,9,-8);
+ scene.add(sun,fill,new T.HemisphereLight(0xf4faff,0xf1ded5,1.76));
+ const raw=$('#data'),bin=atob(raw.textContent.trim());
+ raw.remove();
+ const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bytes.length;i++)bytes[i]=bin.charCodeAt(i);
+ const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const {scene:model}=await new GLTFLoader().parseAsync(buffer,'');
+ const textures=await decalTextures(stickerImages,stickerRecords);
+ model.traverse(o=>{if(!o.isMesh)return;if(o.material.transparent){
+ o.material.depthWrite=false;o.material.opacity=o.material.name==='Trans_Clear' ? .23 : .5;}});
+ const marks=[];
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const plane of stickerPlanes(o,textures,'@CODE@',stickerRecords))marks.push([o,plane]);
+ });
+ for(const [o,plane] of marks)o.add(plane);
+ document.body.dataset.stickers=marks.length;
+ const bbox=new T.Box3().setFromObject(model,true),span=bbox.getSize(new T.Vector3());
+ scene.add(model);
+ const shade=document.createElement('canvas');
+ shade.width=shade.height=128;
+ const ctx=shade.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'#153435c0');g.addColorStop(.58,'#15343570');g.addColorStop(1,'#15343500');
+ ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+ const floor=new T.Mesh(new T.PlaneGeometry(span.x*1.65,span.z*1.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
+ const render=()=>renderer.render(scene,camera);
+ const assembly=@ASSEMBLY_SETUP@;
+ function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  assembly.resize();
+ }
+ controls.addEventListener('change',render);
+ window.addEventListener('resize',resize);
+ resize();$('#msg').textContent='';document.body.dataset.loaded='full';
+}
+open().catch(e=>{$('#msg').textContent='模型载入失败，请使用支持 WebGL 2 的新版 Edge 或 Chrome。';console.error(e)});
+</script>
+</html>

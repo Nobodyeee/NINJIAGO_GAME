@@ -1,0 +1,660 @@
+Stephan (70620) | MOCS.APP (70657) | andromalin (71741, 71799, 71837)
+LDraw parts | https://library.ldraw.org/ | https://creativecommons.org/licenses/by/4.0/
+Facets triangulated. Primary colors only.
+Digital Bricks/25411.dat | https://www.digital-bricks.de/file.php?part=25411 | MINI WIG, NO. 146 (Needs Work) | !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt | !HISTORY 2018-01-28 {LEGO Digital Designer} Original part shape | !HISTORY 2018-01-28 [<AuthorLDrawName>] File preparation for LDraw Parts Tracker
+Digital Bricks/25741.dat | https://www.digital-bricks.de/file.php?part=25741 | MINI HELMET, NO. 121, PART, NO. 2 (Needs Work) | !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt | !HISTORY 2018-01-28 {LEGO Digital Designer} Original part shape | !HISTORY 2018-01-28 [<AuthorLDrawName>] File preparation for LDraw Parts Tracker
+Digital Bricks/28664.dat | https://www.digital-bricks.de/file.php?part=28664 | MINI WIG, NO. 141 (Needs Work) | !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt | !HISTORY 2018-01-28 {LEGO Digital Designer} Original part shape | !HISTORY 2018-01-28 [<AuthorLDrawName>] File preparation for LDraw Parts Tracker
+Digital Bricks/28679.dat | https://www.digital-bricks.de/file.php?part=28679 | MINI HELMET, NO. 123 (Needs Work) | !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt | !HISTORY 2018-01-28 {LEGO Digital Designer} Original part shape | !HISTORY 2018-01-28 [<AuthorLDrawName>] File preparation for LDraw Parts Tracker
+Digital Bricks/28716.dat | https://www.digital-bricks.de/file.php?part=28716 | MINI ARMOUR, NO.3 (Needs Work) | !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt | !HISTORY 2018-01-28 {LEGO Digital Designer} Original part shape | !HISTORY 2018-01-28 [<AuthorLDrawName>] File preparation for LDraw Parts Tracker
+MOCS.APP/70657.io/18855.dat | Minifigure, Utensil Baby Bottle with Handle
+MOCS.APP/70657.io/93217.dat | Minifigure, Hair Top Knot Bun
+Studio/71741/19807a.dat | Author:  <AuthorRealName> [<AuthorLDrawName>] | Minifigure, Weapon Shuriken Throwing Star with Textured Grips
+Studio/71741/2-4cylo.dat | Author:  Philippe Hurbain [Philo] | Hi-Res Cylinder Open 0.5
+Studio/71741/2-4edge.dat | Author:  Paul Easter [pneaster] | Hi-Res Circle 0.5
+Studio/71741/2-4ndis.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Disc Negative 0.5
+Studio/71741/2-8sphe.dat | Author:  Steffen [Steffen] | Hi-Res Sphere 0.25
+Studio/71741/25379.dat | Author: | Minifigure, Hair Flat Top with Straight Even Sections
+Studio/71741/27393.dat | Author: | Wave Rounded Energy with Bar Handle (Power Blast)
+Studio/71741/3069pb0718.dat | Author: | Tile 1 x 2 with Video Cassette / VHS Tape Pattern
+Studio/71741/3069pb0777.dat | Author: | Tile 1 x 2 with SW Dark Red Target Screen, Dark Red and Silver Buttons Pattern
+Studio/71741/3069pb0867.dat | Author: | Tile 1 x 2 with Blue and White Cell Phone / Smartphone Screen and App Icons Pattern
+Studio/71741/3069pb0878.dat | Author: | Tile 1 x 2 with Pixelated Red and White Ninja with Hands on Fire Pattern
+Studio/71741/3070pb129.dat | Author: | Tile 1 x 1 with White Square on Black Rectangle Pattern (Minecraft Turtle Pixelated Eye)
+Studio/71741/3070pb133.dat | Author: | Tile 1 x 1 with Coral, Yellow, Dark Turquoise, Medium Azure, and Medium Lavender Rainbow Stripes Pattern
+Studio/71741/3070pb136.dat | Author: | Tile 1 x 1 with Metallic Light Blue and Coral Swirl on Black Background Pattern
+Studio/71741/35635.dat | Author: | Minifigure Armor Shoulder Pads with Double Flaps
+Studio/71741/35660pb02.dat | Author: | Minifigure, Hair Combo, Hair with Hat, Ponytail with Molded Dark Blue Ball Cap Pattern
+Studio/71741/4-4con3.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Cone 3 x 1.0
+Studio/71741/4-4con9.dat | Author:  Alex Taylor [anathema] | Hi-Res Cone 9 x 1.0
+Studio/71741/4-4cylc.dat | Author:  Alex Taylor [anathema] | Hi-Res Cylinder Closed 1.0
+Studio/71741/4-4cyli.dat | Author:  Paul Easter [pneaster] | Hi-Res Cylinder 1.0
+Studio/71741/4-4cylo.dat | Author:  Philippe Hurbain [Philo] | Hi-Res Cylinder Open 1.0
+Studio/71741/4-4disc.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Disc 1.0
+Studio/71741/4-4ndis.dat | Author:  Franklin W. Cain [fwcain] | Hi-Res Disc Negative 1.0
+Studio/71741/4-4ring2.dat | Author:  Niels Bugge [SirBugge] | Hi-Res Ring 2 x 1.0
+Studio/71741/4-4ring3.dat | Author:  Mark Kennedy [mkennedy] | Hi-Res Ring 3 x 1.0
+Studio/71741/4-8sphe.dat | Author:  Paul Easter [pneaster] | Hi-Res Sphere 0.5
+Studio/71741/41637.dat | Author: | Minifigure Armor Shoulder Pads with Pointed Ends
+Studio/71741/41835pb01.dat | Author: | Bird, Small with Black Eyes and Bright Light Orange Beak Pattern
+Studio/71741/48/1-8sphe.dat | Author:  Travis Cobbs [tcobbs] | Hi-Res Sphere 0.125
+Studio/71741/48/4-4edge.dat | Author:  Paul Easter [pneaster] | Hi-Res Circle 1.0
+Studio/71741/53020.dat | Author: | Minifigure, Utensil Syringe with 2 Hollows
+Studio/71741/60602.dat | Author:  Vincent Messenet [Cheenzo] | Glass for Window 1 x 2 x 3 Flat Front
+Studio/71741/65183.dat | Author: | Minifigure Armor Shoulder Pads with Scabbard for 2 Katanas
+Studio/71741/88290.dat | Author:  Stan Isachenko [angmarec] | Minifigure Scabbard for 2 Katanas
+Studio/71741/90390.dat | Author: | Minifigure, Utensil Staff with Cobra / Snake / Serpent Head
+Studio/71741/93552pb03.dat | Author: | Minifigure, Utensil Paint Brush with Orange Tip Pattern
+Studio/71741/box4.dat | Author:  James Jessiman | Box with 4 Faces (2 Parallel Pairs) and All Edges
+Studio/71741/box5.dat | Author:  James Jessiman | Box with 5 Faces and All Edges
+Studio/71741/mf2992ef8_2025112_015437.dat | Author: | Brick, Modified 1 x 1 with Headlight (Thinner Internally)
+Studio/71741/rect.dat | Author:  James Jessiman | Rectangle
+Studio/71741/s/3069bs01.dat | Author:  Santeri Piippo [arezey] | ~Tile 1 x 2 with Groove without Top Face
+Studio/71741/s/3070bs01.dat | Author:  Chris Dee [cwdee] | ~Tile 1 x 1 with Groove without Top Face
+Studio/71741/s/35287s01.dat | Author:  Vincent Messenet [Cheenzo] | ~Glass for Window 1 x 2 x 3 - 1/8 sphere + edge
+Studio/71741/s/93552s01.dat | Author:  Philippe Hurbain [Philo] | ~Minifig Paint Brush without Patterned Areas
+Studio/71741/s/93552s02.dat | Author:  Philippe Hurbain [Philo] | ~Minifig Paint Brush Tip
+Studio/71741/stud.dat | Author:  James Jessiman | Stud
+Studio/71741/stud2a.dat | Author:  James Jessiman | Stud Open without Base Edges
+Studio/71741/stud4o.dat | Author:  Magnus Forsberg [MagFors] | Stud Tube Open without Outer Cylinder
+Studio/71741/t02i1111.dat | Author:  Santeri Piippo [arezey] | Torus Inside 1 x 0.1111 x 0.5
+Studio/71741/t04o6250.dat | Author:  Paul Easter [pneaster] | Torus Outside 1 x 0.6250 x 0.25
+Studio/71741/t08o6250.dat | Author:  Michael Heidemann [mikeheide] | Torus Outside 1 x 0.6250 x 0.125
+Studio/71799/1-16chrd.dat | Author:  Michael Heidemann [mikeheide] | Hi-Res Chord 0.0625
+Studio/71799/1-16cyli.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Cylinder 0.0625
+Studio/71799/1-4chrd.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Chord 0.25
+Studio/71799/1-4cyls.dat | Author:  Franklin W. Cain [fwcain] | Hi-Res Cylinder Sloped 0.25
+Studio/71799/1-4ndis.dat | Author:  Franklin W. Cain [fwcain] | Hi-Res Disc Negative 0.25
+Studio/71799/1-8chrd.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Chord 0.125
+Studio/71799/2-4cyli.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Cylinder 0.5
+Studio/71799/2187.dat | Author: | Minifigure, Headgear Ninjago Wrap / Hood Smooth
+Studio/71799/2188.dat | Author: | Minifigure Armor Shoulder Pad and Wrap with Scabbard for 2 Katanas
+Studio/71799/3-16cyls.dat | Author:  BLStudio | Hi-Res Cylinder Sloped 0.1875
+Studio/71799/3005pb058.dat | Author: | Brick 1 x 1 with Gold Dragons and Rectangle Emblem with Silver Half Circles Pattern
+Studio/71799/3005pb059.dat | Author: | Brick 1 x 1 with Red Ninjago Logogram 'ENJOY', Chopsticks and Noodles in Bowl Pattern (Takeout Container)
+Studio/71799/3069pb0856.dat | Author: | Tile 1 x 2 with Computer Keyboard Blank Keys Pattern
+Studio/71799/3069pb1062.dat | Author: | Tile 1 x 2 with Cell Phone / Smartphone with Dark Turquoise Debit / Credit Card and Dark Blue Signal Strength on Light Aqua Screen Pattern
+Studio/71799/3224.dat | Author: | Fence 1 x 2 x 1 2/3 with Diagonal Bar
+Studio/71799/37823.dat | Author: | Minifigure, Hair Female Short Tousled with Side Part
+Studio/71799/38648c01.dat | Author: | Minifigure, Utensil Magnifying Glass Thick Frame and Hollow Handle with Trans-Clear Lens
+Studio/71799/4-4cylc.dat | Author:  Alex Taylor [anathema] | Hi-Res Cylinder Closed 1.0
+Studio/71799/4-4cyli.dat | Author:  Paul Easter [pneaster] | Hi-Res Cylinder 1.0
+Studio/71799/4-4cylo.dat | Author:  Philippe Hurbain [Philo] | Hi-Res Cylinder Open 1.0
+Studio/71799/4-4disc.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Disc 1.0
+Studio/71799/4-4edge.dat | Author:  Paul Easter [pneaster] | Hi-Res Circle 1.0
+Studio/71799/4-4ering.dat | Author:  Philippe Hurbain [Philo] | Adapter Ring Triangles to Normal 1.0
+Studio/71799/4-4ndis.dat | Author:  Franklin W. Cain [fwcain] | Hi-Res Disc Negative 1.0
+Studio/71799/4-4ring2.dat | Author:  Niels Bugge [SirBugge] | Hi-Res Ring 2 x 1.0
+Studio/71799/4-4ring3.dat | Author:  Mark Kennedy [mkennedy] | Hi-Res Ring 3 x 1.0
+Studio/71799/4-4ring8.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Ring 8 x 1.0
+Studio/71799/4-4ring9.dat | Author:  Paul Easter [pneaster] | Hi-Res Ring 9 x 1.0
+Studio/71799/60602.dat | Author:  Vincent Messenet [Cheenzo] | Glass for Window 1 x 2 x 3 Flat Front
+Studio/71799/65571.dat | Author: | Vehicle, Exhaust Pipe with Technic Pin, Flat End with Squared Pin Hole
+Studio/71799/65579.dat | Author: | Minifigure, Hair Female, Parted in Middle with 2 Buns on Top
+Studio/71799/66915.dat | Author: | Minifigure, Hair Female Space Buns and Thick Bangs
+Studio/71799/68212.dat | Author: | Minifigure, Hair Small Stud Size Spiky Tuft
+Studio/71799/78301.dat | Author: | Minifigure, Hair Female Coiled, Parted Wash and Go
+Studio/71799/80440.dat | Author: | Minifigure, Utensil Wheelchair Seat with Open Sides and High Arm Rests
+Studio/71799/80441pb01.dat | Author: | Wheel Wheelchair with Technic Pin Hole with Molded Black Hard Rubber Tire Pattern
+Studio/71799/80682.dat | Author: | Minifigure, Hair Male, Coiled with Short Straight Sides
+Studio/71799/98138pb097.dat | Author: | Tile, Round 1 x 1 with Small White Circle / Eye Pupil Offset Pattern
+Studio/71799/98138pb118.dat | Author: | Tile, Round 1 x 1 with Waffle, Nougat Squares with Medium Nougat Edges Pattern
+Studio/71799/98138pb260.dat | Author: | Tile, Round 1 x 1 with Gold and Dark Brown Crown Coin Pattern
+Studio/71799/axleho10.dat | Author:  BLStudio | Hi-Res Technic Axle Hole Tooth Surface
+Studio/71799/axlehol3.dat | Author:  BLStudio | Hi-Res Technic Axle Hole Tooth Outer Edges
+Studio/71799/axlehol8.dat | Author:  BLStudio | Hi-Res Technic Axle Hole Perimeter
+Studio/71799/axlehol9.dat | Author:  BLStudio | Hi-Res Technic Axle Hole Tooth Inner Edges
+Studio/71799/box3u2p.dat | Author:  Niels Karsdorp [nielsk] | Box with 3 Faces without 2 Parallel Edges
+Studio/71799/box4.dat | Author:  James Jessiman | Box with 4 Faces (2 Parallel Pairs) and All Edges
+Studio/71799/box5.dat | Author:  James Jessiman | Box with 5 Faces and All Edges
+Studio/71799/rect.dat | Author:  James Jessiman | Rectangle
+Studio/71799/ring2.dat | Author:  [PTadmin] | ~Moved to 4-4ring2
+Studio/71799/s/3069bs01.dat | Author:  Santeri Piippo [arezey] | ~Tile 1 x 2 with Groove without Top Face
+Studio/71799/s/35287s01.dat | Author:  Vincent Messenet [Cheenzo] | ~Glass for Window 1 x 2 x 3 - 1/8 sphere + edge
+Studio/71799/s/98138s02.dat | Author:  Magnus Forsberg [MagFors] | ~Tile 1 x 1 Round with Groove without Complete Top Face
+Studio/71799/s/faxle1.dat | Author:  Steve Bliss [sbliss] | ~Flexible Axle Segment #1
+Studio/71799/s/faxle2.dat | Author:  Steve Bliss [sbliss] | ~Flexible Axle Segment #2
+Studio/71799/s/faxle3.dat | Author:  Steve Bliss [sbliss] | ~Flexible Axle Segment #3
+Studio/71799/s/faxle4.dat | Author:  Steve Bliss [sbliss] | ~Flexible Axle Segment #4
+Studio/71799/s/faxle5.dat | Author:  Steve Bliss [sbliss] | ~Flexible Axle Segment #5
+Studio/71799/softaxleendtip.dat | Author: | Technic Axle Flexible End Tip
+Studio/71799/stud2.dat | Author:  James Jessiman | Stud Open
+Studio/71799/stud3.dat | Author:  James Jessiman | Stud Tube Solid
+Studio/71799/stud3a.dat | Author:  James Jessiman | Stud Tube Solid without Base Edges
+Studio/71799/stud4o.dat | Author:  Magnus Forsberg [MagFors] | Stud Tube Open without Outer Cylinder
+Studio/71799/stug2-2x1.dat | Author:  Steffen [Steffen] | Stud Open Group 2 x 1
+Studio/71837/-1903898.dat | Author: | UntitledModel
+Studio/71837/-2703251.dat | Author: | UntitledModel
+Studio/71837/-3923887.dat | Author: | UntitledModel
+Studio/71837/1-16chrd.dat | Author:  Michael Heidemann [mikeheide] | Hi-Res Chord 0.0625
+Studio/71837/1-4chrd.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Chord 0.25
+Studio/71837/1-4cyli.dat | Author:  Magnus Forsberg [MagFors] | Hi-Res Cylinder 0.25
+Studio/71837/1-4edge.dat | Author:  Magnus Forsberg [MagFors] | Hi-Res Circle 0.25
+Studio/71837/19807a.dat | Author:  <AuthorRealName> [<AuthorLDrawName>] | Minifigure, Weapon Shuriken Throwing Star with Textured Grips
+Studio/71837/2-4cylo.dat | Author:  Philippe Hurbain [Philo] | Hi-Res Cylinder Open 0.5
+Studio/71837/2-4disc.dat | Author:  Niels Bugge [SirBugge] | Hi-Res Disc 0.5
+Studio/71837/2-4edge.dat | Author:  Paul Easter [pneaster] | Hi-Res Circle 0.5
+Studio/71837/2-4ring2.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Ring 2 x 0.5
+Studio/71837/25379.dat | Author: | Minifigure, Hair Flat Top with Straight Even Sections
+Studio/71837/3-4cyli.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Cylinder 0.75
+Studio/71837/3069pb0847.dat | Author: | Tile 1 x 2 with Vehicle Control Panel, Silver Sliders, Yellow Buttons, Dark Bluish Gray Panels Pattern
+Studio/71837/3070pb096.dat | Author: | Tile 1 x 1 with Black Cross and Dark Red and Dark Bluish Gray Buttons Pattern
+Studio/71837/3171.dat | Author: | Barb / Claw / Horn / Tooth with Clip, Angled
+Studio/71837/3626pb2385.dat | Author: | Minifigure, Head Black Eyebrows, Upper Eyelids, Nougat Cheek Lines and Chin Dimple, Lopsided Grin Pattern
+Studio/71837/3626pb2761.dat | Author: | Minifigure, Head Dual Sided Female, Reddish Brown Eyebrows, Orange Safety Glasses, Medium Nougat Lips, Scowl / Smile with Freckles Pattern
+Studio/71837/3626pb3082.dat | Author: | Minifigure, Head Dual Sided Female Black Eyebrows, Dark Orange Glasses, Medium Nougat Lips, Lopsided Grin / Frown Pattern
+Studio/71837/4-4con9.dat | Author:  Alex Taylor [anathema] | Hi-Res Cone 9 x 1.0
+Studio/71837/4-4cylc.dat | Author:  Alex Taylor [anathema] | Hi-Res Cylinder Closed 1.0
+Studio/71837/4-4cyli.dat | Author:  Paul Easter [pneaster] | Hi-Res Cylinder 1.0
+Studio/71837/4-4cylo.dat | Author:  Philippe Hurbain [Philo] | Hi-Res Cylinder Open 1.0
+Studio/71837/4-4disc.dat | Author:  Willy Tschager [Holly-Wood] | Hi-Res Disc 1.0
+Studio/71837/4-4edge.dat | Author:  Paul Easter [pneaster] | Hi-Res Circle 1.0
+Studio/71837/4-4ering.dat | Author:  Philippe Hurbain [Philo] | Adapter Ring Triangles to Normal 1.0
+Studio/71837/4-4ndis.dat | Author:  Franklin W. Cain [fwcain] | Hi-Res Disc Negative 1.0
+Studio/71837/4-4rin18.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Ring 18 x 1.0
+Studio/71837/4-4ring1.dat | Author:  Mark Kennedy [mkennedy] | Hi-Res Ring 1 x 1.0
+Studio/71837/4-4ring2.dat | Author:  Niels Bugge [SirBugge] | Hi-Res Ring 2 x 1.0
+Studio/71837/4-4ring3.dat | Author:  Mark Kennedy [mkennedy] | Hi-Res Ring 3 x 1.0
+Studio/71837/4-4ring8.dat | Author:  Guy Vivan [guyvivan] | Hi-Res Ring 8 x 1.0
+Studio/71837/4-8sphe.dat | Author:  Paul Easter [pneaster] | Hi-Res Sphere 0.5
+Studio/71837/41637.dat | Author: | Minifigure Armor Shoulder Pads with Pointed Ends
+Studio/71837/48/1-8sphe.dat | Author:  Travis Cobbs [tcobbs] | Hi-Res Sphere 0.125
+Studio/71837/48/2-4cyls.dat | Author:  BLStudio | Hi-Res Cylinder Sloped 0.5
+Studio/71837/5492pb02.dat | Author: | Mini Doll, Hair Combo, Hair with Hat, Short Tousled with Molded Red Beanie / Knit Cap Pattern
+Studio/71837/57909b.dat | Author: | Technic, Brick Modified 2 x 2 with Ball Joint and Axle Hole with 6 Holes in Ball
+Studio/71837/5903.dat | Author:  Gerald Lasser [GeraldLasser] | Plant Flower Tulip with Bar and Small Pin Hole
+Studio/71837/73763.dat | Author: | Technic, Gear Worm Screw 6L
+Studio/71837/77078.dat | Author: | Minifigure, Weapon Gun, Pistol Revolver - Large Barrel and Hollow Handle
+Studio/71837/93552pb06.dat | Author: | Minifigure, Utensil Paint Brush with Molded Blue Bristles Pattern
+Studio/71837/970c00pb1427.dat | Author: | Hips and Legs with Belt Loops and Pockets, Bright Light Orange Stitching, Copper Buttons Pattern
+Studio/71837/970c00pb1662.dat | Author: | Hips and Legs with Black Pockets Outline and Bright Light Yellow Knee Pads with Straps Pattern
+Studio/71837/973pb2066.dat | Author:  Philippe Hurbain [Philo] | Torso Hoodie Open with Pockets and Dark Bluish Gray Drawstrings over Dark Red Shirt Pattern
+Studio/71837/973pb2066c02.dat | Author:  Eunice Kim | Torso Hoodie Open with Pockets and Dark Bluish Gray Drawstrings over Dark Red Shirt Pattern / Light Bluish Gray Arms / Yellow Hands
+Studio/71837/973pb4586.dat | Author: | Torso Jacket with Red Zippers and Stripes, White Panel Pattern
+Studio/71837/973pb4586c01.dat | Author:  Studio | Torso Jacket with Red Zippers and Stripes, White Panel Pattern / White Arms / Dark Bluish Gray Hands
+Studio/71837/973pb4658.dat | Author: | Torso Safety Vest with Zipper and Silver and Orange Reflective Stripes over Light Bluish Gray Shirt Pattern
+Studio/71837/973pb4658c01.dat | Author:  Studio | Torso Safety Vest with Zipper and Silver and Orange Reflective Stripes over Light Bluish Gray Shirt Pattern / Light Bluish Gray Arms / Dark Azure Hands
+Studio/71837/973pb5016.dat | Author: | Torso Jacket, White Zipper, Bright Pink and Bright Light Orange Panel with Orange Diagonal Stripe Pattern
+Studio/71837/973pb5016c01.dat | Author: | Torso Jacket, White Zipper, Bright Pink and Bright Light Orange Panel with Orange Diagonal Stripe Pattern / Bright Pink Arms / Yellow Hands
+Studio/71837/981.dat | Author:  Chris Dee [cwdee] | Arm, Left
+Studio/71837/98138pb088.dat | Author: | Tile, Round 1 x 1 with Egg Yolk Pattern
+Studio/71837/98138pb260.dat | Author: | Tile, Round 1 x 1 with Gold and Dark Brown Crown Coin Pattern
+Studio/71837/982.dat | Author:  Chris Dee [cwdee] | Arm, Right
+Studio/71837/983.dat | Author:  Orion Pobursky [OrionP] | Hand
+Studio/71837/98876.dat | Author: | Cockpit 4 x 2 x 3 with Pin Hole and 2 Clips
+Studio/71837/bl_970c00pb1427_hip.dat | Author: | UntitledModel
+Studio/71837/bl_970c00pb1427_lleg.dat | Author: | UntitledModel
+Studio/71837/bl_970c00pb1427_rleg.dat | Author: | UntitledModel
+Studio/71837/box4.dat | Author:  James Jessiman | Box with 4 Faces (2 Parallel Pairs) and All Edges
+Studio/71837/box5.dat | Author:  James Jessiman | Box with 5 Faces and All Edges
+Studio/71837/rect.dat | Author:  James Jessiman | Rectangle
+Studio/71837/rect2p.dat | Author:  Donald Sutter [technog] | Rectangle with 2 Parallel Edges
+Studio/71837/s/3070bs01.dat | Author:  Chris Dee [cwdee] | ~Tile 1 x 1 with Groove without Top Face
+Studio/71837/s/3818s01.dat | Author:  BLStudio | ~Hi-Res Minifig Arm Right
+Studio/71837/s/5903s01.dat | Author:  Gerald Lasser [GeraldLasser] | ~Plant Flower Tulip - 1/6th
+Studio/71837/s/5903s02.dat | Author:  Gerald Lasser [GeraldLasser] | ~Plant Flower Tulip - Half
+Studio/71837/s/93552s01.dat | Author:  Philippe Hurbain [Philo] | ~Minifig Paint Brush without Patterned Areas
+Studio/71837/s/93552s02.dat | Author:  Philippe Hurbain [Philo] | ~Minifig Paint Brush Tip
+Studio/71837/s/973s01.dat | Author:  Steve Bliss [sbliss] | ~Minifig Torso without Front or Back
+Studio/71837/s/98138s01.dat | Author:  Magnus Forsberg [MagFors] | ~Tile 1 x 1 Round with Groove without Top Face
+Studio/71837/stud.dat | Author:  James Jessiman | Stud
+Studio/71837/stud2.dat | Author:  James Jessiman | Stud Open
+Studio/71837/stud4o.dat | Author:  Magnus Forsberg [MagFors] | Stud Tube Open without Outer Cylinder
+Studio/71837/t02i1111.dat | Author:  Santeri Piippo [arezey] | Torus Inside 1 x 0.1111 x 0.5
+Studio/71837/t02o0526.dat | Author:  Jasmin Yeo | Hi-Res Torus Outside 1 x 0.0526 x 0.5
+Studio/71837/tri3a4.dat | Author:  Magnus Forsberg [MagFors] | Triangular Prism with 3 Adjacent Faces without 4 Edges
+ldraw/p/1-16chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-16cyli.dat | Author: Marc Klein [marckl] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-16cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-16edge.dat | Author: Marc Klein [marckl] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-16ndis.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-16tndis.dat | Author: Massimo Maso [Sirio] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4chrd.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con0.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con10.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con11.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con12.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con2.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con25.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con3.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con4.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4con7.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4cylh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4cyls.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4cyls2.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4disc.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4edgh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4ndis.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-4ring3.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8chrd.dat | Author: Orion Pobursky [OrionP] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8con2.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8cylh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8cylo.dat | Author: Tim Gould [timgould] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8cyls2.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8disc.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8edgh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8ndis.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8ring18.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8ring19.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8ring3.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8ring8.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8sphe.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/1-8tndis.dat | Author: Massimo Maso [Sirio] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con0.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con1.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con10.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con11.dat | Author: Santeri Piippo [arezey] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con12.dat | Author: Donald Sutter [technog] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con2.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con3.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4con4.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4cylc.dat | Author: Alex Taylor [anathema] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4cyls.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4disc.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ndis.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ring17.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ring2.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ring3.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ring4.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-4ring9.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/2-8sphe.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16chrd.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16cylh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16cyli.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16cylo.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16cyls.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16disc.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16edge.dat | Author: Donald Sutter [technog] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16edgh.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-16ndis.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4cylc.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4cylo.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4disc.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4ndis.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4ring1.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-4ring3.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8chrd.dat | Author: Donald Sutter [technog] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8cylo.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8disc.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8ring12.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8ring2.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8ring3.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/3-8ring4.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con0.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con1.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con10.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con12.dat | Author: Orion Pobursky [OrionP] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con2.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con3.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con4.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con5.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con6.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con7.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4con8.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4cylc.dat | Author: Alex Taylor [anathema] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4cyli.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4cylo.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4disc.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4edge.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ndis.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring1.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring10.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring12.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring15.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring2.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring26.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring3.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring4.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring44.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring5.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring6.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring7.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring8.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-4ring9.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/4-8sphe.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-16chrd.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-16cyli.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-16cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-16edge.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4aring.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4cyli.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4cyls.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4edge.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4ring3.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-4ring9.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-8cyli.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-8edge.dat | Author: [PTadmin] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-8ring14.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/1-8sphe.dat | Author: Travis Cobbs [tcobbs] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/2-4chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/2-4cyli.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/2-4disc.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/2-4edge.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4aring.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4con2.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4cyli.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4disc.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4edge.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4ring7.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-4ring9.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/48/4-8sphe.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-16chrd.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-16cyli.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-16cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-16edge.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-16ring5.dat | Author: Alex Taylor [anathema] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-8cyli.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-8cylo.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-8disc.dat | Author: Alex Taylor [anathema] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/5-8edge.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/7-16cyli.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/7-8cyli.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/7-8cylo.dat | Author: Santeri Piippo [arezey] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/7-8edge.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/2-4chrd.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/2-4cyli.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/2-4cylo.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/2-4edge.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/2-4ndis.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/4-4cyli.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/4-4cylo.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/4-4disc.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/8/4-4edge.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box2-5.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box2-7.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box3u2p.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box3u4a.dat | Author: Niels Karsdorp [nielsk] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4-1.dat | Author: Tore Eriksson [Tore_Eriksson] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4-2p.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4-4a.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4o4a.dat | Author: Donald Sutter [technog] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4o8a.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box4t.dat | Author: Tore Eriksson [Tore_Eriksson] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box5-1.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box5-4a.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/box5.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/bump5000.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/clip2.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/cylj4x6.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/cylj4x8.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/empty.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/filstud3.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/hipstud.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/hipstudh.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/knob1.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/r04o1000.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/rect.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/rect1.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/rect2a.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/rect2p.dat | Author: Donald Sutter [technog] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/rect3.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/recte3.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/recte4.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud16.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud2.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud23d.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud2a.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud3.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud4.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud4a.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud4o.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stud4od.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/stug-1x2.dat | Author: Steffen [Steffen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t01o1154.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t01o1429.dat | Author: Santeri Piippo [arezey] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t01o3333.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t01o3750.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04i2500.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04o1429.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04o2500.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04o5000.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04o6250.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t04q3750.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/t08o6250.dat | Author: Michael Heidemann [mikeheide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/p/tri3a4.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/10170.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/11211.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/11256.dat | Author: Stan Isachenko [angmarec] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/11303.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/11610.dat | Author: Owen Burgoyne [C3POwen] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/13785.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/14769.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/15428.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/15500.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/15530.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/15619.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/15712.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/16178p01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/17630.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/18853.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/18920.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/20460bp05.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/20461bp05.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/20482.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/20597.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/20877.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/21019bp05.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/21459.dat | Author: Massimo Maso [Sirio] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/21778.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/2343.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/23986.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/24093.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/24496.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/24504.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/24581.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/2496.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25111.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25128p01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25375-f1.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25375k01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25375k02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25378.dat | Author: Lisa Winter [LisaWinter] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25409.dat | Author: Lisa Winter [LisaWinter] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/25412.dat | Author: Lisa Winter [LisaWinter] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/26007.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/27059.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/27149.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/27186.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/28551.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/29636.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/30089b.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/30104k01.dat | Author: Matt Schild [mschild] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/30104k02.dat | Author: Matt Schild [mschild] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/30153.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3023b.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3062b.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3069b.dat | Author: Santeri Piippo [arezey] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/30924.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/33121.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/33125.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/33320.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/34173.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/35635.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3626.dat | Author: [PTadmin] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3626b.dat | Author: Tore Eriksson [Tore_Eriksson] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3626c.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/36752a.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/37695.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/38014.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3815b.dat | Author: Nils Schmidt [BlackBrick89] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3816c.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3817c.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3818.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3819.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3820.dat | Author: Orion Pobursky [OrionP] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3838.dat | Author: Leonardo Zide [leozide] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/3901.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/40240.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4085c.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/41334.dat | Author: Paul Easter [pneaster] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/41879a.dat | Author: Mark Kennedy [mkennedy] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/41879b.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/42446.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4349.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4449-f1.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4449k01.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4449k02.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4449k03.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4497.dat | Author: John Van Zwieten [jvan] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4522.dat | Author: John Van Zwieten [jvan] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4522b.dat | Author: N. W. Perry [Plastikean] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4523.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/4595.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/50018d.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/50018g.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/53119.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/59363.dat | Author: Andy Westrate [westrate] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/6091.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/6117.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/61183.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/61184.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/6126a.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/6126b.dat | Author: Stephan Meisinger [smr] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/6141.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/61482.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/61506.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/61976.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/62810.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/63965.dat | Author: El'dar Ismagilov [Eldar] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/64567b.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/64648.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/65080p02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/73200b-f1.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/76289.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/77.dat | Author: William Howard [WilliamH] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/79735.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/85861.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/85974.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/87585.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/87747.dat | Author: Joerg Sommerer [Brickaneer] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/87991.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/87994.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/88283.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/88286.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/88704.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/90370.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/90398.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/90541.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/92083.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/92338-f1.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/92690.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/92746.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/93059.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/93069.dat | Author: Evert-Jan Boer [ejboer] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/93094a.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/93563.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/95108.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/95109.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/95199.dat | Author: Kevin Roach [KROACH] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/95674.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/973.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/98127.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/98138.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/98369.dat | Author: Evert-Jan Boer [ejboer] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/98371.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/98381.dat | Author: Vincent Messenet [Cheenzo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/99930.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/10170s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/11303s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/13785s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/13785s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/14769s01.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/15428s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/15428s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/15530s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/15535s02.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/15619s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/16175s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/16178s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/18853s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/18920s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/20460bs01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/20460bs02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/20460bs03.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/20460bs04.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/21459s01.dat | Author: Massimo Maso [Sirio] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/21459s02.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/23986s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/24093s01.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/24093s02.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/24496s01.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/24496s02.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/24581s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/25128s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/25128s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/25128s03.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/26007s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/27149s01.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/27149s02.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/27149s03.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/29636s01.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/30173s01.dat | Author: Franklin W. Cain [fwcain] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3023bs01.dat | Author: Massimo Maso [Sirio] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3062bs01.dat | Author: Takeshi Takahashi [RainbowDolphin] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3069bs01.dat | Author: Santeri Piippo [arezey] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/33121s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/33125s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/33320s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/35635s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3626bs02.dat | Author: Willy Tschager [Holly-Wood] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3626cs01.dat | Author: J.C. Tchang [tchang] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3626cs02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/37695s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3815bs01.dat | Author: Nils Schmidt [BlackBrick89] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3815bs02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3817cs01.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3817cs02.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3817cs03.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3818s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3818s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3818s03.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/3818s04.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/41879s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/50018gs01.dat | Author: Gerald Lasser [GeraldLasser] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/6126s01.dat | Author: James Jessiman | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/61506s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/61976s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/64567s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/64567s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/65080s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/65080s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/65080s03.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/65080s04.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/65080s05.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/79735s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/87747s00.dat | Author: Joerg Sommerer [Brickaneer] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/88704s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90370s01.dat | Author: Vincent Messenet [Cheenzo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90370s02.dat | Author: Vincent Messenet [Cheenzo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90398s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90398s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90541s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/90541s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/93059s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/93069s01.dat | Author: Evert-Jan Boer [ejboer] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/93247s01.dat | Author: Christian Neumann [Wesley] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/93247s02.dat | Author: Christian Neumann [Wesley] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/93563s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/95674s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/973s01.dat | Author: Steve Bliss [sbliss] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/97781s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/98127s01.dat | Author: Chris Dee [cwdee] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/98138s01.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/s/98138s02.dat | Author: Magnus Forsberg [MagFors] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+ldraw/parts/u9053.dat | Author: William Howard [WilliamH] | !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt

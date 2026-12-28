@@ -1,0 +1,366 @@
+{
+  "set": "71799",
+  "stud": 0.32,
+  "parts": 6035,
+  "overviewText": "两间抽屉内室、跨河连廊和两岸商铺",
+  "columns": [
+    [
+      "左岸",
+      "spire storetop store smith bed baker"
+    ],
+    [
+      "河道",
+      "track cabin station sky bridge"
+    ],
+    [
+      "右岸",
+      "sushi club bar karaoke home shop"
+    ]
+  ],
+  "baseCount": 2242,
+  "baseRefs": "12-593 716-941 1064-1290 2235-2556 2566-2848 3301-3503 3523-3886 3896-3921 4116-4124",
+  "modules": [
+    {
+      "id": "baker",
+      "name": "烘焙坊",
+      "book": 1,
+      "pages": [
+        73,
+        87
+      ],
+      "step": 100,
+      "count": 114,
+      "refs": "602-715",
+      "parent": null,
+      "description": "从左侧平拉出烘焙台和柜架，外框保持原位。",
+      "mode": "slide",
+      "offset": [
+        -15,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bed",
+      "name": "楼上卧室",
+      "book": 1,
+      "pages": [
+        117,
+        128
+      ],
+      "step": 164,
+      "count": 100,
+      "refs": "953-1052",
+      "parent": null,
+      "description": "沿烘焙坊上方的开口抽出床铺和外墙。",
+      "mode": "slide",
+      "offset": [
+        -15,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "smith",
+      "name": "铁匠铺楼上",
+      "book": 1,
+      "pages": [
+        155,
+        189
+      ],
+      "step": 269,
+      "count": 242,
+      "refs": "1291-1532",
+      "parent": null,
+      "description": "车站与高架连廊先让位，再移开铁匠铺上方的房间。",
+      "requires": [
+        "station",
+        "sky"
+      ],
+      "offset": [
+        -3,
+        6,
+        -16
+      ]
+    },
+    {
+      "id": "station",
+      "name": "缆车站",
+      "book": 1,
+      "pages": [
+        190,
+        303
+      ],
+      "step": 359,
+      "count": 730,
+      "refs": "1542-1966 1978-2234 4125-4172",
+      "parent": null,
+      "description": "轨道先脱开，再抬起车站平台、楼梯、顶棚和樱花。",
+      "requires": [
+        "track"
+      ],
+      "offset": [
+        -11,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "夏米尔商店",
+      "book": 2,
+      "pages": [
+        75,
+        100
+      ],
+      "step": 565,
+      "count": 222,
+      "refs": "2857-3078",
+      "parent": null,
+      "description": "高架走道抬升后，店屋带着楼上公寓向外移开。",
+      "requires": [
+        "sky"
+      ],
+      "offset": [
+        16,
+        6,
+        -8
+      ]
+    },
+    {
+      "id": "home",
+      "name": "双人公寓",
+      "book": 2,
+      "pages": [
+        101,
+        125
+      ],
+      "step": 612,
+      "count": 213,
+      "refs": "3088-3300",
+      "parent": "shop",
+      "description": "阿林和索拉的公寓从商店上方取下，床铺和外墙随动。",
+      "requires": [
+        "sky"
+      ],
+      "offset": [
+        6,
+        8,
+        -12
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "红拱桥",
+      "book": 2,
+      "pages": [
+        210,
+        218
+      ],
+      "step": 755,
+      "count": 128,
+      "refs": "3922-4049",
+      "parent": null,
+      "description": "两侧红色扶手和桥面一起移出，河岸上的桥座留在原处。",
+      "offset": [
+        0,
+        5,
+        17
+      ]
+    },
+    {
+      "id": "track",
+      "name": "缆车轨道",
+      "book": 3,
+      "pages": [
+        3,
+        14
+      ],
+      "step": 773,
+      "count": 54,
+      "refs": "4062-4115",
+      "parent": null,
+      "description": "取出跨河斜轨和上站树干，吊厢可继续分开。",
+      "offset": [
+        0,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "cabin",
+      "name": "缆车厢",
+      "book": 3,
+      "pages": [
+        25,
+        37
+      ],
+      "step": 808,
+      "count": 133,
+      "refs": "4173-4305",
+      "parent": "track",
+      "description": "沿轨道侧面移出黄色吊厢、挂架和固定片。",
+      "mode": "slide",
+      "offset": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "高架连廊",
+      "book": 3,
+      "pages": [
+        38,
+        102
+      ],
+      "step": 878,
+      "count": 445,
+      "refs": "4315-4515 4528-4771",
+      "parent": null,
+      "description": "横跨两岸的步道、门架与护栏一同抬升，两端店屋随动。",
+      "offset": [
+        0,
+        17,
+        0
+      ]
+    },
+    {
+      "id": "store",
+      "name": "博格商店",
+      "book": 3,
+      "pages": [
+        103,
+        127
+      ],
+      "step": 933,
+      "count": 186,
+      "refs": "4781-4966",
+      "parent": "sky",
+      "description": "整座白色商店移开，楼上展厅和塔尖随动。",
+      "offset": [
+        -12,
+        9,
+        -8
+      ]
+    },
+    {
+      "id": "storetop",
+      "name": "楼上展厅",
+      "book": 3,
+      "pages": [
+        128,
+        156
+      ],
+      "step": 960,
+      "count": 173,
+      "refs": "4981-5106 5174-5220",
+      "parent": "store",
+      "description": "上层展厅与红色外架一起抬升，露出商店室内。",
+      "offset": [
+        -3,
+        8,
+        -4
+      ]
+    },
+    {
+      "id": "spire",
+      "name": "绿色穹顶",
+      "book": 3,
+      "pages": [
+        146,
+        152
+      ],
+      "step": 974,
+      "count": 50,
+      "refs": "5124-5173",
+      "parent": "storetop",
+      "description": "绿色穹顶和天线从博格商店顶端分离。",
+      "offset": [
+        2,
+        9,
+        0
+      ]
+    },
+    {
+      "id": "karaoke",
+      "name": "歌厅",
+      "book": 3,
+      "pages": [
+        157,
+        229
+      ],
+      "step": 1063,
+      "count": 407,
+      "refs": "5231-5637",
+      "parent": "sky",
+      "description": "紫色卡拉 OK 俱乐部带动蓝色露台和寿司吧。",
+      "offset": [
+        12,
+        10,
+        1
+      ]
+    },
+    {
+      "id": "bar",
+      "name": "屋顶露台",
+      "book": 3,
+      "pages": [
+        230,
+        289
+      ],
+      "step": 1135,
+      "count": 390,
+      "refs": "5648-6037",
+      "parent": "karaoke",
+      "description": "移开蓝色围栏、露台和黄色塔楼，露出歌厅。",
+      "offset": [
+        5,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "sushi",
+      "name": "寿司吧",
+      "book": 3,
+      "pages": [
+        290,
+        315
+      ],
+      "step": 1171,
+      "count": 175,
+      "refs": "6047-6197 6229-6252",
+      "parent": "bar",
+      "description": "寿司吧亭和红色章鱼标志一起取下，跨楼招牌先移开。",
+      "requires": [
+        "club"
+      ],
+      "offset": [
+        9,
+        7,
+        3
+      ]
+    },
+    {
+      "id": "club",
+      "name": "弧形招牌",
+      "book": 3,
+      "pages": [
+        308,
+        311
+      ],
+      "step": 1183,
+      "count": 31,
+      "refs": "6198-6228",
+      "parent": "bar",
+      "description": "取下两座小楼间的弧形招牌和支架。",
+      "offset": [
+        -6,
+        11,
+        1
+      ]
+    }
+  ]
+}

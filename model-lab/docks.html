@@ -1,0 +1,20 @@
+<details id="dock-panel" aria-label="模块拆装">
+ <summary>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
+   <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+  </svg>
+  <b>模块拆装</b><span id="dock-count"></span>
+ </summary>
+ @MECHANISM_PANEL@
+ <div class="dock-content">
+  <p class="dock-hint">点模型或下方名称，按原位拆装。</p>
+  <div class="dock-plan"></div>
+  <div class="dock-info" aria-live="polite">
+   <div><b id="dock-name"></b><button id="dock-solo" hidden>单独查看</button></div>
+   <span id="dock-source"></span>
+   <p id="dock-description"></p>
+  </div>
+  <div class="dock-actions"><button id="dock-open">全部展开</button><button id="dock-reset">全部复原</button></div>
+ </div>
+</details>
+<button id="dock-back" hidden></button>

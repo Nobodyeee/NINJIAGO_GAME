@@ -1,0 +1,64 @@
+{
+  "set":"70657",
+  "overview":372,
+  "overviewText":"5 间房 · 3 座屋顶 · 1 片侧斜顶 · 1 艘船",
+  "columns":[["左楼","antenna tea maps"],["中屋","eaves flap home"],["右楼","balloon arcade dojo"]],
+  "wide":"boat",
+  "front":[0.29,0.39,1],
+  "stud":0.32,
+  "parts":3460,
+  "baseGroups":["source-1","source-2"],
+  "baseCount":1638,
+  "modules":[
+    {
+      "id":"maps","name":"地图室","pages":[193,205],"step":249,"count":138,
+      "refs":"542-544 995 2220-2332 2872-2873 3316-3323 3346-3350 3360-3365",
+      "parent":null,"offset":[-10,9,0],"description":"梯子和室内地图随房间抬起，桥墩留在底座。"
+    },
+    {
+      "id":"tea","name":"茶室","pages":[273,297],"step":417,"count":252,
+      "refs":"53 128 954-955 959 1000-1001 1006-1250",
+      "parent":"maps","offset":[-10,10,0],"description":"连同外侧平台和竖招牌一起移开。"
+    },
+    {
+      "id":"antenna","name":"天线顶","pages":[355,365],"step":562,"count":134,
+      "refs":"404-537",
+      "parent":"tea","offset":[-7,9,0],"description":"天线和黑瓦顶一起抬起，露出茶室。"
+    },
+    {
+      "id":"home","name":"住宅","pages":[207,231],"step":290,"count":248,
+      "refs":"391-403 2333-2511 2874-2875 2944-2947 2949-2950 3351-3353 3371-3414 3705",
+      "parent":null,"offset":[0,11,14],"description":"圆窗、床铺和铰链底座随住宅移开。"
+    },
+    {
+      "id":"flap","name":"侧斜顶","pages":[233,235],"step":297,"count":31,
+      "refs":"3428-3458",
+      "parent":"home","pivot":[6.5,11.9,-6],"hingeRef":3444,"mode":"hinge","requires":["home"],"soloView":[1,0.55,0.35],"description":"先移出住宅避开楼梯，再沿三组铰链翻起。"
+    },
+    {
+      "id":"eaves","name":"翘檐顶","pages":[236,243],"step":316,"count":106,
+      "refs":"2876-2943 3502 3519 3527-3539 3541-3558 3579-3582 3585",
+      "parent":"home","offset":[0,12,-4],"description":"整块取下主屋顶，侧斜顶仍连在墙边。"
+    },
+    {
+      "id":"dojo","name":"道场","pages":[245,271],"step":376,"count":288,
+      "refs":"132 960 1004 2522-2744 3287-3288 3290 3425-3427 3460-3463 3474-3475 3477-3501 3503-3518 3520-3526 3540 3711",
+      "parent":null,"offset":[11,9,0],"description":"外楼梯和栏杆随道场一起移开。"
+    },
+    {
+      "id":"arcade","name":"游戏厅","pages":[299,339],"step":474,"extraStep":501,"count":360,
+      "refs":"0 5 50-51 54 123-124 130 551-898 936 956 998-999",
+      "parent":"dojo","offset":[10,10,0],"description":"街机、露台和底部备用海报一起移动。"
+    },
+    {
+      "id":"balloon","name":"气球顶","pages":[340,353],"step":540,"count":200,
+      "refs":"149-348",
+      "parent":"arcade","offset":[7,9,0],"description":"粉色气球连着屋顶，移开后可俯看游戏厅。"
+    },
+    {
+      "id":"boat","name":"乌篷船","pages":[170,175],"step":197,"count":65,
+      "refs":"33 59-121 912",
+      "parent":null,"offset":[0,0,16],"mode":"slide","description":"沿水面移出桥洞，两张牌随船移动。"
+    }
+  ]
+}

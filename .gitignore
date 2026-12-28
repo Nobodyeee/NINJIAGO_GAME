@@ -1,3 +1,8 @@
+tmp/
+**/__pycache__/
+model-lab/review/
+model-lab/stickers/*/views/
+*.zip
+!model-lab/inputs/complete.zip
 .DS_Store
 Thumbs.db
-*.zip

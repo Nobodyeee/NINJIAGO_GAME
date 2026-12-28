@@ -1,0 +1,28 @@
+{
+  "set": "70657",
+  "version": 3,
+  "space": "assembled-studs",
+  "parts": 3460,
+  "groups": [
+    {
+      "name": "茶室门",
+      "triggerMode": "part",
+      "actions": [
+        {
+          "label": "茶室门开合",
+          "refs": [1196, 1197],
+          "pivot": [-22.6365741, 26.9999866, -2.2376238],
+          "b": null,
+          "direction": "y",
+          "type": "toggle",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [0, 1, 0]
+        }
+      ]
+    }
+  ]
+}

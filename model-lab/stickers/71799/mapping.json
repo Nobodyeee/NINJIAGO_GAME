@@ -1,0 +1,4808 @@
+{
+  "code": "71799",
+  "setFolder": "71799 集市",
+  "sourceModelStatus": {
+    "status": "studio-marker",
+    "coordinates": "local GLB transform, column-major, model units"
+  },
+  "stickers": [
+    {
+      "sticker": "1",
+      "art": [
+        "01"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 287,
+          "size": 15.0,
+          "bbox": [
+            284.8,
+            415.39,
+            290.48,
+            434.02
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6032",
+          "part": "57895",
+          "color": "52",
+          "group": "buildingg-2",
+          "path": [
+            "buildingg-2",
+            "submodel group 694",
+            "sticker-1"
+          ],
+          "steps": [
+            28,
+            53,
+            1,
+            1
+          ],
+          "bag": "Bags47-49",
+          "targetNode": "71799_buildingg-2_6032",
+          "scene": "71799",
+          "marker": "sticker-1",
+          "xyz": [
+            4.56059,
+            11.4237054,
+            -3.9120058
+          ],
+          "matrix": [
+            0.965963,
+            0.25868,
+            0.0,
+            0.0,
+            -0.25868,
+            0.965963,
+            -1e-06,
+            0.0,
+            0.0,
+            1e-06,
+            1.0,
+            0.0,
+            4.56059,
+            11.4237054,
+            -3.9120058,
+            1.0
+          ],
+          "art": "01"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "2",
+      "art": [
+        "02"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 192,
+          "size": 15.0,
+          "bbox": [
+            575.78,
+            98.51,
+            584.18,
+            117.14
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5429",
+          "part": "10202",
+          "color": "0",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "submodel group 623",
+            "sticker-2"
+          ],
+          "steps": [
+            27,
+            34,
+            1,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5429",
+          "scene": "71799",
+          "marker": "sticker-2",
+          "xyz": [
+            7.0400065,
+            7.36,
+            -3.8400041
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            7.0400065,
+            7.36,
+            -3.8400041,
+            1.0
+          ],
+          "art": "02"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "3",
+      "art": [
+        "03"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 261,
+          "size": 9.0,
+          "bbox": [
+            168.67,
+            146.46,
+            173.51,
+            157.63
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1965",
+          "part": "2723",
+          "color": "0",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "sticker-3"
+          ],
+          "steps": [
+            9,
+            3,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1965",
+          "scene": "71799",
+          "marker": "sticker-3",
+          "xyz": [
+            -7.3599905,
+            5.984,
+            5.2800007
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            -7.3599905,
+            5.984,
+            5.2800007,
+            1.0
+          ],
+          "art": "03"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "4",
+      "art": [
+        "04"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 121,
+          "size": 9.0,
+          "bbox": [
+            207.63,
+            130.31,
+            212.56,
+            141.48
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "986",
+          "part": "87079",
+          "color": "3",
+          "group": "buildingc",
+          "path": [
+            "buildingc",
+            "sticker-4"
+          ],
+          "steps": [
+            6,
+            11,
+            1
+          ],
+          "bag": "Bag9",
+          "targetNode": "71799_buildingc_986",
+          "scene": "71799",
+          "marker": "sticker-4",
+          "xyz": [
+            -7.6799903,
+            3.9680016,
+            1.919989
+          ],
+          "matrix": [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -7.6799903,
+            3.9680016,
+            1.919989,
+            1.0
+          ],
+          "art": "04"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "5",
+      "art": [
+        "05"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 63,
+          "size": 15.0,
+          "bbox": [
+            649.39,
+            484.42,
+            657.71,
+            503.05
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4511",
+          "part": "15068",
+          "color": "15",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 503",
+            "sticker-5"
+          ],
+          "steps": [
+            22,
+            26,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4511",
+          "scene": "71799",
+          "marker": "sticker-5",
+          "xyz": [
+            4.2800153,
+            6.6559994,
+            2.2281133
+          ],
+          "matrix": [
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -0.731354,
+            0.0,
+            -0.681998,
+            0.0,
+            0.681998,
+            0.0,
+            -0.731354,
+            0.0,
+            4.2800153,
+            6.6559994,
+            2.2281133,
+            1.0
+          ],
+          "art": "05"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "6",
+      "art": [
+        "06"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 63,
+          "size": 15.0,
+          "bbox": [
+            704.7,
+            484.42,
+            712.96,
+            503.05
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4514",
+          "part": "2403",
+          "color": "72",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 503",
+            "submodel group 501",
+            "sticker-6"
+          ],
+          "steps": [
+            22,
+            26,
+            3,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4514",
+          "scene": "71799",
+          "marker": "sticker-6",
+          "xyz": [
+            3.8824463,
+            6.4959997,
+            2.5136921
+          ],
+          "matrix": [
+            0.731354,
+            0.0,
+            0.681998,
+            0.0,
+            -0.681998,
+            0.0,
+            0.731354,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            3.8824463,
+            6.4959997,
+            2.5136921,
+            1.0
+          ],
+          "art": "06"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "7",
+      "art": [
+        "07"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 63,
+          "size": 15.0,
+          "bbox": [
+            656.88,
+            224.33,
+            664.4,
+            242.96
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4509",
+          "part": "2395",
+          "color": "72",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 502",
+            "submodel group 500",
+            "sticker-7"
+          ],
+          "steps": [
+            22,
+            25,
+            3,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4509",
+          "scene": "71799",
+          "marker": "sticker-7",
+          "xyz": [
+            3.8824461,
+            6.4959998,
+            4.526302
+          ],
+          "matrix": [
+            -0.731354,
+            -1e-06,
+            0.681998,
+            0.0,
+            -0.681998,
+            0.0,
+            -0.731354,
+            0.0,
+            7e-07,
+            -1.0,
+            -7e-07,
+            0.0,
+            3.8824461,
+            6.4959998,
+            4.526302,
+            1.0
+          ],
+          "art": "07"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "8",
+      "art": [
+        "08"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 63,
+          "size": 15.0,
+          "bbox": [
+            711.4,
+            224.33,
+            720.07,
+            242.96
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4506",
+          "part": "15068",
+          "color": "15",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 502",
+            "sticker-8"
+          ],
+          "steps": [
+            22,
+            25,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4506",
+          "scene": "71799",
+          "marker": "sticker-8",
+          "xyz": [
+            4.2800151,
+            6.6559995,
+            4.8118802
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -0.731354,
+            0.0,
+            0.681998,
+            0.0,
+            0.681998,
+            0.0,
+            0.731354,
+            0.0,
+            4.2800151,
+            6.6559995,
+            4.8118802,
+            1.0
+          ],
+          "art": "08"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "9",
+      "art": [
+        "09"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 97,
+          "size": 9.0,
+          "bbox": [
+            628.73,
+            101.67,
+            633.69,
+            112.85
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "799",
+          "part": "26603",
+          "color": "15",
+          "group": "buildinga-4",
+          "path": [
+            "buildinga-4",
+            "submodel group 69",
+            "sticker-9"
+          ],
+          "steps": [
+            5,
+            1,
+            16,
+            1
+          ],
+          "bag": "Bag7+Bag8",
+          "targetNode": "71799_buildinga-4_799",
+          "scene": "71799",
+          "marker": "sticker-9",
+          "xyz": [
+            -6.271992,
+            4.8960016,
+            0.9599902
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.000003,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.000003,
+            0.0,
+            -6.271992,
+            4.8960016,
+            0.9599902,
+            1.0
+          ],
+          "art": "09"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "10",
+      "art": [
+        "10"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 74,
+          "size": 9.0,
+          "bbox": [
+            365.29,
+            36.97,
+            374.26,
+            48.15
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4590",
+          "part": "15210",
+          "color": "15",
+          "group": "buildinga-20",
+          "path": [
+            "buildinga-20",
+            "submodel group 520",
+            "submodel group 512",
+            "sticker-10"
+          ],
+          "steps": [
+            23,
+            1,
+            14,
+            2,
+            1
+          ],
+          "bag": "Bag38+Bag39",
+          "targetNode": "71799_buildinga-20_4590",
+          "scene": "71799",
+          "marker": "sticker-10",
+          "xyz": [
+            -3.5200042,
+            7.0080018,
+            -2.0800079
+          ],
+          "matrix": [
+            0.0,
+            0.34202,
+            0.939693,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.939693,
+            -0.34202,
+            0.0,
+            -3.5200042,
+            7.0080018,
+            -2.0800079,
+            1.0
+          ],
+          "art": "10"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "11",
+      "art": [
+        "11"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 251,
+          "size": 9.0,
+          "bbox": [
+            718.09,
+            59.65,
+            724.83,
+            70.83
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1927",
+          "part": "63864",
+          "color": "15",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 207",
+            "submodel group 205",
+            "sticker-11"
+          ],
+          "steps": [
+            9,
+            1,
+            62,
+            4,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1927",
+          "scene": "71799",
+          "marker": "sticker-11",
+          "xyz": [
+            -4.4799882,
+            6.688,
+            0.6400012
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -4.4799882,
+            6.688,
+            0.6400012,
+            1.0
+          ],
+          "art": "11"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "12",
+      "art": [
+        "12"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 62,
+          "size": 9.0,
+          "bbox": [
+            686.03,
+            437.48,
+            694.46,
+            448.66
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4503",
+          "part": "63864",
+          "color": "4",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 498",
+            "sticker-12"
+          ],
+          "steps": [
+            22,
+            24,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4503",
+          "scene": "71799",
+          "marker": "sticker-12",
+          "xyz": [
+            6.4059782,
+            6.78544,
+            5.4622362
+          ],
+          "matrix": [
+            0.999391,
+            0.0,
+            -0.034899,
+            0.0,
+            0.034899,
+            0.0,
+            0.999391,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            6.4059782,
+            6.78544,
+            5.4622362,
+            1.0
+          ],
+          "art": "12"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "13",
+      "art": [
+        "13"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 256,
+          "size": 9.0,
+          "bbox": [
+            682.93,
+            106.12,
+            691.12,
+            117.3
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1955",
+          "part": "63864",
+          "color": "15",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 215",
+            "sticker-13"
+          ],
+          "steps": [
+            9,
+            1,
+            66,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1955",
+          "scene": "71799",
+          "marker": "sticker-13",
+          "xyz": [
+            -5.4504678,
+            6.9091176,
+            5.1734159
+          ],
+          "matrix": [
+            0.731354,
+            0.0,
+            -0.681998,
+            0.0,
+            0.681998,
+            0.0,
+            0.731354,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -5.4504678,
+            6.9091176,
+            5.1734159,
+            1.0
+          ],
+          "art": "13"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "14",
+      "art": [
+        "14"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 256,
+          "size": 9.0,
+          "bbox": [
+            162.37,
+            231.78,
+            170.7,
+            242.96
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1953",
+          "part": "63864",
+          "color": "322",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 214",
+            "sticker-14"
+          ],
+          "steps": [
+            9,
+            1,
+            66,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1953",
+          "scene": "71799",
+          "marker": "sticker-14",
+          "xyz": [
+            -9.2859631,
+            6.9091176,
+            5.4622393
+          ],
+          "matrix": [
+            0.999391,
+            0.0,
+            0.034899,
+            0.0,
+            -0.034899,
+            0.0,
+            0.999391,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -9.2859631,
+            6.9091176,
+            5.4622393,
+            1.0
+          ],
+          "art": "14"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "15",
+      "art": [
+        "15"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 256,
+          "size": 9.0,
+          "bbox": [
+            681.44,
+            445.24,
+            689.83,
+            456.42
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1959",
+          "part": "63864",
+          "color": "14",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 217",
+            "sticker-15"
+          ],
+          "steps": [
+            9,
+            1,
+            66,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1959",
+          "scene": "71799",
+          "marker": "sticker-15",
+          "xyz": [
+            -4.7632036,
+            6.9091176,
+            4.4861431
+          ],
+          "matrix": [
+            0.681997,
+            0.0,
+            -0.731353,
+            0.0,
+            0.731352,
+            0.0,
+            0.681998,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -4.7632036,
+            6.9091176,
+            4.4861431,
+            1.0
+          ],
+          "art": "15"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "16",
+      "art": [
+        "16"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 256,
+          "size": 9.0,
+          "bbox": [
+            156.24,
+            444.09,
+            164.56,
+            455.27
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1957",
+          "part": "63864",
+          "color": "14",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 216",
+            "sticker-16"
+          ],
+          "steps": [
+            9,
+            1,
+            66,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1957",
+          "scene": "71799",
+          "marker": "sticker-16",
+          "xyz": [
+            -8.3140157,
+            6.9091176,
+            5.4622409
+          ],
+          "matrix": [
+            0.999391,
+            0.0,
+            -0.034899,
+            0.0,
+            0.034899,
+            0.0,
+            0.999391,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -8.3140157,
+            6.9091176,
+            5.4622409,
+            1.0
+          ],
+          "art": "16"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "17",
+      "art": [
+        "17"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 99,
+          "size": 9.0,
+          "bbox": [
+            349.76,
+            152.39,
+            357.57,
+            163.57
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3072",
+          "part": "3069b",
+          "color": "15",
+          "group": "buildingd",
+          "path": [
+            "buildingd",
+            "sticker-17"
+          ],
+          "steps": [
+            15,
+            26,
+            1
+          ],
+          "bag": "Bag25+Bag26 (Chamille's Shop)",
+          "targetNode": "71799_buildingd_3072",
+          "scene": "71799",
+          "marker": "sticker-17",
+          "xyz": [
+            4.9599897,
+            1.824,
+            -3.1360036
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            4.9599897,
+            1.824,
+            -3.1360036,
+            1.0
+          ],
+          "art": "17"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "18",
+      "art": [
+        "18"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 32,
+          "size": 9.0,
+          "bbox": [
+            688.43,
+            36.47,
+            697.05,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4276",
+          "part": "3395",
+          "color": "15",
+          "group": "buildinga-18",
+          "path": [
+            "buildinga-18",
+            "submodel group 480",
+            "submodel group 475",
+            "sticker-18"
+          ],
+          "steps": [
+            21,
+            8,
+            8,
+            1,
+            1
+          ],
+          "bag": "Bag34+Bag35 [Book3]",
+          "targetNode": "71799_buildinga-18_4276",
+          "scene": "71799",
+          "marker": "sticker-18",
+          "xyz": [
+            -0.3965858,
+            5.5177092,
+            1.1520068
+          ],
+          "matrix": [
+            -0.9999716,
+            -0.00759,
+            1.4e-06,
+            0.0,
+            -4e-07,
+            -1.9e-06,
+            -1.0,
+            0.0,
+            0.00759,
+            -0.9999716,
+            1.9e-06,
+            0.0,
+            -0.3965858,
+            5.5177092,
+            1.1520068,
+            1.0
+          ],
+          "art": "18"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "19",
+      "art": [
+        "19"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 178,
+          "size": 9.0,
+          "bbox": [
+            314.45,
+            88.3,
+            322.77,
+            99.48
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5350",
+          "part": "59349",
+          "color": "272",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "sticker-19"
+          ],
+          "steps": [
+            27,
+            22,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5350",
+          "scene": "71799",
+          "marker": "sticker-19",
+          "xyz": [
+            7.6800065,
+            8.448,
+            -3.0400026
+          ],
+          "matrix": [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            7.6800065,
+            8.448,
+            -3.0400026,
+            1.0
+          ],
+          "art": "19"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "20",
+      "art": [
+        "20"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 271,
+          "size": 15.0,
+          "bbox": [
+            591.95,
+            324.27,
+            609.23,
+            342.9
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5950",
+          "part": "67095",
+          "color": "4",
+          "group": "buildingg-2",
+          "path": [
+            "buildingg-2",
+            "submodel group 679",
+            "sticker-20"
+          ],
+          "steps": [
+            28,
+            46,
+            3,
+            1
+          ],
+          "bag": "Bags47-49",
+          "targetNode": "71799_buildingg-2_5950",
+          "scene": "71799",
+          "marker": "sticker-20",
+          "xyz": [
+            8.8320006,
+            10.9760007,
+            -4.000005
+          ],
+          "matrix": [
+            0.0,
+            -0.707107,
+            -0.707107,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            -1e-06,
+            -0.707107,
+            0.707107,
+            0.0,
+            8.8320006,
+            10.9760007,
+            -4.000005,
+            1.0
+          ],
+          "art": "20"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "21",
+      "art": [
+        "21"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 285,
+          "size": 15.0,
+          "bbox": [
+            268.78,
+            322.87,
+            282.58,
+            341.5
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6028",
+          "part": "30261",
+          "color": "15",
+          "group": "buildingg-2",
+          "path": [
+            "buildingg-2",
+            "submodel group 693",
+            "sticker-21"
+          ],
+          "steps": [
+            28,
+            52,
+            9,
+            1
+          ],
+          "bag": "Bags47-49",
+          "targetNode": "71799_buildingg-2_6028",
+          "scene": "71799",
+          "marker": "sticker-21",
+          "xyz": [
+            6.7200011,
+            13.984,
+            -4.4800081
+          ],
+          "matrix": [
+            0.707107,
+            0.0,
+            0.707107,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -0.707107,
+            0.0,
+            0.707107,
+            0.0,
+            6.7200011,
+            13.984,
+            -4.4800081,
+            1.0
+          ],
+          "art": "21"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "22",
+      "art": [
+        "22"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 268,
+          "size": 9.0,
+          "bbox": [
+            341.87,
+            68.43,
+            352.03,
+            79.61
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5928",
+          "part": "60616a",
+          "color": "15",
+          "group": "buildingg-2",
+          "path": [
+            "buildingg-2",
+            "submodel group 677",
+            "sticker-22"
+          ],
+          "steps": [
+            28,
+            43,
+            1,
+            1
+          ],
+          "bag": "Bags47-49",
+          "targetNode": "71799_buildingg-2_5928",
+          "scene": "71799",
+          "marker": "sticker-22",
+          "xyz": [
+            6.8448041,
+            11.7759997,
+            -2.9520007
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            6.8448041,
+            11.7759997,
+            -2.9520007,
+            1.0
+          ],
+          "art": "22"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "23",
+      "art": [
+        "23"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 117,
+          "size": 9.0,
+          "bbox": [
+            485.8,
+            157.8,
+            495.76,
+            168.98
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3237",
+          "part": "26603",
+          "color": "322",
+          "group": "buildinge",
+          "path": [
+            "buildinge",
+            "sticker-23"
+          ],
+          "steps": [
+            16,
+            24,
+            1
+          ],
+          "bag": "Bag27+Bag28 (Arin & Sora's Apartment)",
+          "targetNode": "71799_buildinge_3237",
+          "scene": "71799",
+          "marker": "sticker-23",
+          "xyz": [
+            6.5279903,
+            4.896,
+            -2.880001
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            6.5279903,
+            4.896,
+            -2.880001,
+            1.0
+          ],
+          "art": "23"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "24",
+      "art": [
+        "24"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 60,
+          "size": 9.0,
+          "bbox": [
+            579.8,
+            91.02,
+            589.81,
+            102.2
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4481",
+          "part": "30261",
+          "color": "15",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 495",
+            "sticker-24"
+          ],
+          "steps": [
+            22,
+            22,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4481",
+          "scene": "71799",
+          "marker": "sticker-24",
+          "xyz": [
+            8.8000073,
+            6.78496,
+            5.2799964
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            8.8000073,
+            6.78496,
+            5.2799964,
+            1.0
+          ],
+          "art": "24"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "25",
+      "art": [
+        "25"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 253,
+          "size": 9.0,
+          "bbox": [
+            526.75,
+            88.06,
+            536.8,
+            99.24
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1936",
+          "part": "26603",
+          "color": "15",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "sticker-25"
+          ],
+          "steps": [
+            9,
+            1,
+            63,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1936",
+          "scene": "71799",
+          "marker": "sticker-25",
+          "xyz": [
+            -5.9519879,
+            7.456,
+            1.6000022
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -5.9519879,
+            7.456,
+            1.6000022,
+            1.0
+          ],
+          "art": "25"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "26",
+      "art": [
+        "26",
+        "26b"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 31,
+          "size": 9.0,
+          "bbox": [
+            297.52,
+            129.9,
+            307.43,
+            141.08
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4236",
+          "part": "87079",
+          "color": "3",
+          "group": "buildinga-18",
+          "path": [
+            "buildinga-18",
+            "submodel group 480",
+            "submodel group 473",
+            "submodel group 472",
+            "sticker-26"
+          ],
+          "steps": [
+            21,
+            8,
+            7,
+            7,
+            1,
+            1
+          ],
+          "bag": "Bag34+Bag35 [Book3]",
+          "targetNode": "71799_buildinga-18_4236",
+          "scene": "71799",
+          "marker": "sticker-26",
+          "xyz": [
+            1.2673587,
+            5.5303423,
+            0.2560041
+          ],
+          "matrix": [
+            4e-07,
+            1.9e-06,
+            1.0,
+            0.0,
+            0.9999716,
+            0.00759,
+            -1.4e-06,
+            0.0,
+            -0.00759,
+            0.9999716,
+            -1.9e-06,
+            0.0,
+            1.2673587,
+            5.5303423,
+            0.2560041,
+            1.0
+          ],
+          "art": "26"
+        },
+        {
+          "ref": "4269",
+          "part": "87079",
+          "color": "3",
+          "group": "buildinga-18",
+          "path": [
+            "buildinga-18",
+            "submodel group 480",
+            "submodel group 473",
+            "submodel group 472",
+            "sticker-26"
+          ],
+          "steps": [
+            21,
+            8,
+            7,
+            7,
+            1,
+            1
+          ],
+          "bag": "Bag34+Bag35 [Book3]",
+          "targetNode": "71799_buildinga-18_4269",
+          "scene": "71799",
+          "marker": "sticker-26",
+          "xyz": [
+            -2.0605415,
+            5.5050756,
+            0.2560102
+          ],
+          "matrix": [
+            -4e-07,
+            -1.9e-06,
+            -1.0,
+            0.0,
+            -0.9999716,
+            -0.00759,
+            1.4e-06,
+            0.0,
+            -0.00759,
+            0.9999716,
+            -1.9e-06,
+            0.0,
+            -2.0605415,
+            5.5050756,
+            0.2560102,
+            1.0
+          ],
+          "art": "26b"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "27",
+      "art": [
+        "27"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 97,
+          "size": 9.0,
+          "bbox": [
+            667.29,
+            214.45,
+            676.88,
+            225.63
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3061",
+          "part": "87079",
+          "color": "15",
+          "group": "buildingd",
+          "path": [
+            "buildingd",
+            "submodel group 327",
+            "sticker-27"
+          ],
+          "steps": [
+            15,
+            24,
+            10,
+            1
+          ],
+          "bag": "Bag25+Bag26 (Chamille's Shop)",
+          "targetNode": "71799_buildingd_3061",
+          "scene": "71799",
+          "marker": "sticker-27",
+          "xyz": [
+            6.7199906,
+            2.112,
+            -3.7120041
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            6.7199906,
+            2.112,
+            -3.7120041,
+            1.0
+          ],
+          "art": "27"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "28",
+      "art": [
+        "28"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 156,
+          "size": 9.0,
+          "bbox": [
+            697.23,
+            36.97,
+            707.43,
+            48.15
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3496",
+          "part": "87079",
+          "color": "272",
+          "group": "buildinga-14",
+          "path": [
+            "buildinga-14",
+            "submodel group 389",
+            "sticker-28"
+          ],
+          "steps": [
+            17,
+            24,
+            2,
+            1
+          ],
+          "bag": "Bag29+Bag30",
+          "targetNode": "71799_buildinga-14_3496",
+          "scene": "71799",
+          "marker": "sticker-28",
+          "xyz": [
+            5.311994,
+            2.5296,
+            1.4399975
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            5.311994,
+            2.5296,
+            1.4399975,
+            1.0
+          ],
+          "art": "28"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "29",
+      "art": [
+        "29"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 173,
+          "size": 9.0,
+          "bbox": [
+            264.25,
+            227.95,
+            274.21,
+            239.12
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3673",
+          "part": "66857",
+          "color": "3",
+          "group": "buildinga-15",
+          "path": [
+            "buildinga-15",
+            "submodel group 412",
+            "sticker-29"
+          ],
+          "steps": [
+            18,
+            8,
+            8,
+            1
+          ],
+          "bag": "Bag31",
+          "targetNode": "71799_buildinga-15_3673",
+          "scene": "71799",
+          "marker": "sticker-29",
+          "xyz": [
+            -0.6400047,
+            2.88,
+            -2.7199986
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -0.6400047,
+            2.88,
+            -2.7199986,
+            1.0
+          ],
+          "art": "29"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "30",
+      "art": [
+        "30"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 197,
+          "size": 9.0,
+          "bbox": [
+            201.98,
+            247.85,
+            212.38,
+            259.02
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5468",
+          "part": "1751",
+          "color": "15",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "sticker-30"
+          ],
+          "steps": [
+            27,
+            38,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5468",
+          "scene": "71799",
+          "marker": "sticker-30",
+          "xyz": [
+            5.9520057,
+            7.648,
+            -3.0400026
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            5.9520057,
+            7.648,
+            -3.0400026,
+            1.0
+          ],
+          "art": "30"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "31",
+      "art": [
+        "31"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 273,
+          "size": 9.0,
+          "bbox": [
+            396.63,
+            36.47,
+            404.86,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5951",
+          "part": "30292",
+          "color": "272",
+          "group": "buildingg-2",
+          "path": [
+            "buildingg-2",
+            "sticker-31"
+          ],
+          "steps": [
+            28,
+            47,
+            1
+          ],
+          "bag": "Bags47-49",
+          "targetNode": "71799_buildingg-2_5951",
+          "scene": "71799",
+          "marker": "sticker-31",
+          "xyz": [
+            7.2000004,
+            11.872,
+            -5.2800055
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            7.2000004,
+            11.872,
+            -5.2800055,
+            1.0
+          ],
+          "art": "31"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "32",
+      "art": [
+        "32"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 228,
+          "size": 9.0,
+          "bbox": [
+            508.99,
+            68.79,
+            518.79,
+            79.97
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5637",
+          "part": "1751",
+          "color": "15",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "sticker-32"
+          ],
+          "steps": [
+            27,
+            62,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5637",
+          "scene": "71799",
+          "marker": "sticker-32",
+          "xyz": [
+            5.9520057,
+            7.7120002,
+            3.0399974
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            5.9520057,
+            7.7120002,
+            3.0399974,
+            1.0
+          ],
+          "art": "32"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "33",
+      "art": [
+        "33"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 304,
+          "size": 9.0,
+          "bbox": [
+            166.4,
+            181.39,
+            176.21,
+            192.56
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6172",
+          "part": "87079",
+          "color": "15",
+          "group": "buildingg-3",
+          "path": [
+            "buildingg-3",
+            "submodel group 713",
+            "sticker-33"
+          ],
+          "steps": [
+            29,
+            1,
+            24,
+            1
+          ],
+          "bag": "Bag50+Bag51 (Sushimi Bar)",
+          "targetNode": "71799_buildingg-3_6172",
+          "scene": "71799",
+          "marker": "sticker-33",
+          "xyz": [
+            8.1919994,
+            11.0080002,
+            0.639994
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            8.1919994,
+            11.0080002,
+            0.639994,
+            1.0
+          ],
+          "art": "33"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "34",
+      "art": [
+        "34"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 310,
+          "size": 15.0,
+          "bbox": [
+            515.25,
+            333.57,
+            531.64,
+            352.2
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6200",
+          "part": "87079",
+          "color": "4",
+          "group": "buildingg-3",
+          "path": [
+            "buildingg-3",
+            "submodel group 718",
+            "submodel group 714",
+            "sticker-34"
+          ],
+          "steps": [
+            29,
+            2,
+            2,
+            1,
+            1
+          ],
+          "bag": "Bag50+Bag51 (Sushimi Bar)",
+          "targetNode": "71799_buildingg-3_6200",
+          "scene": "71799",
+          "marker": "sticker-34",
+          "xyz": [
+            7.4768138,
+            14.312193,
+            -1.9662157
+          ],
+          "matrix": [
+            -0.1455924,
+            0.9702962,
+            -0.1932077,
+            0.0,
+            -0.798637,
+            0.0,
+            0.601813,
+            0.0,
+            0.5839367,
+            0.241922,
+            0.7749145,
+            0.0,
+            7.4768138,
+            14.312193,
+            -1.9662157,
+            1.0
+          ],
+          "art": "34"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "35",
+      "art": [
+        "35"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 310,
+          "size": 15.0,
+          "bbox": [
+            648.36,
+            333.57,
+            664.66,
+            352.2
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6205",
+          "part": "87079",
+          "color": "4",
+          "group": "buildingg-3",
+          "path": [
+            "buildingg-3",
+            "submodel group 718",
+            "sticker-35"
+          ],
+          "steps": [
+            29,
+            2,
+            4,
+            1
+          ],
+          "bag": "Bag50+Bag51 (Sushimi Bar)",
+          "targetNode": "71799_buildingg-3_6205",
+          "scene": "71799",
+          "marker": "sticker-35",
+          "xyz": [
+            8.8537684,
+            14.0347752,
+            -0.1389259
+          ],
+          "matrix": [
+            0.2778859,
+            0.8870105,
+            0.3687699,
+            0.0,
+            -0.798637,
+            0.0,
+            0.601813,
+            0.0,
+            0.5338148,
+            -0.4617489,
+            0.7083993,
+            0.0,
+            8.8537684,
+            14.0347752,
+            -0.1389259,
+            1.0
+          ],
+          "art": "35"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "36",
+      "art": [
+        "36"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 310,
+          "size": 15.0,
+          "bbox": [
+            455.43,
+            333.57,
+            471.68,
+            352.2
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6206",
+          "part": "87079",
+          "color": "4",
+          "group": "buildingg-3",
+          "path": [
+            "buildingg-3",
+            "submodel group 718",
+            "sticker-36"
+          ],
+          "steps": [
+            29,
+            2,
+            4,
+            1
+          ],
+          "bag": "Bag50+Bag51 (Sushimi Bar)",
+          "targetNode": "71799_buildingg-3_6206",
+          "scene": "71799",
+          "marker": "sticker-36",
+          "xyz": [
+            6.9252206,
+            14.0342931,
+            -2.698209
+          ],
+          "matrix": [
+            0.2778859,
+            -0.8870115,
+            0.3687682,
+            0.0,
+            -0.798637,
+            0.0,
+            0.601813,
+            0.0,
+            -0.5338148,
+            -0.4617471,
+            -0.7084003,
+            0.0,
+            6.9252206,
+            14.0342931,
+            -2.698209,
+            1.0
+          ],
+          "art": "36"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "37",
+      "art": [
+        "37"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 310,
+          "size": 15.0,
+          "bbox": [
+            593.66,
+            333.57,
+            609.14,
+            352.2
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "6202",
+          "part": "87079",
+          "color": "4",
+          "group": "buildingg-3",
+          "path": [
+            "buildingg-3",
+            "submodel group 718",
+            "submodel group 714_mirrored",
+            "sticker-37"
+          ],
+          "steps": [
+            29,
+            2,
+            2,
+            1,
+            1
+          ],
+          "bag": "Bag50+Bag51 (Sushimi Bar)",
+          "targetNode": "71799_buildingg-3_6202",
+          "scene": "71799",
+          "marker": "sticker-37",
+          "xyz": [
+            8.3021727,
+            14.3126764,
+            -0.8709216
+          ],
+          "matrix": [
+            -0.1455918,
+            -0.9702958,
+            -0.1932088,
+            0.0,
+            -0.798637,
+            0.0,
+            0.601813,
+            0.0,
+            -0.5839367,
+            0.241923,
+            -0.774914,
+            0.0,
+            8.3021727,
+            14.3126764,
+            -0.8709216,
+            1.0
+          ],
+          "art": "37"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "38",
+      "art": [
+        "38"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 136,
+          "size": 15.0,
+          "bbox": [
+            681.21,
+            332.1,
+            697.86,
+            350.73
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1153",
+          "part": "87079",
+          "color": "15",
+          "group": "buildinga-5",
+          "path": [
+            "buildinga-5",
+            "submodel group 103",
+            "sticker-38"
+          ],
+          "steps": [
+            7,
+            6,
+            9,
+            1
+          ],
+          "bag": "Bag10+Bag11 (Kai's Blacksmith)",
+          "targetNode": "71799_buildinga-5_1153",
+          "scene": "71799",
+          "marker": "sticker-38",
+          "xyz": [
+            -3.0719964,
+            1.7600002,
+            -3.6799977
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -3.0719964,
+            1.7600002,
+            -3.6799977,
+            1.0
+          ],
+          "art": "38"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "39",
+      "art": [
+        "39"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 135,
+          "size": 15.0,
+          "bbox": [
+            585.71,
+            366.08,
+            601.67,
+            384.71
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3371",
+          "part": "67095",
+          "color": "84",
+          "group": "buildinga-14",
+          "path": [
+            "buildinga-14",
+            "submodel group 368",
+            "sticker-39"
+          ],
+          "steps": [
+            17,
+            6,
+            7,
+            1
+          ],
+          "bag": "Bag29+Bag30",
+          "targetNode": "71799_buildinga-14_3371",
+          "scene": "71799",
+          "marker": "sticker-39",
+          "xyz": [
+            9.4079938,
+            4.256,
+            3.0400063
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            9.4079938,
+            4.256,
+            3.0400063,
+            1.0
+          ],
+          "art": "39"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "40",
+      "art": [
+        "40"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 184,
+          "size": 9.0,
+          "bbox": [
+            326.12,
+            36.47,
+            336.67,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5378",
+          "part": "3068b",
+          "color": "84",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "sticker-40"
+          ],
+          "steps": [
+            27,
+            27,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5378",
+          "scene": "71799",
+          "marker": "sticker-40",
+          "xyz": [
+            8.512006,
+            7.872,
+            -1.6000026
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            8.512006,
+            7.872,
+            -1.6000026,
+            1.0
+          ],
+          "art": "40"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "41",
+      "art": [
+        "41"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 87,
+          "size": 9.0,
+          "bbox": [
+            204.12,
+            148.98,
+            212.21,
+            160.16
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "2973",
+          "part": "87079",
+          "color": "84",
+          "group": "buildingd",
+          "path": [
+            "buildingd",
+            "submodel group 317",
+            "sticker-41"
+          ],
+          "steps": [
+            15,
+            15,
+            5,
+            1
+          ],
+          "bag": "Bag25+Bag26 (Chamille's Shop)",
+          "targetNode": "71799_buildingd_2973",
+          "scene": "71799",
+          "marker": "sticker-41",
+          "xyz": [
+            8.47999,
+            2.208,
+            -1.728005
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            8.47999,
+            2.208,
+            -1.728005,
+            1.0
+          ],
+          "art": "41"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "42",
+      "art": [
+        "42"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 142,
+          "size": 9.0,
+          "bbox": [
+            675.32,
+            94.87,
+            685.19,
+            106.05
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1211",
+          "part": "26603",
+          "color": "15",
+          "group": "buildinga-5",
+          "path": [
+            "buildinga-5",
+            "submodel group 105",
+            "sticker-42"
+          ],
+          "steps": [
+            7,
+            7,
+            15,
+            1
+          ],
+          "bag": "Bag10+Bag11 (Kai's Blacksmith)",
+          "targetNode": "71799_buildinga-5_1211",
+          "scene": "71799",
+          "marker": "sticker-42",
+          "xyz": [
+            -5.9199919,
+            2.048,
+            -2.1119991
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -0.0,
+            0.0,
+            1.0000008,
+            0.0,
+            1.0000008,
+            0.0,
+            -0.0,
+            0.0,
+            -5.9199919,
+            2.048,
+            -2.1119991,
+            1.0
+          ],
+          "art": "42"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "43",
+      "art": [
+        "43"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 66,
+          "size": 9.0,
+          "bbox": [
+            163.21,
+            183.67,
+            173.3,
+            194.84
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "548",
+          "part": "26603",
+          "color": "84",
+          "group": "buildinga-3",
+          "path": [
+            "buildinga-3",
+            "sticker-43"
+          ],
+          "steps": [
+            3,
+            14,
+            1
+          ],
+          "bag": "Bag5 (Bakery)",
+          "targetNode": "71799_buildinga-3_548",
+          "scene": "71799",
+          "marker": "sticker-43",
+          "xyz": [
+            -5.6319924,
+            2.1119995,
+            -0.1600079
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000002,
+            0.0,
+            -5.6319924,
+            2.1119995,
+            -0.1600079,
+            1.0
+          ],
+          "art": "43"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "44",
+      "art": [
+        "44"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 126,
+          "size": 9.0,
+          "bbox": [
+            224.56,
+            122.93,
+            234.75,
+            134.11
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1031",
+          "part": "3068b",
+          "color": "84",
+          "group": "buildingc",
+          "path": [
+            "buildingc",
+            "sticker-44"
+          ],
+          "steps": [
+            6,
+            22,
+            1
+          ],
+          "bag": "Bag9",
+          "targetNode": "71799_buildingc_1031",
+          "scene": "71799",
+          "marker": "sticker-44",
+          "xyz": [
+            -8.4479905,
+            5.0560016,
+            0.959989
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -8.4479905,
+            5.0560016,
+            0.959989,
+            1.0
+          ],
+          "art": "44"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "45",
+      "art": [
+        "45"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 94,
+          "size": 9.0,
+          "bbox": [
+            703.51,
+            185.22,
+            713.69,
+            196.39
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3020",
+          "part": "26603",
+          "color": "84",
+          "group": "buildingd",
+          "path": [
+            "buildingd",
+            "sticker-45"
+          ],
+          "steps": [
+            15,
+            23,
+            1
+          ],
+          "bag": "Bag25+Bag26 (Chamille's Shop)",
+          "targetNode": "71799_buildingd_3020",
+          "scene": "71799",
+          "marker": "sticker-45",
+          "xyz": [
+            9.7279897,
+            2.08,
+            -1.9200041
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            9.7279897,
+            2.08,
+            -1.9200041,
+            1.0
+          ],
+          "art": "45"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "46",
+      "art": [
+        "46"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 108,
+          "size": 9.0,
+          "bbox": [
+            340.72,
+            36.47,
+            350.82,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "901",
+          "part": "14769",
+          "color": "70",
+          "group": "buildinga-4",
+          "path": [
+            "buildinga-4",
+            "submodel group 72",
+            "sticker-46"
+          ],
+          "steps": [
+            5,
+            4,
+            2,
+            1
+          ],
+          "bag": "Bag7+Bag8",
+          "targetNode": "71799_buildinga-4_901",
+          "scene": "71799",
+          "marker": "sticker-46",
+          "xyz": [
+            -7.3599905,
+            5.1177254,
+            -1.4079988
+          ],
+          "matrix": [
+            -0.707107,
+            0.707107,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.707107,
+            -0.707107,
+            0.0,
+            0.0,
+            -7.3599905,
+            5.1177254,
+            -1.4079988,
+            1.0
+          ],
+          "art": "46"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "47",
+      "art": [
+        "47"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 105,
+          "size": 9.0,
+          "bbox": [
+            627.59,
+            169.7,
+            636.96,
+            180.88
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3134",
+          "part": "67095",
+          "color": "15",
+          "group": "buildinge",
+          "path": [
+            "buildinge",
+            "submodel group 337",
+            "sticker-47"
+          ],
+          "steps": [
+            16,
+            8,
+            2,
+            1
+          ],
+          "bag": "Bag27+Bag28 (Arin & Sora's Apartment)",
+          "targetNode": "71799_buildinge_3134",
+          "scene": "71799",
+          "marker": "sticker-47",
+          "xyz": [
+            5.5213822,
+            3.7120002,
+            -1.419234
+          ],
+          "matrix": [
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -0.573577,
+            0.0,
+            0.819152,
+            0.0,
+            -0.819152,
+            0.0,
+            -0.573577,
+            0.0,
+            5.5213822,
+            3.7120002,
+            -1.419234,
+            1.0
+          ],
+          "art": "47"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "48",
+      "art": [
+        "48"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 183,
+          "size": 9.0,
+          "bbox": [
+            360.88,
+            82.07,
+            371.2,
+            93.25
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5375",
+          "part": "85984",
+          "color": "72",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "submodel group 615",
+            "sticker-48"
+          ],
+          "steps": [
+            27,
+            26,
+            1,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5375",
+          "scene": "71799",
+          "marker": "sticker-48",
+          "xyz": [
+            8.800006,
+            7.296,
+            -4.4e-06
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            8.800006,
+            7.296,
+            -4.4e-06,
+            1.0
+          ],
+          "art": "48"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "49",
+      "art": [
+        "49"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 152,
+          "size": 9.0,
+          "bbox": [
+            241.1,
+            171.85,
+            250.8,
+            183.03
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1264",
+          "part": "63864",
+          "color": "84",
+          "group": "buildinga-5",
+          "path": [
+            "buildinga-5",
+            "submodel group 114",
+            "sticker-49"
+          ],
+          "steps": [
+            7,
+            15,
+            2,
+            1
+          ],
+          "bag": "Bag10+Bag11 (Kai's Blacksmith)",
+          "targetNode": "71799_buildinga-5_1264",
+          "scene": "71799",
+          "marker": "sticker-49",
+          "xyz": [
+            -5.695991,
+            2.72,
+            -1.5999993
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -5.695991,
+            2.72,
+            -1.5999993,
+            1.0
+          ],
+          "art": "49"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "50",
+      "art": [
+        "50"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 164,
+          "size": 9.0,
+          "bbox": [
+            295.51,
+            131.72,
+            306.04,
+            142.89
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1374",
+          "part": "3069b",
+          "color": "297",
+          "group": "buildinga-6",
+          "path": [
+            "buildinga-6",
+            "submodel group 128",
+            "sticker-50"
+          ],
+          "steps": [
+            8,
+            14,
+            1,
+            1
+          ],
+          "bag": "Bag12+Bag13",
+          "targetNode": "71799_buildinga-6_1374",
+          "scene": "71799",
+          "marker": "sticker-50",
+          "xyz": [
+            -7.6799892,
+            3.968,
+            -1.4399999
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -7.6799892,
+            3.968,
+            -1.4399999,
+            1.0
+          ],
+          "art": "50"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "51",
+      "art": [
+        "51"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 184,
+          "size": 9.0,
+          "bbox": [
+            256.1,
+            104.09,
+            264.5,
+            115.27
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1492",
+          "part": "87079",
+          "color": "72",
+          "group": "buildinga-6",
+          "path": [
+            "buildinga-6",
+            "submodel group 148",
+            "sticker-51"
+          ],
+          "steps": [
+            8,
+            33,
+            5,
+            1
+          ],
+          "bag": "Bag12+Bag13",
+          "targetNode": "71799_buildinga-6_1492",
+          "scene": "71799",
+          "marker": "sticker-51",
+          "xyz": [
+            -4.3910884,
+            3.456,
+            -1.8310977
+          ],
+          "matrix": [
+            0.707107,
+            0.0,
+            -0.707107,
+            0.0,
+            0.707107,
+            0.0,
+            0.707107,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -4.3910884,
+            3.456,
+            -1.8310977,
+            1.0
+          ],
+          "art": "51"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "52",
+      "art": [
+        "52"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 185,
+          "size": 9.0,
+          "bbox": [
+            180.15,
+            358.18,
+            190.08,
+            369.36
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3779",
+          "part": "57895",
+          "color": "52",
+          "group": "buildinga-16",
+          "path": [
+            "buildinga-16",
+            "submodel group 425",
+            "sticker-52"
+          ],
+          "steps": [
+            19,
+            1,
+            15,
+            1
+          ],
+          "bag": "Bag32",
+          "targetNode": "71799_buildinga-16_3779",
+          "scene": "71799",
+          "marker": "sticker-52",
+          "xyz": [
+            2.3947331,
+            3.553013,
+            -3.5200034
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.207913,
+            0.978148,
+            0.0,
+            0.0,
+            0.978147,
+            -0.207913,
+            0.0,
+            0.0,
+            2.3947331,
+            3.553013,
+            -3.5200034,
+            1.0
+          ],
+          "art": "52"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "53",
+      "art": [
+        "53"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 128,
+          "size": 9.0,
+          "bbox": [
+            583.11,
+            181.7,
+            593.08,
+            192.88
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3308",
+          "part": "57895",
+          "color": "52",
+          "group": "buildinga-14",
+          "path": [
+            "buildinga-14",
+            "submodel group 361",
+            "sticker-53"
+          ],
+          "steps": [
+            17,
+            2,
+            1,
+            1
+          ],
+          "bag": "Bag29+Bag30",
+          "targetNode": "71799_buildinga-14_3308",
+          "scene": "71799",
+          "marker": "sticker-53",
+          "xyz": [
+            8.6399967,
+            3.6438405,
+            1.8479969
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            8.6399967,
+            3.6438405,
+            1.8479969,
+            1.0
+          ],
+          "art": "53"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "54",
+      "art": [
+        "54"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 186,
+          "size": 9.0,
+          "bbox": [
+            150.77,
+            357.12,
+            160.88,
+            368.3
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3783",
+          "part": "57895",
+          "color": "52",
+          "group": "buildinga-16",
+          "path": [
+            "buildinga-16",
+            "submodel group 425",
+            "sticker-54"
+          ],
+          "steps": [
+            19,
+            1,
+            17,
+            1
+          ],
+          "bag": "Bag32",
+          "targetNode": "71799_buildinga-16_3783",
+          "scene": "71799",
+          "marker": "sticker-54",
+          "xyz": [
+            0.8105814,
+            3.5530109,
+            -3.5200034
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -0.207912,
+            0.978147,
+            0.0,
+            0.0,
+            -0.978147,
+            -0.207912,
+            0.0,
+            0.0,
+            0.8105814,
+            3.5530109,
+            -3.5200034,
+            1.0
+          ],
+          "art": "54"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "55",
+      "art": [
+        "55"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 67,
+          "size": 9.0,
+          "bbox": [
+            401.45,
+            267.09,
+            411.51,
+            278.26
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "556",
+          "part": "57895",
+          "color": "15",
+          "group": "buildinga-3",
+          "path": [
+            "buildinga-3",
+            "submodel group 32",
+            "sticker-55"
+          ],
+          "steps": [
+            3,
+            16,
+            1,
+            1
+          ],
+          "bag": "Bag5 (Bakery)",
+          "targetNode": "71799_buildinga-3_556",
+          "scene": "71799",
+          "marker": "sticker-55",
+          "xyz": [
+            -7.3599913,
+            2.87584,
+            2.8079956
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -7.3599913,
+            2.87584,
+            2.8079956,
+            1.0
+          ],
+          "art": "55"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "56",
+      "art": [
+        "56"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 117,
+          "size": 9.0,
+          "bbox": [
+            487.27,
+            181.93,
+            497.3,
+            193.11
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4889",
+          "part": "60616a",
+          "color": "47",
+          "group": "buildingf-1",
+          "path": [
+            "buildingf-1",
+            "submodel group 550",
+            "sticker-56"
+          ],
+          "steps": [
+            24,
+            23,
+            1,
+            1
+          ],
+          "bag": "Bag40+Bag41 (Borg Store)",
+          "targetNode": "71799_buildingf-1_4889",
+          "scene": "71799",
+          "marker": "sticker-56",
+          "xyz": [
+            -5.6918675,
+            9.2160016,
+            -2.7241455
+          ],
+          "matrix": [
+            0.707107,
+            0.0,
+            -0.707107,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.707107,
+            0.0,
+            0.707107,
+            0.0,
+            -5.6918675,
+            9.2160016,
+            -2.7241455,
+            1.0
+          ],
+          "art": "56"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "57",
+      "art": [
+        "57"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 253,
+          "size": 9.0,
+          "bbox": [
+            643.05,
+            250.25,
+            652.53,
+            261.42
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1937",
+          "part": "24093",
+          "color": "43",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 209",
+            "sticker-57"
+          ],
+          "steps": [
+            9,
+            1,
+            63,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1937",
+          "scene": "71799",
+          "marker": "sticker-57",
+          "xyz": [
+            -4.6399895,
+            6.848,
+            2.8800007
+          ],
+          "matrix": [
+            -0.939693,
+            0.34202,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -0.34202,
+            -0.939693,
+            0.0,
+            0.0,
+            -4.6399895,
+            6.848,
+            2.8800007,
+            1.0
+          ],
+          "art": "57"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "58",
+      "art": [
+        "58"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 138,
+          "size": 9.0,
+          "bbox": [
+            597.75,
+            185.64,
+            607.99,
+            196.82
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5055",
+          "part": "24093",
+          "color": "43",
+          "group": "buildingf-2",
+          "path": [
+            "buildingf-2",
+            "sticker-58"
+          ],
+          "steps": [
+            25,
+            17,
+            1
+          ],
+          "bag": "Bag42",
+          "targetNode": "71799_buildingf-2_5055",
+          "scene": "71799",
+          "marker": "sticker-58",
+          "xyz": [
+            -5.9200066,
+            10.9760018,
+            -3.0399943
+          ],
+          "matrix": [
+            0.257835,
+            -0.087156,
+            0.962255,
+            0.0,
+            -0.96593,
+            0.0,
+            0.25882,
+            0.0,
+            -0.022557,
+            -0.996195,
+            -0.084186,
+            0.0,
+            -5.9200066,
+            10.9760018,
+            -3.0399943,
+            1.0
+          ],
+          "art": "58"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "59",
+      "art": [
+        "59"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 62,
+          "size": 9.0,
+          "bbox": [
+            250.63,
+            374.99,
+            260.43,
+            386.17
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4505",
+          "part": "63864",
+          "color": "191",
+          "group": "buildinga-19",
+          "path": [
+            "buildinga-19",
+            "submodel group 499",
+            "sticker-59"
+          ],
+          "steps": [
+            22,
+            24,
+            1,
+            1
+          ],
+          "bag": "Bag36+Bag37",
+          "targetNode": "71799_buildinga-19_4505",
+          "scene": "71799",
+          "marker": "sticker-59",
+          "xyz": [
+            5.4340305,
+            6.7854397,
+            5.4622378
+          ],
+          "matrix": [
+            0.999391,
+            0.0,
+            0.0349,
+            0.0,
+            -0.0349,
+            0.0,
+            0.999391,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            5.4340305,
+            6.7854397,
+            5.4622378,
+            1.0
+          ],
+          "art": "59"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "60",
+      "art": [
+        "60"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 114,
+          "size": 9.0,
+          "bbox": [
+            188.85,
+            62.65,
+            199.34,
+            73.83
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3210",
+          "part": "87079",
+          "color": "191",
+          "group": "buildinge",
+          "path": [
+            "buildinge",
+            "submodel group 346",
+            "sticker-60"
+          ],
+          "steps": [
+            16,
+            22,
+            4,
+            1
+          ],
+          "bag": "Bag27+Bag28 (Arin & Sora's Apartment)",
+          "targetNode": "71799_buildinge_3210",
+          "scene": "71799",
+          "marker": "sticker-60",
+          "xyz": [
+            7.3599916,
+            3.84,
+            -2.0800015
+          ],
+          "matrix": [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            7.3599916,
+            3.84,
+            -2.0800015,
+            1.0
+          ],
+          "art": "60"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "61",
+      "art": [
+        "61",
+        "61b"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 124,
+          "size": 9.0,
+          "bbox": [
+            293.65,
+            274.77,
+            301.76,
+            285.95
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "4949",
+          "part": "3069b",
+          "color": "379",
+          "group": "buildingf-1",
+          "path": [
+            "buildingf-1",
+            "submodel group 557",
+            "submodel group 556",
+            "sticker-61"
+          ],
+          "steps": [
+            24,
+            28,
+            8,
+            1,
+            1
+          ],
+          "bag": "Bag40+Bag41 (Borg Store)",
+          "targetNode": "71799_buildingf-1_4949",
+          "scene": "71799",
+          "marker": "sticker-61",
+          "xyz": [
+            -8.0000057,
+            9.4080016,
+            -2.176009
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            -8.0000057,
+            9.4080016,
+            -2.176009,
+            1.0
+          ],
+          "art": "61"
+        },
+        {
+          "ref": "4951",
+          "part": "3069b",
+          "color": "379",
+          "group": "buildingf-1",
+          "path": [
+            "buildingf-1",
+            "submodel group 557",
+            "submodel group 556",
+            "sticker-61"
+          ],
+          "steps": [
+            24,
+            28,
+            8,
+            1,
+            1
+          ],
+          "bag": "Bag40+Bag41 (Borg Store)",
+          "targetNode": "71799_buildingf-1_4951",
+          "scene": "71799",
+          "marker": "sticker-61",
+          "xyz": [
+            -7.3600055,
+            9.4080016,
+            -2.1760086
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            -7.3600055,
+            9.4080016,
+            -2.1760086,
+            1.0
+          ],
+          "art": "61b"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "62",
+      "art": [
+        "62"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 251,
+          "size": 9.0,
+          "bbox": [
+            709.83,
+            317.35,
+            719.7,
+            328.53
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1935",
+          "part": "63864",
+          "color": "10",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 208",
+            "submodel group 206",
+            "sticker-62"
+          ],
+          "steps": [
+            9,
+            1,
+            62,
+            4,
+            1,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1935",
+          "scene": "71799",
+          "marker": "sticker-62",
+          "xyz": [
+            -4.4799903,
+            6.688,
+            -0.3200057
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            -4.4799903,
+            6.688,
+            -0.3200057,
+            1.0
+          ],
+          "art": "62"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "63",
+      "art": [
+        "63"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 163,
+          "size": 9.0,
+          "bbox": [
+            508.15,
+            63.83,
+            518.08,
+            75.01
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3576",
+          "part": "23969",
+          "color": "19",
+          "group": "buildinga-15",
+          "path": [
+            "buildinga-15",
+            "submodel group 397",
+            "sticker-63"
+          ],
+          "steps": [
+            18,
+            4,
+            3,
+            1
+          ],
+          "bag": "Bag31",
+          "targetNode": "71799_buildinga-15_3576",
+          "scene": "71799",
+          "marker": "sticker-63",
+          "xyz": [
+            0.6399951,
+            0.896,
+            -3.6799993
+          ],
+          "matrix": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.6399951,
+            0.896,
+            -3.6799993,
+            1.0
+          ],
+          "art": "63"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "64",
+      "art": [
+        "64"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 163,
+          "size": 9.0,
+          "bbox": [
+            353.4,
+            123.39,
+            363.48,
+            134.56
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3575",
+          "part": "23969",
+          "color": "19",
+          "group": "buildinga-15",
+          "path": [
+            "buildinga-15",
+            "submodel group 397",
+            "sticker-64"
+          ],
+          "steps": [
+            18,
+            4,
+            2,
+            1
+          ],
+          "bag": "Bag31",
+          "targetNode": "71799_buildinga-15_3575",
+          "scene": "71799",
+          "marker": "sticker-64",
+          "xyz": [
+            0.6399954,
+            0.896,
+            -3.3599993
+          ],
+          "matrix": [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.6399954,
+            0.896,
+            -3.3599993,
+            1.0
+          ],
+          "art": "64"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "65",
+      "art": [
+        "65"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 80,
+          "size": 9.0,
+          "bbox": [
+            457.2,
+            198.63,
+            467.23,
+            209.81
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "2892",
+          "part": "19727",
+          "color": "0",
+          "group": "buildingd",
+          "path": [
+            "buildingd",
+            "submodel group 306",
+            "sticker-65"
+          ],
+          "steps": [
+            15,
+            8,
+            2,
+            1
+          ],
+          "bag": "Bag25+Bag26 (Chamille's Shop)",
+          "targetNode": "71799_buildingd_2892",
+          "scene": "71799",
+          "marker": "sticker-65",
+          "xyz": [
+            5.2799881,
+            1.856,
+            -3.2640026
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            5.2799881,
+            1.856,
+            -3.2640026,
+            1.0
+          ],
+          "art": "65"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "66",
+      "art": [
+        "66"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 119,
+          "size": 9.0,
+          "bbox": [
+            690.26,
+            127.57,
+            700.25,
+            138.75
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3253",
+          "part": "26603",
+          "color": "322",
+          "group": "buildinge",
+          "path": [
+            "buildinge",
+            "submodel group 351",
+            "sticker-66"
+          ],
+          "steps": [
+            16,
+            27,
+            3,
+            1
+          ],
+          "bag": "Bag27+Bag28 (Arin & Sora's Apartment)",
+          "targetNode": "71799_buildinge_3253",
+          "scene": "71799",
+          "marker": "sticker-66",
+          "xyz": [
+            7.9999906,
+            4.64,
+            -3.0720007
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            7.9999906,
+            4.64,
+            -3.0720007,
+            1.0
+          ],
+          "art": "66"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "67",
+      "art": [
+        "67"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 296,
+          "size": 9.0,
+          "bbox": [
+            656.19,
+            36.47,
+            665.41,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "2190",
+          "part": "3069b",
+          "color": "15",
+          "group": "buildinga-9",
+          "path": [
+            "buildinga-9",
+            "submodel group 251",
+            "sticker-67"
+          ],
+          "steps": [
+            10,
+            16,
+            6,
+            1
+          ],
+          "bag": "Bag18+Bag19",
+          "targetNode": "71799_buildinga-9_2190",
+          "scene": "71799",
+          "marker": "sticker-67",
+          "xyz": [
+            -9.3343866,
+            7.5456009,
+            -2.3999998
+          ],
+          "matrix": [
+            -1.000001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.000001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.000002,
+            0.0,
+            -9.3343866,
+            7.5456009,
+            -2.3999998,
+            1.0
+          ],
+          "art": "67"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "68",
+      "art": [
+        "68"
+      ],
+      "instructionPages": [
+        {
+          "book": 1,
+          "page": 225,
+          "size": 9.0,
+          "bbox": [
+            131.65,
+            460.33,
+            141.87,
+            471.51
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "1768",
+          "part": "3245c",
+          "color": "72",
+          "group": "buildinga-8",
+          "path": [
+            "buildinga-8",
+            "submodel group 218",
+            "submodel group 182",
+            "sticker-68"
+          ],
+          "steps": [
+            9,
+            1,
+            36,
+            3,
+            1
+          ],
+          "bag": "Bags14-17",
+          "targetNode": "71799_buildinga-8_1768",
+          "scene": "71799",
+          "marker": "sticker-68",
+          "xyz": [
+            -6.2399889,
+            7.8080002,
+            -1.2800004
+          ],
+          "matrix": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            -6.2399889,
+            7.8080002,
+            -1.2800004,
+            1.0
+          ],
+          "art": "68"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "69",
+      "art": [
+        "69"
+      ],
+      "instructionPages": [
+        {
+          "book": 2,
+          "page": 116,
+          "size": 9.0,
+          "bbox": [
+            201.17,
+            369.79,
+            210.93,
+            380.97
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "3234",
+          "part": "87079",
+          "color": "272",
+          "group": "buildinge",
+          "path": [
+            "buildinge",
+            "submodel group 347",
+            "sticker-69 (nice)"
+          ],
+          "steps": [
+            16,
+            23,
+            6,
+            1
+          ],
+          "bag": "Bag27+Bag28 (Arin & Sora's Apartment)",
+          "targetNode": "71799_buildinge_3234",
+          "scene": "71799",
+          "marker": "sticker-69 (nice)",
+          "xyz": [
+            7.3599926,
+            4.992,
+            -2.080002
+          ],
+          "matrix": [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            7.3599926,
+            4.992,
+            -2.080002,
+            1.0
+          ],
+          "art": "69"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    },
+    {
+      "sticker": "70",
+      "art": [
+        "70"
+      ],
+      "instructionPages": [
+        {
+          "book": 3,
+          "page": 183,
+          "size": 9.0,
+          "bbox": [
+            634.1,
+            36.47,
+            643.94,
+            47.65
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "ref": "5377",
+          "part": "66857",
+          "color": "484",
+          "group": "buildingg-1",
+          "path": [
+            "buildingg-1",
+            "sticker-70"
+          ],
+          "steps": [
+            27,
+            26,
+            1
+          ],
+          "bag": "Bags44-46 (Dareth's Karaoke Club)",
+          "targetNode": "71799_buildingg-1_5377",
+          "scene": "71799",
+          "marker": "sticker-70",
+          "xyz": [
+            9.7920057,
+            7.872,
+            0.9599974
+          ],
+          "matrix": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            9.7920057,
+            7.872,
+            0.9599974,
+            1.0
+          ],
+          "art": "70"
+        }
+      ],
+      "confidence": "studio-marker-and-page"
+    }
+  ]
+}

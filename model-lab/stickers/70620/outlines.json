@@ -1,0 +1,717 @@
+{
+  "01": {
+    "sheet": 2,
+    "bounds": [
+      32,
+      27,
+      195,
+      52
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 4057,
+    "alphaCoverage": 0.9475
+  },
+  "02": {
+    "sheet": 2,
+    "bounds": [
+      30,
+      58,
+      56,
+      139
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1988,
+    "alphaCoverage": 0.9009
+  },
+  "03": {
+    "sheet": 2,
+    "bounds": [
+      63,
+      59,
+      87,
+      139
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1916,
+    "alphaCoverage": 0.9617
+  },
+  "04": {
+    "sheet": 2,
+    "bounds": [
+      94,
+      59,
+      119,
+      139
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1988,
+    "alphaCoverage": 0.9417
+  },
+  "05": {
+    "sheet": 2,
+    "bounds": [
+      125,
+      58,
+      150,
+      139
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2000,
+    "alphaCoverage": 0.9415
+  },
+  "06": {
+    "sheet": 2,
+    "bounds": [
+      156,
+      59,
+      181,
+      140
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1999,
+    "alphaCoverage": 0.9412
+  },
+  "07": {
+    "sheet": 2,
+    "bounds": [
+      187,
+      59,
+      212,
+      140
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1978,
+    "alphaCoverage": 0.9285
+  },
+  "08": {
+    "sheet": 2,
+    "bounds": [
+      32,
+      159,
+      85,
+      211
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2708,
+    "alphaCoverage": 0.951
+  },
+  "09": {
+    "sheet": 2,
+    "bounds": [
+      104,
+      158,
+      157,
+      210
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2712,
+    "alphaCoverage": 0.9549
+  },
+  "10": {
+    "sheet": 2,
+    "bounds": [
+      31,
+      218,
+      85,
+      271
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2753,
+    "alphaCoverage": 0.9272
+  },
+  "11": {
+    "sheet": 2,
+    "bounds": [
+      104,
+      218,
+      158,
+      270
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2745,
+    "alphaCoverage": 0.9436
+  },
+  "12": {
+    "sheet": 2,
+    "bounds": [
+      32,
+      278,
+      85,
+      330
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2732,
+    "alphaCoverage": 0.9563
+  },
+  "13": {
+    "sheet": 2,
+    "bounds": [
+      103,
+      277,
+      184,
+      329
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 4148,
+    "alphaCoverage": 0.956
+  },
+  "14": {
+    "sheet": 2,
+    "bounds": [
+      31,
+      337,
+      85,
+      389
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2727,
+    "alphaCoverage": 0.9426
+  },
+  "15": {
+    "sheet": 2,
+    "bounds": [
+      104,
+      337,
+      183,
+      389
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 4101,
+    "alphaCoverage": 0.9799
+  },
+  "16": {
+    "sheet": 2,
+    "bounds": [
+      32,
+      399,
+      85,
+      452
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2785,
+    "alphaCoverage": 0.9525
+  },
+  "17": {
+    "sheet": 2,
+    "bounds": [
+      101,
+      400,
+      153,
+      452
+    ],
+    "shape": "ellipse",
+    "inset": 1.85,
+    "pixels": 2172,
+    "alphaCoverage": 0.7814
+  },
+  "18": {
+    "sheet": 2,
+    "bounds": [
+      218,
+      27,
+      398,
+      104
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 13818,
+    "alphaCoverage": 0.9803
+  },
+  "19": {
+    "sheet": 2,
+    "bounds": [
+      269,
+      111,
+      322,
+      218
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 5559,
+    "alphaCoverage": 0.9599
+  },
+  "20": {
+    "sheet": 2,
+    "bounds": [
+      168,
+      158,
+      262,
+      266
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 10073,
+    "alphaCoverage": 0.9772
+  },
+  "21": {
+    "sheet": 2,
+    "bounds": [
+      160,
+      399,
+      212,
+      452
+    ],
+    "shape": "ellipse",
+    "inset": 1.85,
+    "pixels": 2184,
+    "alphaCoverage": 0.7666
+  },
+  "22": {
+    "sheet": 2,
+    "bounds": [
+      270,
+      225,
+      322,
+      333
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 5570,
+    "alphaCoverage": 0.9693
+  },
+  "23": {
+    "sheet": 2,
+    "bounds": [
+      192,
+      273,
+      216,
+      326
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1252,
+    "alphaCoverage": 0.9397
+  },
+  "24": {
+    "sheet": 2,
+    "bounds": [
+      190,
+      344,
+      300,
+      369
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2674,
+    "alphaCoverage": 0.9414
+  },
+  "25": {
+    "sheet": 2,
+    "bounds": [
+      217,
+      375,
+      398,
+      452
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 13747,
+    "alphaCoverage": 0.968
+  },
+  "26": {
+    "sheet": 2,
+    "bounds": [
+      225,
+      273,
+      249,
+      325
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1240,
+    "alphaCoverage": 0.9494
+  },
+  "27": {
+    "sheet": 2,
+    "bounds": [
+      328,
+      110,
+      355,
+      163
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1367,
+    "alphaCoverage": 0.9109
+  },
+  "28": {
+    "sheet": 2,
+    "bounds": [
+      373,
+      110,
+      398,
+      162
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1290,
+    "alphaCoverage": 0.9443
+  },
+  "29": {
+    "sheet": 2,
+    "bounds": [
+      330,
+      169,
+      355,
+      221
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1278,
+    "alphaCoverage": 0.9276
+  },
+  "30": {
+    "sheet": 2,
+    "bounds": [
+      373,
+      169,
+      398,
+      221
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1274,
+    "alphaCoverage": 0.9371
+  },
+  "31": {
+    "sheet": 2,
+    "bounds": [
+      330,
+      227,
+      355,
+      278
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1269,
+    "alphaCoverage": 0.9474
+  },
+  "32": {
+    "sheet": 2,
+    "bounds": [
+      373,
+      226,
+      398,
+      278
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1262,
+    "alphaCoverage": 0.9331
+  },
+  "33": {
+    "sheet": 2,
+    "bounds": [
+      330,
+      285,
+      354,
+      337
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1241,
+    "alphaCoverage": 0.9582
+  },
+  "34": {
+    "sheet": 2,
+    "bounds": [
+      373,
+      285,
+      398,
+      337
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1268,
+    "alphaCoverage": 0.9277
+  },
+  "35": {
+    "sheet": 2,
+    "bounds": [
+      318,
+      344,
+      398,
+      369
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1988,
+    "alphaCoverage": 0.9458
+  },
+  "37": {
+    "sheet": 1,
+    "bounds": [
+      35,
+      34,
+      114,
+      184
+    ],
+    "shape": "polygon",
+    "inset": 1.85,
+    "pixels": 11700,
+    "alphaCoverage": 0.9773
+  },
+  "38": {
+    "sheet": 1,
+    "bounds": [
+      101,
+      202,
+      146,
+      248
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 2061,
+    "alphaCoverage": 0.968
+  },
+  "39": {
+    "sheet": 1,
+    "bounds": [
+      154,
+      202,
+      198,
+      247
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1944,
+    "alphaCoverage": 0.9488
+  },
+  "40": {
+    "sheet": 1,
+    "bounds": [
+      124,
+      32,
+      205,
+      185
+    ],
+    "shape": "polygon",
+    "inset": 1.85,
+    "pixels": 12262,
+    "alphaCoverage": 0.975
+  },
+  "41": {
+    "sheet": 1,
+    "bounds": [
+      213,
+      33,
+      292,
+      183
+    ],
+    "shape": "polygon",
+    "inset": 1.85,
+    "pixels": 11814,
+    "alphaCoverage": 0.982
+  },
+  "42": {
+    "sheet": 1,
+    "bounds": [
+      205,
+      202,
+      250,
+      247
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2005,
+    "alphaCoverage": 0.9504
+  },
+  "43": {
+    "sheet": 1,
+    "bounds": [
+      259,
+      201,
+      327,
+      245
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2980,
+    "alphaCoverage": 0.964
+  },
+  "44": {
+    "sheet": 1,
+    "bounds": [
+      306,
+      31,
+      339,
+      70
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1255,
+    "alphaCoverage": 0.9303
+  },
+  "45": {
+    "sheet": 1,
+    "bounds": [
+      305,
+      88,
+      338,
+      127
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 1287,
+    "alphaCoverage": 0.9528
+  },
+  "46": {
+    "sheet": 1,
+    "bounds": [
+      302,
+      137,
+      338,
+      173
+    ],
+    "shape": "ellipse",
+    "inset": 4.85,
+    "pixels": 1051,
+    "alphaCoverage": 0.7794
+  },
+  "47": {
+    "sheet": 1,
+    "bounds": [
+      34,
+      195,
+      80,
+      265
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 3164,
+    "alphaCoverage": 0.953
+  },
+  "48": {
+    "sheet": 1,
+    "bounds": [
+      103,
+      258,
+      148,
+      280
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 982,
+    "alphaCoverage": 0.9305
+  },
+  "49": {
+    "sheet": 1,
+    "bounds": [
+      171,
+      258,
+      266,
+      280
+    ],
+    "shape": "rounded",
+    "inset": 1.85,
+    "pixels": 2011,
+    "alphaCoverage": 0.9139
+  },
+  "50": {
+    "sheet": 1,
+    "bounds": [
+      289,
+      252,
+      343,
+      297
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 2425,
+    "alphaCoverage": 0.9726
+  },
+  "51": {
+    "sheet": 1,
+    "bounds": [
+      34,
+      298,
+      115,
+      449
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 12231,
+    "alphaCoverage": 0.9913
+  },
+  "52": {
+    "sheet": 1,
+    "bounds": [
+      124,
+      297,
+      205,
+      449
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 12312,
+    "alphaCoverage": 0.9943
+  },
+  "53": {
+    "sheet": 1,
+    "bounds": [
+      210,
+      302,
+      303,
+      347
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 4177,
+    "alphaCoverage": 0.973
+  },
+  "54": {
+    "sheet": 1,
+    "bounds": [
+      322,
+      330,
+      343,
+      423
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 1945,
+    "alphaCoverage": 0.9558
+  },
+  "55": {
+    "sheet": 1,
+    "bounds": [
+      211,
+      354,
+      304,
+      399
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 4177,
+    "alphaCoverage": 0.973
+  },
+  "56": {
+    "sheet": 1,
+    "bounds": [
+      211,
+      404,
+      304,
+      449
+    ],
+    "shape": "rounded",
+    "inset": 1.5,
+    "pixels": 4180,
+    "alphaCoverage": 0.9783
+  }
+}

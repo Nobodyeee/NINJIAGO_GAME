@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>人仔展示区 · 幻影忍者城市</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153e38;background:#f7f8f2;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,footer,nav,#step{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header,footer{padding:14px 3vw;justify-content:space-between}h1{font-size:clamp(21px,2.4vw,32px);letter-spacing:-.04em;margin:0}small{font-size:12px;color:#496960}
+button{color:inherit;border:1px solid #c5d8ce;background:#fff;border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{background:#e2eee9}button[aria-pressed=true]{background:#15584d;color:white;border-color:#15584d}
+main{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 40%,#fffef9,#e2eeea);border-block:1px solid #d5e0d9}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:9px;padding:10px 16px}
+#msg:empty,[hidden]{display:none!important}
+#info{font-size:16px;font-weight:650}dialog{border:none;border-radius:14px;color:inherit;width:min(470px,94vw);padding:24px}
+dialog::backdrop{background:#142f2c70}pre{font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto}
+dialog button{float:right}dialog a{color:inherit}#step span{font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
+@media(max-width:850px){header,footer{padding:10px 14px}nav{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}button{font-size:12px;padding:7px 9px}nav button{padding:8px 2px}small{font-size:11px}#info{font-size:14px}#step{gap:4px}#help{width:100%}}
+</style>
+<script type="importmap">@IMPORTS@</script>
+<header>
+<div><h1>人仔展示区</h1><small>五套街景 · 独立人仔与配件</small></div>
+<nav aria-label="按套装筛选"></nav>
+<button onclick="document.querySelector('dialog').showModal()">模型说明</button>
+</header>
+<main><canvas aria-label="人仔陈列，点选可放大"></canvas><div id="msg" role="status">正在载入人仔…</div></main>
+<footer><div><div id="info" role="status"></div><small id="hint"></small></div>
+<div id="step" hidden><button id="prev" aria-label="上一位">←</button><span></span><button id="next" aria-label="下一位">→</button><button id="return">返回陈列</button></div>
+<small id="help">点选人仔查看细节 · 按住滚轮拖动旋转 · 滚轮缩放 · 右键平移</small>
+<button id="reset">重置视角</button></footer>
+<dialog><form method="dialog"><button>关闭</button></form>
+<h2>人仔与配件</h2>
+<p>从远到近依次为城市、码头、花园、集市、工坊。每组保留原始编号和随身配件，点选后可用方向键逐个查看。按 Esc 返回陈列。</p>
+<p>城市来自 Stephan 的 LXF，码头来自 MOCS.APP 的 LXF，另用同站 Studio 文件补充发髻和奶瓶。花园、集市和工坊来自 andromalin 的 Studio 模型。</p>
+<p>另从 Digital Bricks 补入 5 件发型、头盔与护甲。网页按零件主色显示，部分面部、服装印刷和原件未提供的配件仍有缺失。橱窗模特、清扫机器人、骷髅装饰及场内机甲保留在建筑中。</p>
+<details><summary>未显示的零件</summary><ul id="missing"></ul></details>
+<details><summary>零件来源与许可</summary><pre>@CREDITS@</pre></details>
+</dialog>
+<script id="data" type="application/octet-stream">@MODEL@</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s),roster=@ROSTER@;
+const names={'70620':'城市','70657':'码头','71741':'花园','71799':'集市','71837':'工坊'};
+@STICKER_SURFACE@
+async function open(){
+ const area=$('main'),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.01,500),scene=new T.Scene(),controls=new OrbitControls(camera,canvas);
+ controls.mouseButtons.LEFT=null;
+ controls.mouseButtons.MIDDLE=T.MOUSE.ROTATE;
+ controls.maxPolarAngle=Math.PI*.5;controls.minZoom=.42;controls.maxZoom=45;
+ const sun=new T.DirectionalLight(0xffefd7,2.18),rim=new T.DirectionalLight(0xd0eaff,1.3);
+ sun.position.set(6,10,7);rim.position.set(-6,4,-8);
+ scene.add(sun,rim,new T.HemisphereLight(0xf4faff,0xffeee0,1.65));
+ const raw=$('#data'),bin=atob(raw.textContent.trim());raw.remove();
+ const bytes=Uint8Array.from(bin,x=>x.charCodeAt(0));
+ const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const {scene:model}=await new GLTFLoader().parseAsync(buffer,'');
+ const records=@STICKER_REFS@,textures=await decalTextures(@STICKERS@,records);
+ let shown=0;
+ for(const group of model.children)for(const m of group.children){
+  if(m.userData.set!=='71837')continue;
+  for(const print of stickerPlanes(m,textures,'71837',records)){m.add(print);shown++}
+ }
+ document.body.dataset.stickers=shown;
+ scene.add(model);model.updateMatrixWorld(true);
+ const shade=document.createElement('canvas');shade.width=shade.height=96;
+ const ctx=shade.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);
+ g.addColorStop(0,'#1c413965');g.addColorStop(1,'#1c413900');ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
+ const foot=new T.Mesh(new T.PlaneGeometry(1.47,.95),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
+ foot.rotation.x=-Math.PI/2;
+ const items=roster.map((f,i)=>{
+  const node=model.children[i];
+  if(node.children[0].userData.figure!==f.id||node.children.length!==f.parts)throw Error('分组校验失败');
+  const box=new T.Box3().setFromObject(node,true),base=box.getCenter(new T.Vector3());
+  const floor=foot.clone(),hips=node.children.find(m=>/^(bl_)?(73200|3815|41879|970c|21019)/.test(m.userData.part));
+  floor.position.set(hips.position.x,-.012,hips.position.z);node.add(floor);
+  if(f.missing.length){const li=document.createElement('li');li.textContent=names[f.set]+' '+f.id+'　'+f.missing.map(p=>p.part).join('、');$('#missing').append(li)}
+  return {...f,node,box,base};
+ });
+ let active='all',focus=null,pool=items;
+ if(!$('#missing').children.length)$('#missing').parentElement.hidden=true;
+ const render=()=>renderer.render(scene,camera);
+ function view(){
+  const target=focus?[focus]:pool;
+  const w=area.clientWidth,h=area.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);
+  const bounds=new T.Box3();
+  for(const f of items){
+   f.node.visible=target.includes(f);if(!f.node.visible)continue;
+   f.node.position.set(0,0,0);
+   if(active!=='all'&&!focus){
+    const cols=Math.min(pool.length,Math.max(3,Math.ceil(Math.sqrt(pool.length*w/h*1.35))));
+    const k=pool.indexOf(f),row=Math.floor(k/cols),num=Math.min(cols,pool.length-row*cols);
+    f.node.position.set((k%cols-(num-1)/2)*2.12-f.base.x,0,row*5.25-f.base.z);
+   }
+   bounds.union(f.box.clone().translate(f.node.position));
+  }
+  const center=bounds.getCenter(new T.Vector3());
+  const eye=focus?new T.Vector3(.26,.17,1):new T.Vector3(0,active==='all'?.61:.51,1);
+  camera.position.copy(center).addScaledVector(eye.normalize(),90);camera.lookAt(center);camera.updateMatrixWorld();
+  const projected=new T.Box3();
+  for(const f of target)projected.union(f.box.clone().translate(f.node.position).applyMatrix4(camera.matrixWorldInverse));
+  const size=projected.getSize(new T.Vector3()),aspect=w/h;
+  const half=Math.max(size.y,size.x/aspect)*.56;
+  Object.assign(camera,{left:-half*aspect,right:half*aspect,top:half,bottom:-half,zoom:1});
+  camera.updateProjectionMatrix();controls.target.copy(center);controls.update();render();
+ }
+ function display(code,chosen=null){
+  active=code;focus=chosen;pool=items.filter(f=>code==='all'||f.set===code);
+  for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.value===code));
+  $('#info').textContent=focus?names[focus.set]+'　'+focus.id:(names[code]||'全部')+' · '+pool.length+' 组人仔';
+  $('#hint').textContent=focus?(focus.parts+' 个部件'+(focus.missing.length?' · 未显示 '+focus.missing.map(p=>p.part.slice(0,-4)).join('、'):'')):code==='all'?'从远到近依次为城市、码头、花园、集市、工坊':code+' · 点选任意人仔可放大';
+  $('#step').hidden=!focus;$('#help').hidden=!!focus;
+  if(focus)$('#step span').textContent=(pool.indexOf(focus)+1)+' / '+pool.length;
+  view();
+ }
+ for(const code of ['all',...Object.keys(names)]){
+  const btn=document.createElement('button');btn.value=code;btn.textContent=names[code]||'全部';btn.onclick=()=>display(code);$('nav').append(btn);
+ }
+ const advance=step=>display(active,pool[(pool.indexOf(focus)+pool.length+step)%pool.length]);
+ $('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);$('#return').onclick=()=>display(active);
+ $('#reset').onclick=view;
+ addEventListener('keydown',e=>{
+  if(!focus||$('dialog').open)return;
+  if(e.key==='Escape')display(active);
+  if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1);
+ });
+ const ray=new T.Raycaster();let down;
+ canvas.addEventListener('pointerdown',e=>{down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null});
+ canvas.addEventListener('pointerup',e=>{
+  if(!down||focus||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=canvas.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);
+  const m=ray.intersectObjects(pool.map(f=>f.node),true).find(h=>h.object.userData.figure);
+  if(m)display(active,items.find(f=>f.id===m.object.userData.figure));
+ });
+ controls.addEventListener('change',render);
+ new ResizeObserver(view).observe(area);
+ display('all');$('#msg').textContent='';document.body.dataset.loaded='full';
+}
+open().catch(e=>{console.error(e);$('#msg').textContent='无法显示人仔，请用支持 WebGL 2 的浏览器打开。'});
+</script>
+</html>

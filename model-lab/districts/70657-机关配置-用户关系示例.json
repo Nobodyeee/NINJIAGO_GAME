@@ -1,0 +1,608 @@
+{
+  "set": "70657",
+  "version": 2,
+  "space": "assembled-studs",
+  "parts": 3460,
+  "mechanisms": [
+    {
+      "name": "茶室门1",
+      "refs": [
+        1197,
+        1196
+      ],
+      "pivot": [
+        -22.821788,
+        20.4695403,
+        -2.1751251
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "茶室门2",
+      "refs": [
+        1212,
+        1213
+      ],
+      "pivot": [
+        -22.7337406,
+        26.9999937,
+        -11.8187591
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "游戏厅",
+      "refs": [
+        861,
+        862
+      ],
+      "pivot": [
+        16.7419302,
+        26.9987324,
+        -11.6314295
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "水果摊",
+      "refs": [
+        8,
+        390,
+        919,
+        3195,
+        921,
+        3196,
+        52,
+        951,
+        3194,
+        3189,
+        374,
+        3702,
+        56,
+        350,
+        361,
+        3187,
+        3185,
+        3191,
+        3197,
+        3190,
+        3192,
+        3201,
+        3199,
+        3204,
+        3203,
+        3188,
+        3186,
+        3184,
+        3206,
+        3193
+      ],
+      "pivot": [
+        1.00002,
+        2.3250411,
+        -1.50003
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "toggle",
+      "angleDeg": 45,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "圆窗",
+      "refs": [
+        3398,
+        3396,
+        3395,
+        3397,
+        3393
+      ],
+      "pivot": [
+        -3.8499798,
+        11.0999859,
+        -9.4999565
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "toggle",
+      "angleDeg": -30,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "吊车",
+      "refs": [
+        3339,
+        3337,
+        3341,
+        3325,
+        3343,
+        3327,
+        3335,
+        3334,
+        3333,
+        3344,
+        3329,
+        3331,
+        3345,
+        3340,
+        3336,
+        3342,
+        3338,
+        917,
+        978,
+        916,
+        920,
+        979,
+        3332
+      ],
+      "pivot": [
+        20.9999956,
+        4.8000078,
+        13.9999212
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "卷帘门",
+      "refs": [
+        826,
+        825,
+        820
+      ],
+      "pivot": [
+        22.7477064,
+        19.5096129,
+        0.499794
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": [
+        "广告门1",
+        "广告门2"
+      ]
+    },
+    {
+      "name": "广告门1",
+      "refs": [
+        843
+      ],
+      "pivot": [
+        16.5016719,
+        19.3999878,
+        -0.4998533
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "广告门",
+      "triggers": [
+        "广告栏杆"
+      ]
+    },
+    {
+      "name": "广告门2",
+      "refs": [
+        842
+      ],
+      "pivot": [
+        21.5016766,
+        19.3999878,
+        -0.5000524
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "广告门",
+      "triggers": [
+        "广告栏杆"
+      ]
+    },
+    {
+      "name": "扭蛋机",
+      "refs": [
+        898
+      ],
+      "pivot": [
+        21.4327322,
+        23.1000299,
+        -6.5000052
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "spin",
+      "angleDeg": 360,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "游戏机",
+      "refs": [
+        878
+      ],
+      "pivot": [
+        17.7016573,
+        22.9499576,
+        -6.5000634
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "toggle",
+      "angleDeg": 45,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "窗户2",
+      "refs": [
+        3382
+      ],
+      "pivot": [
+        -2.3624781,
+        16.599989,
+        -1.2375578
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "窗户",
+      "triggers": []
+    },
+    {
+      "name": "窗户1",
+      "refs": [
+        3371
+      ],
+      "pivot": [
+        -5.6249694,
+        16.5999884,
+        -1.2375578
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": -90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "窗户",
+      "triggers": []
+    },
+    {
+      "name": "鱼竿",
+      "refs": [
+        3314,
+        3315,
+        540
+      ],
+      "pivot": [
+        -10.0170921,
+        3.2323586,
+        -13.8231232
+      ],
+      "b": [
+        -10.0000098,
+        2.4966646,
+        -14.1408638
+      ],
+      "direction": "ab",
+      "type": "toggle",
+      "angleDeg": 60,
+      "axis": [
+        0.021311349077911223,
+        -0.9178290773798758,
+        -0.3964033439774262
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "望远镜",
+      "refs": [
+        3176,
+        3174,
+        3177,
+        3175
+      ],
+      "pivot": [
+        -22.2673861,
+        13.5918336,
+        5.0238935
+      ],
+      "b": [
+        -22.5355046,
+        11.4081639,
+        5.0238266
+      ],
+      "direction": "ab",
+      "type": "toggle",
+      "angleDeg": 90,
+      "axis": [
+        -0.12186825735929942,
+        -0.992546284524582,
+        -3.0408145716770238e-05
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "秤",
+      "refs": [
+        1232
+      ],
+      "pivot": [
+        -18.6700391,
+        23.910504,
+        -9.391186
+      ],
+      "b": [
+        -18.3835169,
+        23.9042788,
+        -9.6661799
+      ],
+      "direction": "ab",
+      "type": "toggle",
+      "angleDeg": -10,
+      "axis": [
+        0.721383496327775,
+        -0.015673328423902965,
+        -0.6923584317404041
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "天线",
+      "refs": [
+        3453,
+        3454,
+        3455,
+        3456,
+        3458,
+        3457
+      ],
+      "pivot": [
+        5.6057779,
+        16.2818218,
+        -6.650052
+      ],
+      "b": null,
+      "direction": "z",
+      "type": "toggle",
+      "angleDeg": -30,
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "天线俯仰",
+      "triggers": []
+    },
+    {
+      "name": "广告栏杆",
+      "refs": [
+        845,
+        846,
+        844
+      ],
+      "pivot": [
+        14.5016116,
+        26.2499719,
+        -0.499925
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "toggle",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "天线2",
+      "refs": [
+        248,
+        247,
+        246,
+        245
+      ],
+      "pivot": [
+        21.7000885,
+        34.6999237,
+        -4.99985
+      ],
+      "b": null,
+      "direction": "x",
+      "type": "toggle",
+      "angleDeg": 45,
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "天线偏航",
+      "triggers": []
+    },
+    {
+      "name": "小望远镜",
+      "refs": [
+        3365
+      ],
+      "pivot": [
+        -20.4999572,
+        13.3999769,
+        -7.4998992
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "spin",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    },
+    {
+      "name": "地球仪",
+      "refs": [
+        2309,
+        2220,
+        2221
+      ],
+      "pivot": [
+        -16.4997552,
+        12.3999931,
+        -4.49993
+      ],
+      "b": null,
+      "direction": "y",
+      "type": "spin",
+      "angleDeg": 90,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "transform": "rotate",
+      "distance": 4,
+      "syncGroup": "",
+      "triggers": []
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "set": "71837",
+  "stud": 0.32,
+  "parts": 3232,
+  "overviewText": "四间抽屉内室、工坊背墙、吊机和机甲",
+  "columns": [
+    [
+      "工坊侧",
+      "magicRoof magicFrame magic flat zane wall"
+    ],
+    [
+      "拉面店侧",
+      "crane modelRoof modelFrame model storage ramen"
+    ],
+    [
+      "中庭",
+      "sky lift mech platform"
+    ]
+  ],
+  "baseCount": 1147,
+  "baseRefs": "9-616 626-1048 1431-1467 1477-1503 1886-1908 1990-2018",
+  "modules": [
+    {
+      "id": "ramen",
+      "name": "拉面店",
+      "book": 1,
+      "pages": [
+        168,
+        178
+      ],
+      "step": 226,
+      "count": 69,
+      "refs": "1054-1122",
+      "parent": null,
+      "description": "从背面抽出吧台、红凳和整片木窗，门框原地保留。",
+      "mode": "slide",
+      "offset": [
+        0,
+        0,
+        -14
+      ]
+    },
+    {
+      "id": "wall",
+      "name": "工坊背墙",
+      "book": 1,
+      "pages": [
+        238,
+        245
+      ],
+      "step": 312,
+      "count": 36,
+      "refs": "1395-1430",
+      "parent": null,
+      "description": "按安装图的反方向，沿下沿向外抽出整面窗墙。",
+      "mode": "slide",
+      "soloView": [
+        -0.45,
+        1.2,
+        1
+      ],
+      "offset": [
+        -7,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "零件库",
+      "book": 1,
+      "pages": [
+        179,
+        237
+      ],
+      "step": 301,
+      "count": 261,
+      "refs": "1134-1394",
+      "parent": null,
+      "description": "先抬起上方步道，再连同维修臂和零件架移开。",
+      "requires": [
+        "sky"
+      ],
+      "offset": [
+        7,
+        6,
+        -5
+      ]
+    },
+    {
+      "id": "lift",
+      "name": "升降梯",
+      "book": 1,
+      "pages": [
+        258,
+        284
+      ],
+      "step": 372,
+      "count": 75,
+      "refs": "1504-1578",
+      "parent": null,
+      "description": "拆下侧塔的上段和平台，底部支撑留在原位。",
+      "requires": [
+        "sky"
+      ],
+      "offset": [
+        12,
+        6,
+        -1
+      ]
+    },
+    {
+      "id": "flat",
+      "name": "公寓外框",
+      "book": 1,
+      "pages": [
+        285,
+        327
+      ],
+      "step": 449,
+      "count": 231,
+      "refs": "1579-1809",
+      "parent": null,
+      "description": "带走廊的绿色公寓整体抬起，内室可单独抽出。",
+      "requires": [
+        "sky"
+      ],
+      "offset": [
+        -6,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "zane",
+      "name": "赞的公寓",
+      "book": 2,
+      "pages": [
+        3,
+        11
+      ],
+      "step": 473,
+      "count": 67,
+      "refs": "1819-1885",
+      "parent": "flat",
+      "description": "沿左侧开口水平抽出床和书桌，留下公寓外框。",
+      "mode": "slide",
+      "offset": [
+        -13,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platform",
+      "name": "移动平台",
+      "book": 2,
+      "pages": [
+        18,
+        27
+      ],
+      "step": 505,
+      "count": 81,
+      "refs": "1909-1989",
+      "parent": null,
+      "description": "沿水面上的斜向丝杆滑向外侧，支座和手轮不动。",
+      "mode": "slide",
+      "offset": [
+        0,
+        0,
+        -8
+      ]
+    },
+    {
+      "id": "mech",
+      "name": "机甲",
+      "book": 2,
+      "pages": [
+        220,
+        256
+      ],
+      "step": 930,
+      "count": 219,
+      "refs": "3093-3311",
+      "parent": "platform",
+      "description": "双脚先脱离平台，机体和已装上的护甲一起移出。",
+      "soloView": [
+        0.85,
+        0.55,
+        1
+      ],
+      "offset": [
+        12,
+        7,
+        12
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "上层步道",
+      "book": 2,
+      "pages": [
+        33,
+        68
+      ],
+      "step": 574,
+      "count": 223,
+      "refs": "2026-2248",
+      "parent": null,
+      "description": "两侧店屋和吊机随弧形步道整体抬升。",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "id": "modelFrame",
+      "name": "模型店外框",
+      "book": 2,
+      "pages": [
+        69,
+        84
+      ],
+      "step": 595,
+      "count": 59,
+      "refs": "2249-2307",
+      "parent": "sky",
+      "description": "带着内室和屋顶移走红色店面，步道留在原位。",
+      "offset": [
+        10,
+        7,
+        -3
+      ]
+    },
+    {
+      "id": "modelRoof",
+      "name": "模型店顶",
+      "book": 2,
+      "pages": [
+        85,
+        110
+      ],
+      "step": 649,
+      "count": 199,
+      "refs": "2308-2476 3063-3092",
+      "parent": "modelFrame",
+      "description": "取下黑瓦顶和两侧檐饰，吊机随屋顶移动。",
+      "offset": [
+        5,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "model",
+      "name": "模型店",
+      "book": 2,
+      "pages": [
+        111,
+        127
+      ],
+      "step": 685,
+      "count": 98,
+      "refs": "2481-2578",
+      "parent": "modelFrame",
+      "description": "向后抽出模型展示柜和橙色墙面，店面和屋顶保留。",
+      "mode": "slide",
+      "offset": [
+        0,
+        0,
+        -14
+      ]
+    },
+    {
+      "id": "magicFrame",
+      "name": "魔法店外框",
+      "book": 2,
+      "pages": [
+        128,
+        157
+      ],
+      "step": 740,
+      "count": 162,
+      "refs": "2579-2740",
+      "parent": "sky",
+      "description": "绿色店面、内室和黑瓦顶作为一组离开上层步道。",
+      "offset": [
+        -4,
+        7,
+        10
+      ]
+    },
+    {
+      "id": "magicRoof",
+      "name": "魔法店顶",
+      "book": 2,
+      "pages": [
+        158,
+        171
+      ],
+      "step": 754,
+      "count": 103,
+      "refs": "2741-2843",
+      "parent": "magicFrame",
+      "description": "连同红色屋脊装饰取下飞檐屋顶。",
+      "offset": [
+        0,
+        9,
+        5
+      ]
+    },
+    {
+      "id": "magic",
+      "name": "魔法店",
+      "book": 2,
+      "pages": [
+        172,
+        187
+      ],
+      "step": 801,
+      "count": 85,
+      "refs": "2856-2940",
+      "parent": "magicFrame",
+      "description": "从侧面平拉出青绿色房间和柜台，展示里面的道具。",
+      "mode": "slide",
+      "offset": [
+        -15,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "crane",
+      "name": "屋顶吊机",
+      "book": 2,
+      "pages": [
+        188,
+        215
+      ],
+      "step": 856,
+      "count": 117,
+      "refs": "2946-3062",
+      "parent": "modelRoof",
+      "description": "从模型店屋顶的安装座抬起吊机、吊臂和挂钩。",
+      "offset": [
+        5,
+        11,
+        1
+      ]
+    }
+  ]
+}
