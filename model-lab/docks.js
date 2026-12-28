@@ -121,7 +121,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  for(const j of joints)j.clearance=prerequisites(j);
  let selected=null,solo=null,hot=null,mechanismHot=null,hoverPoint=null,down=null,frame=0;
  let follows=true,moving=false,animatingView=false,turning=false,firstView=true;
- let editor=null;
+ let editor=null,exploring=false;
  const boat=room.get('boat');
  if(boat){
   boat.freeOffset=V();
@@ -238,6 +238,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   aim(fit(front()));render();
  }
  function resize(){
+  if(exploring)return;
   animatingView=false;
   viewport();
   if(firstView){firstView=false;panorama();return}
@@ -360,7 +361,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   $('#dock-back').onclick=()=>isolate(null);
  }
  window.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
+  if(exploring||e.key!=='Escape')return;
   cancelTap();
   if(editor.active){editor.escape();return}
   if(solo)isolate(null);
@@ -461,24 +462,26 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  function commitTap(){
   const tap=pendingTap;
   cancelTap();
-  if(!tap||editor.active)return;
+  if(!tap||editor.active||(exploring&&!tap.action))return;
   if(tap.action)editor.play(tap.action);
   else if(compact.matches&&panel?.open)panel.open=false;
   else if(!solo&&tap.joint)toggle(tap.joint);
  }
  function queueTap(e,hit){
   const action=hit&&editor.actionFor(hit.part);
+  if(exploring&&!action)return;
   const joint=hit&&hit.section!==base?hit.section:null;
   if(!action&&!joint&&!panel?.open)return;
   pendingTap={action,joint,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
  }
  panel?.addEventListener('pointerdown',cancelTap,true);
  canvas.addEventListener('dblclick',e=>{
-  if(e.button!==0||editor.active||editor.dragging||boatDragState)return;
+  if(exploring||e.button!==0||editor.active||editor.dragging||boatDragState)return;
   e.preventDefault();
   cancelTap();panorama();
  });
- canvas.addEventListener('pointerdown',e=>{
+ // Exploration can also feed these handlers a point relative to the reticle.
+ function pointerDown(e){
   if(pendingTap){
    if(e.button===0&&Math.hypot(pendingTap.x-e.clientX,pendingTap.y-e.clientY)<=6)cancelTap();
    else commitTap();
@@ -492,7 +495,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     clearHighlight();
     if(editor?.dragStart(hit,e)){
      mechanismHot=editor.actionFor(hit.part);
-     if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
+     if(!document.pointerLockElement&&canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
      down=null;e.preventDefault();return;
     }
     if(e.pointerType==='mouse'&&boat&&hit.section===boat&&!editor.actionFor(hit.part)){
@@ -504,8 +507,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   turning=e.pointerType==='touch'?e.isPrimary:e.button===1&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey;
   clearHighlight();
   down=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
- },true);
- canvas.addEventListener('pointermove',e=>{
+ }
+ function pointerMove(e){
   if(!editor?.active&&editor?.dragMove(e))return;
   if(editor?.active&&e.pointerType==='mouse'&&editor.pointerMove(e))return;
   if(boatDragState&&boatDragState.id===e.pointerId&&e.buttons){
@@ -520,6 +523,9 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   }
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;
   if(e.buttons||e.pointerType!=='mouse'||moving||(solo&&!editor))return;
+  hoverAt(e);
+ }
+ function hoverAt(e){
   cancelAnimationFrame(hoverPoint);
   hoverPoint=requestAnimationFrame(()=>{
    const h=rayHit(e);
@@ -528,7 +534,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     showLabel(e,editor.hover(h));return;
    }
    const action=h&&editor?.actionFor(h.part);
-   const j=h&&!action&&!solo&&h.section!==base?h.section:null;
+   const j=h&&!action&&!solo&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
    if(action){
     // Clear the module tint before applying the mechanism tint. Both layers
     // can contain the same mesh, and restoring the module material afterward
@@ -547,14 +553,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     boat&&j===boat?'乌篷船 · 拖动摆放，按住船身滚轮转向':
     j?j.name+' · '+(j.pin?(j.open?'合上':'翻开'):j.open?'装回':j.mode==='slide'?'移出':'拆开'):'');
   });
- });
+ }
+ canvas.addEventListener('pointerdown',pointerDown,true);
+ canvas.addEventListener('pointermove',pointerMove);
  canvas.addEventListener('wheel',e=>{
   if(!boatDragState||!boat||moving)return;
   boatDragState.moved=true;down=null;
   boat.freeAngle=(boat.freeAngle||0)+e.deltaY*.012;
   place();updatePanel();render();e.preventDefault();e.stopImmediatePropagation();
  },{capture:true,passive:false});
- canvas.addEventListener('pointerup',e=>{
+ function pointerUp(e){
   if(!editor?.active&&editor?.dragEnd(e)){
    if(canvas.releasePointerCapture&&canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
    down=null;return;
@@ -569,12 +577,13 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   if(!tap||tap.id!==e.pointerId||e.button!==0||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5)return;
   const hit=rayHit(e);
   if(editor?.active){editor.pick(hit,e);return}
-  if(panel&&e.shiftKey){
+  if(!exploring&&panel&&e.shiftKey){
    if(hit)showLabel(e,'零件 #'+hit.part.userData.ref+' · '+hit.part.userData.part+' · '+(hit.section===base?'固定部分':hit.section.name));
    return;
   }
   queueTap(e,hit);
- });
+ }
+ canvas.addEventListener('pointerup',pointerUp);
  canvas.addEventListener('pointerleave',()=>{if(!boatDragState&&!editor?.dragging)clearHighlight()});
  canvas.addEventListener('pointercancel',e=>{
   if(!editor?.active)editor?.dragCancel();
@@ -602,7 +611,17 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   if(!turning&&!down)follows=false;
  });
  panel?.addEventListener('toggle',()=>{if(!compact.matches||editor?.active)resize()});
- if(panel)compact.addEventListener('change',()=>{panel.open=!compact.matches;resize()});
+ if(panel)compact.addEventListener('change',()=>{if(!exploring){panel.open=!compact.matches;resize()}});
  visibility();place();updatePanel();document.body.dataset.dockPose='ready';
- return {resize};
+ function endGesture(){
+  cancelTap();down=boatDragState=null;turning=false;
+  editor.dragCancel();clearHighlight();
+ }
+ return {resize,unit,panorama,clearHighlight,endGesture,pointerDown,pointerMove,pointerUp,
+  get dragging(){return editor.dragging||!!boatDragState},
+  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||editor.byPart.size))hoverAt(point)},
+  tap:e=>queueTap(e,rayHit(e)),
+  ready:()=>!moving&&!solo&&!editor.active&&!editor.dragging&&!boatDragState,
+  setExploring(next){endGesture();exploring=next},
+  movable:p=>editor.byPart.has(p)||!!boat&&owner.get(p)===boat};
 }

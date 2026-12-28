@@ -1,0 +1,26 @@
+<div id="explore-ui">
+ <button id="explore-enter" type="button" disabled>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m7 21 4-6 1-6-4 2-2 3m11 7-1-5-4-3 1-5 3 4 3 1"/></svg>
+  自由探索
+ </button>
+ <button id="explore-pick" type="button" title="从全景中点选出发位置">选起点</button>
+ <button id="explore-view" type="button" title="切换视角 (V)">第三人称</button>
+ <button id="explore-fly" type="button" aria-pressed="false" title="切换步行和飞行 (F)">飞行</button>
+ <button id="explore-home" type="button" title="回到起点 (R)">回起点</button>
+ <button id="explore-exit" type="button" title="退出探索 (Esc)">退出</button>
+</div>
+<div id="explore-status" role="status" hidden></div>
+<div id="explore-aim" aria-hidden="true"></div>
+<div id="explore-help">
+ <span><b>WASD</b>移动</span><span id="explore-look">移动鼠标转向</span>
+ <span><b>中键</b><span id="explore-toggle">显示光标</span></span><span><b>Shift</b>加速</span>
+ <span id="explore-vertical"><b>空格</b>跳跃</span>
+ <span id="explore-interact"><b>左键</b>操作机关</span><span><b>V</b>切换视角</span>
+ <span><b>F</b>切换飞行</span><span><b>Esc</b>退出</span>
+</div>
+<div id="explore-touch">
+ <div id="explore-stick" aria-label="拖动行走"><i></i></div>
+ <button id="explore-up" type="button">跳跃</button>
+ <button id="explore-down" type="button" hidden>下降</button>
+</div>
+<template id="player-credits">@PLAYER_CREDITS@</template>

@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
   const page=await browser.newPage({offline:true,viewport:{width:1200,height:790},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
-  await page.goto(pathToFileURL('70657-逐件版.html').href);
+  await page.goto(pathToFileURL('70657.html').href);
   await page.waitForSelector('body[data-loaded="full"]');
   const clock=new Date('2026-01-01T00:00:00Z');
   await page.clock.install({time:clock});

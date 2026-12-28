@@ -68,7 +68,7 @@ async function standalone(browser){
  const count=async n=>assert.equal(await page.locator('#edit-parts button').count(),n);
  const waitPose=()=>page.waitForSelector('body[data-dock-pose="ready"]');
  const waitAngle=deg=>page.waitForFunction(d=>!document.querySelector('#edit-try[aria-busy=true]')&&document.querySelector('#edit-readout').textContent===d+'°',deg);
- await page.goto(offline('70657-逐件版.html'));
+ await page.goto(offline('70657.html'));
  await loaded(page);
  assert.equal(await page.locator('#mech-list button').count(),0);
  await click('edit-open');
@@ -192,7 +192,7 @@ async function standalone(browser){
 }
 async function gallery(browser,data){
  const page=await setup(browser,view.height+41);
- await page.goto(offline('五套街景-逐件版.html')+'#70657');
+ await page.goto(offline('五套街景.html')+'#70657');
  const get=async()=>{await page.waitForSelector('iframe');const f=await page.locator('iframe').elementHandle();return f.contentFrame()};
  let frame=await get();
  await loaded(frame);await frame.click('#edit-open');

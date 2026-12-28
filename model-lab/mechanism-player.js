@@ -1,7 +1,7 @@
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
 function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight}){
- let actions=[],runtimeGroups=[],dragState=null;
+ let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
  const original=new Map(),parentAtRest=new Map();
@@ -58,7 +58,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  function moved(){return actions.some(a=>a.frame||a.current!==0)||!!dragState}
  function cancelDrag(){
   if(!dragState)return;
-  controls.enabled=true;
+  controls.enabled=restoreControls;
   dragState=null;
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
   render();
@@ -152,12 +152,22 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }else{
    const fallback=hit.point.clone().sub(pivot).projectOnPlane(axis);
    if(fallback.lengthSq()<1e-8)return false;
-   const plane=new T.Plane().setFromNormalAndCoplanarPoint(axis,pivot);
-   const point=line.intersectPlane(plane,V())||hit.point.clone();
-   const startVec=point.sub(pivot).projectOnPlane(axis);
-   if(startVec.lengthSq()<1e-8)return false;
-   dragState={id:e.pointerId,action,group,kind:'rotate',origin:pivot,axis,startVec:startVec.normalize(),baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
+   // With the eye below a high hinge, the pointer ray may never reach
+   // the pivot plane. Use the parallel plane through the grabbed surface.
+   const plane=new T.Plane().setFromNormalAndCoplanarPoint(axis,hit.point);
+   const startVec=fallback.normalize();
+   let screen=null;
+   if(Math.abs(line.direction.dot(axis))<.07){
+    // Edge-on circles project to a line. Measure the drag along its tangent.
+    const tip=hit.point.clone().addScaledVector(V().crossVectors(axis,startVec),unit).project(camera);
+    const at=hit.point.clone().project(camera),rect=document.querySelector('canvas').getBoundingClientRect();
+    const tangent=new T.Vector2((tip.x-at.x)*rect.width,(at.y-tip.y)*rect.height).multiplyScalar(.5);
+    if(tangent.lengthSq()<1)tangent.set(1,0);
+    screen={x:e.clientX,y:e.clientY,tangent:tangent.normalize(),scale:180/Math.max(90,rect.height*.36)};
+   }
+   dragState={id:e.pointerId,action,group,kind:'rotate',origin:pivot,axis,plane,startVec,screen,baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
   }
+  restoreControls=controls.enabled;
   controls.enabled=false;
   highlightAction(group);
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='grabbing';
@@ -171,9 +181,11 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   let value=state.baseValue;
   if(state.kind==='translate'){
    value+= (axisLineParam(line,state.origin,state.axis,state.origin)-state.startParam)/unit;
+  }else if(state.screen){
+   const {x,y,tangent,scale}=state.screen;
+   value+=((e.clientX-x)*tangent.x+(e.clientY-y)*tangent.y)*scale;
   }else{
-   const plane=new T.Plane().setFromNormalAndCoplanarPoint(state.axis,state.origin);
-   const point=line.intersectPlane(plane,V());
+   const point=line.intersectPlane(state.plane,V());
    if(!point)return true;
    const current=point.sub(state.origin).projectOnPlane(state.axis);
    if(current.lengthSq()<1e-8)return true;
@@ -188,7 +200,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragEnd(e){
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
-  controls.enabled=true;
+  controls.enabled=restoreControls;
   dragState=null;
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
   render();

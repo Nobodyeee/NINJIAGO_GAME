@@ -24,12 +24,14 @@ button[aria-pressed="true"]{color:#fff;background:#175951}
 #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;background:#ffffffe8;border-radius:12px}
 #msg:empty{display:none}
 @ASSEMBLY_STYLE@
+@EXPLORATION_STYLE@
 </style>
 <script type="importmap">@IMPORTS@</script>
 <canvas aria-label="@TITLE@互动模型" aria-describedby="gestures"></canvas>
 <div id="set-badge" aria-label="@CODE@ NINJAGO @ENGLISH@ @TITLE@"><div><strong>@CODE@</strong><span> / NINJAGO @ENGLISH@</span></div><b>@TITLE@</b></div>
 <footer id="gestures"><span><b>左键</b>交互</span><span><b>左键双击</b>全景</span><span><b>按住滚轮</b>旋转</span><span><b>滚轮</b>缩放</span><span><b>右键拖动</b>平移</span></footer>
 @ASSEMBLY_PANEL@
+@EXPLORATION_PANEL@
 <div id="msg" role="status">正在载入@TITLE@…</div>
 <template id="credits">@CREDITS@</template>
 <script id="data" type="application/octet-stream">@MODEL@</script>
@@ -42,6 +44,7 @@ const stickerImages=@STICKERS@;
 const stickerRecords=@STICKER_REFS@;
 @STICKER_SURFACE@
 @ASSEMBLY_JS@
+@EXPLORATION_JS@
 async function open(){
  const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
@@ -86,10 +89,12 @@ async function open(){
  floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
  const render=()=>renderer.render(scene,camera);
  const assembly=@ASSEMBLY_SETUP@;
+ const exploration=installExploration({scene,camera,controls,renderer,render,assembly,
+  districts:()=>[['@CODE@',model]],unit:assembly.unit});
  function resize(){
   renderer.setSize(innerWidth,innerHeight);
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  assembly.resize();
+  if(exploration.active)exploration.resize();else assembly.resize();
  }
  controls.addEventListener('change',render);
  window.addEventListener('resize',resize);

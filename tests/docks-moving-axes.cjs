@@ -64,7 +64,7 @@ async function check(page,label,lift=0,turn=0,open=0,guide=false,coverPivot=hing
   const page=await browser.newPage({offline:true,viewport:{width:1360,height:870},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL('70657-逐件版.html').href);
+  await page.goto(pathToFileURL('70657.html').href);
   await page.waitForSelector('body[data-loaded="full"]');
   await page.click('#edit-open');
   await page.setInputFiles('#edit-file',{name:'book.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(config))});

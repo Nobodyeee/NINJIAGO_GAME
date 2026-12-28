@@ -108,7 +108,7 @@ async function checkEditor(page,code){
  console.log('PASS',code,'pick, isolate, pivot, save, export, reload, play, reset, reject wrong set');
 }
 async function test(page,code){
- const file=code+'-逐件版.html';
+ const file=code+'.html';
  const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,400))});
  page.on('console',m=>{if(m.type()==='error')console.error(code,m.text().slice(0,350))});

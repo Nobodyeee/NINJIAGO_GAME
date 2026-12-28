@@ -88,7 +88,7 @@ async function capture(){
    fs.mkdirSync(folder,{recursive:true});
    const page=await browser.newPage({viewport:{width:672,height:904}});
    page.on('pageerror',e=>console.error(e.message.slice(0,220)));
-   const file=path.join(dir,'..',scene+'-逐件版.html');
+   const file=path.join(dir,'..',scene+'.html');
    const html=fs.readFileSync(file,'utf8').replace("document.body.dataset.loaded='full';","window.audit={T,renderer,scene,model};document.body.dataset.loaded='full';");
    await page.setContent(html,{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForFunction(()=>!!window.audit,null,{timeout:45000});

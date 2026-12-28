@@ -1,6 +1,7 @@
 """Combine the five standalone viewers while sharing the embedded JS libraries."""
 from pathlib import Path
 from sticker_assets import assets
+from player_asset import with_exploration
 from PIL import Image, ImageOps
 import json, re, io, base64, sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -16,7 +17,7 @@ pages={}
 catalog={}
 cards=[]
 for i,code in enumerate(codes):
-    doc=(root/(code+'-逐件版.html')).read_text(encoding='utf8')
+    doc=(root/(code+'.html')).read_text(encoding='utf8')
     js=re.search(r'<script type="importmap">(.*?)</script>',doc).group(1)
     if imports is None:imports=js
     assert imports==js
@@ -39,21 +40,22 @@ sticker_refs={}
 for code in codes:
     sticker_assets[code],sticker_refs[code]=assets(code)
 
-fig=(root/'figures-逐件版.html').read_text(encoding='utf8')
+fig=(root/'figures.html').read_text(encoding='utf8')
 assert imports in fig
 pages['figures']=fig.replace(imports,'@SHARED_IMPORTS@')
 gallery=(lab/'gallery.html').read_text(encoding='utf8')
 builder=(lab/'builder.html').read_text(encoding='utf8')
 layout='\n'.join((lab/path).read_text(encoding='utf-8-sig') for path in ('layout.js','drag-layout.js'))
 builder=builder.lstrip('\ufeff').replace('@CATALOG@',encode(catalog)).replace('@LAYOUT@',layout).replace('@BUILDER@',(lab/'builder.js').read_text(encoding='utf-8-sig'))
+builder=with_exploration(builder)
 builder=builder.replace('@STICKER_SURFACE@',(lab/'sticker_surface.js').read_text(encoding='utf8'))
 gallery=gallery.replace('@CARDS@',''.join(cards)).replace('@LIBRARY@',encode(imports)).replace('@PAGES@',encode(pages)).replace('@ASSEMBLY@',encode(builder))
 gallery=gallery.replace('@STICKERS@',encode(sticker_assets)).replace('@STICKER_REFS@',encode(sticker_refs))
-archive=root/'五套街景-逐件版.html'
+archive=root/'五套街景.html'
 archive.write_text(gallery,encoding='utf8',newline='\n')
 if '--zip' in sys.argv:
     with ZipFile(root/'五套街景-独立网页.zip','w',compression=ZIP_DEFLATED) as out:
         for code,title in zip(codes,names):
-            out.write(root/(code+'-逐件版.html'),code+'-'+title+'-逐件版.html')
-        out.write(root/'figures-逐件版.html','人仔展示区-逐件版.html')
+            out.write(root/(code+'.html'),code+'-'+title+'.html')
+        out.write(root/'figures.html','人仔展示区.html')
 print(archive,archive.stat().st_size)

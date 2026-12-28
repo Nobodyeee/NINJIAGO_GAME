@@ -71,10 +71,16 @@ body.dragging,body.dragging #scene,body.dragging button{cursor:grabbing}
  #edit{display:flex;width:auto}#edit div{display:none}#tools{top:4px}.tile{padding:8px 3px}
  #status{bottom:4px;padding:4px 12px;font-size:11px}
 }
+@EXPLORATION_STYLE@
+body[data-exploring] :is(header,footer,#tools,#guide,#status){display:none}
+body[data-exploring] #scene{cursor:default}
+main #explore-ui{position:absolute}
+@media(min-width:641px){#tools{left:2.5vw;right:auto}}
+@media(max-width:640px){#tools{top:58px}}
 </style>
 <script type="importmap">@LIB@</script>
 <header>
- <div><h1>街景拼接</h1><div class="meta"><span id="summary">逐件版</span><span id="sizes"></span></div></div>
+ <div><h1>街景拼接</h1><div class="meta"><span id="summary">载入中</span><span id="sizes"></span></div></div>
  <div class="controls"><button id="undo" title="Ctrl + Z">撤销</button><button id="all">五套一排</button><button id="save">导出布局</button><button id="load">导入布局</button></div>
  <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
@@ -82,6 +88,7 @@ body.dragging,body.dragging #scene,body.dragging button{cursor:grabbing}
  <canvas id="scene" aria-label="拖动建筑拼接，按住滚轮拖动旋转视角"></canvas>
  <svg id="guide" aria-hidden="true"></svg>
  <canvas id="float" aria-hidden="true" hidden></canvas>
+ @EXPLORATION_PANEL@
  <div id="tools" class="row"><button id="top">俯视</button><button id="focus">看选中套装</button><button id="home" class="active">全景</button></div>
  <div id="status" aria-live="polite">拖动建筑拼接 · 按住滚轮拖动旋转视角</div>
  <div id="loading" role="status">正在载入逐件模型…</div>
@@ -93,6 +100,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const catalog=@CATALOG@;
 @LAYOUT@
+@EXPLORATION_JS@
 @BUILDER@
 </script>
 </html>

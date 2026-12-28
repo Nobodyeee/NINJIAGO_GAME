@@ -31,7 +31,7 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
    await page.setInputFiles('#edit-file',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
    await page.waitForFunction(()=>document.querySelector('#edit-help').textContent.includes('已导入'),null,{timeout:6000});
   };
-  await page.goto(pathToFileURL('70657-逐件版.html').href);
+  await page.goto(pathToFileURL('70657.html').href);
   await loaded();
   await press('#edit-open');await importConfig(config);
   await select(0);

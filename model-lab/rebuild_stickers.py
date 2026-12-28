@@ -2,7 +2,7 @@
 import subprocess
 import sys
 from zipfile import ZipFile
-from district import package
+from pack_single import package
 from sticker_mapping import FOLDERS, ROOT
 from sticker_outlines import DIES
 import sticker_crop

@@ -115,7 +115,7 @@ $('#file').onchange=async e=>{
 };
 
 const models=new Map(),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,1300);
-let renderer,controls;
+let renderer,controls,exploration;
 const meshBounds=new Map();
 const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
@@ -161,7 +161,7 @@ async function load(id){
 }
 function render(){
  renderer.render(scene,camera);
- drawSelection();
+ if(!exploration?.active)drawSelection();
 }
 function place(items,skip){
  for(const o of models.values())o.visible=false;
@@ -214,7 +214,7 @@ function pick(e){
  return result;
 }
 function start(e,fromTray){
- if(!ready||!e.isPrimary||e.button!==0||drag)return;
+ if(exploration?.active||exploration?.picking||!ready||!e.isPrimary||e.button!==0||drag)return;
  const id=fromTray?e.currentTarget.dataset.id:pick(e);
  if(!id)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -334,6 +334,7 @@ window.addEventListener('pointercancel',e=>finish(e,true),true);
 window.addEventListener('lostpointercapture',e=>finish(e,true),true);
 window.addEventListener('blur',()=>finish(null,true));
 window.addEventListener('keydown',e=>{
+ if(exploration?.active||exploration?.picking)return;
  if(e.key==='Escape'){finish(null,true);return}
  if(!ready||e.repeat||drag)return;
  if(e.key.toLowerCase()==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
@@ -354,11 +355,19 @@ async function boot(){
   $('#loading').textContent='正在载入'+catalog[id].name+'　'+(models.size+1)+' / 5';
   await load(id);
  }
+ exploration=installExploration({scene,camera,controls,renderer,render,unit,
+  districts:()=>[byId(selected),...layout.filter(p=>p.id!==selected)].filter(Boolean).map(p=>[p.id,models.get(p.id)]),
+  ready:()=>ready&&!drag,panorama:()=>fit('home')});
+ let hadWalker=false;
  function resize(){
   const {clientWidth:w,clientHeight:h}=$('main');
   if(!w||!h)return;
   if(drag)finish(null,true);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();fit(mode);
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  if(exploration.active)exploration.resize();
+  else if(hadWalker)render();
+  else if(ready)fit(mode);
+  hadWalker=exploration.active;
  }
  controls.addEventListener('change',render);
  for(const b of document.querySelectorAll('#tools button'))b.onclick=()=>fit(b.id);
