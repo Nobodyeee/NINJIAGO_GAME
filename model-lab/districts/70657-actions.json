@@ -1010,7 +1010,132 @@
       "playbackMode": "alternate",
       "actions": [
         {
-          "label": "1",
+          "label": "yaw",
+          "refs": [
+            149,
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "pivot": [
+            21.5675185,
+            40.409198,
+            -5.9999317
+          ],
+          "b": [
+            20.8834784,
+            42.2885834,
+            -5.9999317
+          ],
+          "direction": "ab",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": -360,
+          "maxValue": 360,
+          "unbounded": true,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            -0.3420200354581127,
+            0.9396926600464811,
+            0
+          ]
+        },
+        {
+          "label": "pit",
           "refs": [
             149,
             150,
@@ -1118,7 +1243,7 @@
           "direction": "z",
           "type": "continuous",
           "transform": "rotate",
-          "angleDeg": -30,
+          "angleDeg": 90,
           "distance": 4,
           "minValue": -30,
           "maxValue": 0,
@@ -1737,7 +1862,7 @@
             "ratio": 1,
             "circumference": 3.142636969487015
           },
-          "step": 1,
+          "step": 2,
           "delayMs": 0,
           "axis": [
             0,
@@ -1752,9 +1877,9 @@
             3345
           ],
           "pivot": [
-            22.3000138,
-            4.800011,
-            13.999755
+            22.5000137,
+            4.7999436,
+            14.0001462
           ],
           "b": null,
           "direction": "x",
@@ -1819,7 +1944,7 @@
           "maxValue": 360,
           "unbounded": true,
           "coupling": null,
-          "step": 2,
+          "step": 1,
           "delayMs": 0,
           "axis": [
             0,
@@ -2246,6 +2371,76 @@
             0,
             1,
             0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "住宅门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "actions": [
+        {
+          "label": "1",
+          "refs": [
+            3705
+          ],
+          "pivot": [
+            -10.0719172,
+            13.6374921,
+            -4.5000025
+          ],
+          "b": null,
+          "direction": "z",
+          "type": "continuous",
+          "transform": "translate",
+          "angleDeg": 90,
+          "distance": -3,
+          "minValue": -3,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "地图室门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "actions": [
+        {
+          "label": "1",
+          "refs": [
+            995
+          ],
+          "pivot": [
+            -13.9280416,
+            13.5374649,
+            -4.6000316
+          ],
+          "b": null,
+          "direction": "z",
+          "type": "continuous",
+          "transform": "translate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": -3,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            0,
+            1
           ]
         }
       ]

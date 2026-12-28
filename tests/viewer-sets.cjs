@@ -16,8 +16,8 @@ async function checkAssemblies(page,code){
   const p=ref=>parts.get(ref);
   const pos=o=>o.getWorldPosition(o.position.clone()).divideScalar(spec.stud).toArray();
   const refs={
-   70620:[3475,3540,4372,4417],71741:[5048,5049,5033,5762,5806],
-   71837:[1504,1578,1579,1809,2307,1905,1907,1910,3057],70657:[916,3345]
+   70620:[3475,3540,4372,4417],71741:[5048,5049,5033,5762,5806,4959,5032,4674,4675,4681,4682,4690,4714,4715,4731,4759],
+   71837:[1504,1578,1579,1809,2307,1905,1907,1910,3057,2579,2740,2741,2856],70657:[916,3345]
   }[spec.set];
   const cable=model.getObjectByName(spec.set+'/hoist-line');
   // Transform the actual studs on the arch. The bottom pair meet on a
@@ -43,6 +43,17 @@ async function checkAssemblies(page,code){
   const upper=await open('fashion');
   check(upper,3475,[0,22,0]);check(upper,4417,[0,22,0]);
  }else if(code==='71741'){
+  assert.ok(!start.modules.includes('canopy'));
+  owners([4959,5032],'walk');
+  owners([4674,4682,4690,4714],'control');owners([4675,4681,4715,4731,4759],'controlTop');
+  const top=await open('controlTop');
+  for(const id of [4675,4681,4715,4731,4759])check(top,id,[0,12,0]);
+  for(const id of [4674,4682,4690,4714])check(top,id,[0,0,0]);
+  const control=await open('control');
+  check(control,4682,[5,10,0]);check(control,4675,[5,22,0]);
+  await click(page,'#dock-reset');
+  const walk=await open('walk');check(walk,4959,[0,16,0]);check(walk,5032,[0,16,0]);
+  await click(page,'#dock-reset');
   owners([5048,5049],'zen');owners([5033],'craft');owners([5762,5806],'island');
   for(const [i,a] of start.arches.entries()){
    assert.equal(a.owner,code+'/'+(i<4?'hidden':'control'));
@@ -54,7 +65,12 @@ async function checkAssemblies(page,code){
   const garden=await open('zen');check(garden,5048,[-14,8,5]);check(garden,5033,[-14,8,20]);
  }else if(code==='71837'){
   owners([1504,1578],'storage');owners([1579,1809,2307],'sky');
-  for(const name of ['modelFrame','flat','lift'])assert.ok(!start.modules.includes(name));
+  for(const name of ['modelFrame','flat','lift','magicFrame'])assert.ok(!start.modules.includes(name));
+  owners([2579,2740],'sky');
+  const magic=await open('magic');check(magic,2579,[0,0,0]);check(magic,2856,[-15,0,0]);
+  const roof=await open('magicRoof');check(roof,2740,[0,0,0]);check(roof,2741,[0,9,5]);
+  const sky=await open('sky');check(sky,2579,[0,16,0]);check(sky,2741,[0,25,5]);check(sky,2856,[-15,16,0]);
+  await click(page,'#dock-reset');
   const moved=await open('platform');
   check(moved,1905,[0,0,0]);check(moved,1907,[0,0,0]);
   const [x,y,z]=delta(moved,1910);assert.ok(x>0&&Math.abs(y)<1e-5&&Math.abs(x-z)<1e-5);
@@ -198,11 +214,11 @@ async function test(page,code){
  if(code==='70657'){
   assert.ok(await page.locator('#dock-panel').count());
   assert.ok(await page.locator('#edit-open').count());
-  assert.equal(await page.locator('#mech-list button').count(),25);
+  assert.equal(await page.locator('#mech-list button').count(),27);
   assert.deepEqual(await page.evaluate(()=>window.__docksDebug.spec.groups),docks.groups);
-  assert.equal(docks.groups.length,25);
-  assert.equal(docks.groups.flatMap(g=>g.actions).length,62);
-  assert.equal(new Set(docks.groups.flatMap(g=>g.actions.flatMap(a=>a.refs))).size,300);
+  assert.equal(docks.groups.length,27);
+  assert.equal(docks.groups.flatMap(g=>g.actions).length,65);
+  assert.equal(new Set(docks.groups.flatMap(g=>g.actions.flatMap(a=>a.refs))).size,302);
   console.log('PASS frozen groups exactly match exported data');
  }else{
   await page.locator('[data-joint]').first().dispatchEvent('click');

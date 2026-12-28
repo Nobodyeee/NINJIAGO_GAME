@@ -121,8 +121,8 @@ def city():
 
 def gardens():
     p=Plan(71741,5612,'双翼店屋、博物馆、忍者塔和神庙岛',[
-        ('左翼','zen noodles fan shop island'),('主岛','dome museum craft canopy walk'),
-        ('右翼','control hidden ninja ice balcony treat')])
+        ('左翼','zen noodles fan shop island'),('主岛','dome museum craft ice walk'),
+        ('右翼','controlTop control hidden ninja balcony treat')])
     g,add=p.group,p.add
     add('treat','底层店铺',g('b-1'),(1,90,110,153),[17,5,-7],
         '先升起公共步道，再连同上面的茶室一起移到岛外。',requires=['walk'])
@@ -132,8 +132,8 @@ def gardens():
         '抬起带灰瓦窗檐的小公寓，露出下方店面。','shop',requires=['walk'])
     add('shop','临河小店',g('c-1'),(1,111,131,202),[-6,5,18],
         '整间移出，二楼公寓随动，河岸和底板留在原处。',requires=['walk'])
-    add('walk','环岛步道',g('a-6','a-8'),(1,173,208,364),[0,16,0],
-        '跨两栋店屋的步道和外侧弧形阳台一起抬升。')
+    add('walk','环岛步道',g('a-6','a-7','a-8'),(1,173,208,364),[0,16,0],
+        '树冠和弧形阳台随步道抬升，下面的主树干留在主岛。')
     add('ice','冰淇淋店',g('d'),(2,3,47,435),[19,6,-5],
         '博物馆先让开，蓝色店面、招牌和座椅一起移出。','walk',requires=['museum'])
     add('noodles','面馆',g('e'),(2,48,80,495),[-13,6,12],
@@ -147,12 +147,16 @@ def gardens():
         '从展厅上方取下基地，密室和控制室跟随塔身。','museum')
     add('hidden','密室',g('i'),(3,59,67,772),[8,9,0],
         '青色密室连着上方控制室，可继续分开塔顶。','ninja')
-    add('control','控制室',g('j'),(3,68,81,804),[5,10,0],
-        '粉色塔顶和细长的天线阵列一同抬起。','hidden')
+    # Keep the underside hub (790) and the side panels (792–793) on
+    # the control room. Step 789 forms the seat for the cap in step 794.
+    top=parse('4675-4681 4715-4759')
+    assert len(top)==52 and top<=g('j')
+    add('control','控制室',g('j')-top,(3,68,75,'773–788、790–793'),[5,10,0],
+        '青色尖拱和黑色面板随控制室移动，塔顶可单独取下。','hidden')
+    add('controlTop','控制室塔顶',top,(3,74,81,'789、794–804'),[0,12,0],
+        '向上取下十字底座、粉色顶盖和天线，露出控制室内部。','control')
     add('dome','展馆穹顶',g('k'),(3,82,104,855),[0,12,7],
         '移开带花枝的拱形天窗，俯视博物馆内部。','museum')
-    add('canopy','树冠',g('a-7'),(3,106,110,'856–857'),[13,1,15],
-        '从步道中央移出树冠，下面的主树干保留在主岛。','walk')
     add('craft','飞行器',g('vehicle')-support,(3,111,112,858),[0,0,15],
         '取下蓝色飞行器，透明支撑杆和夹子留在禅园。','zen',mode='slide')
     add('island','神庙岛',g('l-1','l-2','l-3')|parse('5637-5806'),(3,126,161,963),[-19,0,0],
@@ -206,7 +210,7 @@ def markets():
 
 def workshops():
     p=Plan(71837,3232,'四间抽屉内室、工坊背墙、吊机和机甲',[
-        ('工坊侧','magicRoof magicFrame magic zane wall'),
+        ('工坊侧','magicRoof magic zane wall'),
         ('拉面店侧','crane modelRoof model storage ramen'),
         ('中庭','sky mech platform')])
     g,add=p.group,p.add
@@ -224,18 +228,16 @@ def workshops():
         '沿水面上的斜向丝杆滑向外侧，支座和手轮不动。',mode='slide')
     add('mech','机甲',g('mecha-1','mecha-2'),(2,220,256,930),[12,7,12],
         '双脚先脱离平台，机体和已装上的护甲一起移出。','platform',soloView=[.85,.55,1])
-    add('sky','上层步道',g('e-2','h-1','h-2'),(2,33,84,574),[0,16,0],
-        '公寓和模型店的外框固定在步道上，两侧店屋和吊机一起抬升。')
+    add('sky','上层步道',g('e-2','h-1','h-2','h-4'),(2,33,157,574),[0,16,0],
+        '公寓、模型店和魔法店的外框固定在步道上，两侧店屋和吊机一起抬升。',extraStep=740)
     add('modelRoof','模型店顶',g('h-3','h-6'),(2,85,110,649),[5,10,0],
         '取下黑瓦顶和两侧檐饰，吊机随屋顶移动。','sky')
     add('model','模型店',g('i'),(2,111,127,685),[0,0,-14],
         '向后抽出模型展示柜和橙色墙面，店面和屋顶保留。','sky',mode='slide')
-    add('magicFrame','魔法店外框',g('h-4'),(2,128,157,740),[-4,7,10],
-        '绿色店面、内室和黑瓦顶作为一组离开上层步道。','sky')
     add('magicRoof','魔法店顶',g('h-5'),(2,158,171,754),[0,9,5],
-        '连同红色屋脊装饰取下飞檐屋顶。','magicFrame')
+        '连同红色屋脊装饰取下飞檐屋顶。','sky')
     add('magic','魔法店',g('j'),(2,172,187,801),[-15,0,0],
-        '从侧面平拉出青绿色房间和柜台，展示里面的道具。','magicFrame',mode='slide')
+        '从侧面平拉出房间和柜台，绿色外框留在步道上。','sky',mode='slide')
     add('crane','屋顶吊机',g('k'),(2,188,215,856),[5,11,1],
         '从模型店屋顶的安装座抬起吊机、吊臂和挂钩。','modelRoof')
     p.save(g('a-1','a-2','a-3','a-4','a-5','a-6','a-7','a-8','a-9')|parse('1886-1908 1990-2018'))

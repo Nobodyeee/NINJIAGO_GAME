@@ -10,11 +10,11 @@
     ],
     [
       "主岛",
-      "dome museum craft canopy walk"
+      "dome museum craft ice walk"
     ],
     [
       "右翼",
-      "control hidden ninja ice balcony treat"
+      "controlTop control hidden ninja balcony treat"
     ]
   ],
   "baseCount": 874,
@@ -117,10 +117,10 @@
         208
       ],
       "step": 364,
-      "count": 396,
-      "refs": "1791-2109 5066-5142",
+      "count": 470,
+      "refs": "1791-2109 4959-5032 5066-5142",
       "parent": null,
-      "description": "跨两栋店屋的步道和外侧弧形阳台一起抬升。",
+      "description": "树冠和弧形阳台随步道抬升，下面的主树干留在主岛。",
       "offset": [
         0,
         16,
@@ -253,16 +253,35 @@
       "book": 3,
       "pages": [
         68,
-        81
+        75
       ],
-      "step": 804,
-      "count": 191,
-      "refs": "4569-4759",
+      "step": "773–788、790–793",
+      "count": 139,
+      "refs": "4569-4674 4682-4714",
       "parent": "hidden",
-      "description": "粉色塔顶和细长的天线阵列一同抬起。",
+      "description": "青色尖拱和黑色面板随控制室移动，塔顶可单独取下。",
       "offset": [
         5,
         10,
+        0
+      ]
+    },
+    {
+      "id": "controlTop",
+      "name": "控制室塔顶",
+      "book": 3,
+      "pages": [
+        74,
+        81
+      ],
+      "step": "789、794–804",
+      "count": 52,
+      "refs": "4675-4681 4715-4759",
+      "parent": "control",
+      "description": "向上取下十字底座、粉色顶盖和天线，露出控制室内部。",
+      "offset": [
+        0,
+        12,
         0
       ]
     },
@@ -283,25 +302,6 @@
         0,
         12,
         7
-      ]
-    },
-    {
-      "id": "canopy",
-      "name": "树冠",
-      "book": 3,
-      "pages": [
-        106,
-        110
-      ],
-      "step": "856–857",
-      "count": 74,
-      "refs": "4959-5032",
-      "parent": "walk",
-      "description": "从步道中央移出树冠，下面的主树干保留在主岛。",
-      "offset": [
-        13,
-        1,
-        15
       ]
     },
     {

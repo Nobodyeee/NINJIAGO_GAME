@@ -4,7 +4,9 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path');
 const dir=__dirname;
 const sizes={'70620':55,'70657':56,'71741':66,'71799':72,'71837':80,figures:1};
-const scenes=process.argv.length>2?process.argv.slice(2):Object.keys(sizes);
+const previewsOnly=process.argv.includes('--previews-only');
+const requested=process.argv.slice(2).filter(arg=>arg!=='--previews-only');
+const scenes=requested.length?requested:Object.keys(sizes);
 async function capture(){
  const {T,model,renderer,scene}=window.audit;
  const V=(...a)=>new T.Vector3(...a);
@@ -93,9 +95,10 @@ async function capture(){
    await page.setContent(html,{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForFunction(()=>!!window.audit,null,{timeout:45000});
    if(scene!=='figures'){
-    await page.addStyleTag({content:'nav,header,footer,#origin,#dock-panel,#dock-label,#dock-back{display:none!important}'});
+    await page.addStyleTag({content:'body > :not(canvas){display:none!important}'});
     await page.screenshot({path:path.join(dir,'previews',code+'.png')});
    }
+   if(previewsOnly){await page.close();continue}
    const result=await page.evaluate(capture);
    if(result.length!==sizes[scene])throw Error('Missing stickers on '+scene);
    for(const [ref,key,data] of result)fs.writeFileSync(path.join(folder,key+'-'+ref+'.webp'),Buffer.from(data,'base64'));

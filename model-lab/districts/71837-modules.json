@@ -6,7 +6,7 @@
   "columns": [
     [
       "工坊侧",
-      "magicRoof magicFrame magic zane wall"
+      "magicRoof magic zane wall"
     ],
     [
       "拉面店侧",
@@ -158,13 +158,14 @@
       "book": 2,
       "pages": [
         33,
-        84
+        157
       ],
       "step": 574,
-      "count": 513,
-      "refs": "1579-1809 2026-2307",
+      "count": 675,
+      "refs": "1579-1809 2026-2307 2579-2740",
       "parent": null,
-      "description": "公寓和模型店的外框固定在步道上，两侧店屋和吊机一起抬升。",
+      "description": "公寓、模型店和魔法店的外框固定在步道上，两侧店屋和吊机一起抬升。",
+      "extraStep": 740,
       "offset": [
         0,
         16,
@@ -211,25 +212,6 @@
       ]
     },
     {
-      "id": "magicFrame",
-      "name": "魔法店外框",
-      "book": 2,
-      "pages": [
-        128,
-        157
-      ],
-      "step": 740,
-      "count": 162,
-      "refs": "2579-2740",
-      "parent": "sky",
-      "description": "绿色店面、内室和黑瓦顶作为一组离开上层步道。",
-      "offset": [
-        -4,
-        7,
-        10
-      ]
-    },
-    {
       "id": "magicRoof",
       "name": "魔法店顶",
       "book": 2,
@@ -240,7 +222,7 @@
       "step": 754,
       "count": 103,
       "refs": "2741-2843",
-      "parent": "magicFrame",
+      "parent": "sky",
       "description": "连同红色屋脊装饰取下飞檐屋顶。",
       "offset": [
         0,
@@ -259,8 +241,8 @@
       "step": 801,
       "count": 85,
       "refs": "2856-2940",
-      "parent": "magicFrame",
-      "description": "从侧面平拉出青绿色房间和柜台，展示里面的道具。",
+      "parent": "sky",
+      "description": "从侧面平拉出房间和柜台，绿色外框留在步道上。",
       "mode": "slide",
       "offset": [
         -15,
