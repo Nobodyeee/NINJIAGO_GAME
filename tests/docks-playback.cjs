@@ -1,4 +1,4 @@
-// Offline gestures on the shipped, panel-free model. No configuration injection.
+// Offline gestures on the shipped model. No configuration injection.
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
@@ -52,8 +52,8 @@ const assert=require('node:assert/strict');
   await single(roof);assert.ok((await open()).includes('balloon'));
   await page.mouse.dblclick(...await locate('气球顶'));
   await advance(500);
-  assert.ok((await open()).includes('balloon'));
-  console.log('PASS single click detaches, double click keeps the roof detached');
+  assert.equal(await open(),'');
+  console.log('PASS single click detaches, double click restores the roof');
   await reset();
   const shutter=await locate('卷帘门');
   const closed=await matrix(826);
@@ -74,6 +74,25 @@ const assert=require('node:assert/strict');
   assert.equal(await open(),'');
   console.log('PASS drag rotates both coupled rotisserie parts');
   await reset();
+  const crane=()=>page.evaluate(()=>{
+   const {model,parts,spec}=window.__docksDebug;
+   const line=model.getObjectByName('70657/hoist-line');
+   const hook=parts.get(916),end=line.children.at(-2).position;
+   const attachment=hook.position.clone().set(0,.54*spec.stud,0).applyMatrix4(hook.matrix);
+   return {hook:hook.position.toArray(),gap:attachment.distanceTo(end),visible:line.visible};
+  });
+  const raised=await crane();
+  const bucket=await locate('吊物',[978,917,916]);
+  await page.mouse.down();await page.mouse.move(bucket[0],bucket[1]+28);await page.mouse.up();
+  const lowered=await crane();
+  assert.ok(lowered.visible&&lowered.gap<1e-5&&lowered.hook[1]<raised.hook[1]-.1,JSON.stringify(lowered));
+  const boom=await locate('吊物',[3339,3333,3341,3337]);
+  await page.mouse.down();await page.mouse.move(boom[0]+24,boom[1]+12);await page.mouse.up();
+  const rotated=await crane();
+  assert.ok(rotated.visible&&rotated.gap<1e-5&&dist(rotated.hook,lowered.hook)>.1,JSON.stringify(rotated));
+  await reset();
+  assert.deepEqual(await crane(),raised);
+  console.log('PASS hoist line follows lowering, rotation and reset');
   const hull=await locate('乌篷船');
   await page.mouse.down();await page.mouse.move(hull[0]+34,hull[1]+18);
   await page.mouse.wheel(0,95);await advance(40);await page.mouse.up();
@@ -87,8 +106,8 @@ const assert=require('node:assert/strict');
   console.log('PASS boat drag and wheel steer without zoom or detachment');
   await reset();
   // Turn to the back of the arcade, then test both runs of the real machine.
-  await page.mouse.move(120,350);await page.mouse.down({button:'middle'});
-  await page.mouse.move(515,350,{steps:3});await page.mouse.up({button:'middle'});
+  await page.mouse.move(410,350);await page.mouse.down({button:'middle'});
+  await page.mouse.move(805,350,{steps:3});await page.mouse.up({button:'middle'});
   const initial=await matrix(124);
   const poses=[];
   for(let i=0;i<2;i++){
@@ -103,15 +122,15 @@ const assert=require('node:assert/strict');
   assert.deepEqual(poses[0],poses[1]);
   await page.mouse.dblclick(40,30);await advance(500);
   assert.ok(dist(home,await camera())<1e-5);
-  assert.deepEqual(await matrix(124),poses[1][1]);
-  console.log('PASS real seven-step dispenser replays forward, panorama preserves final pose');
+  assert.ok(dist(initial,await matrix(124))<1e-6);
+  console.log('PASS real seven-step dispenser replays forward, panorama resets final pose');
   await reset();
   assert.ok(dist(initial,await matrix(124))<1e-6);
   await single(await locate('茶室'));
   assert.ok((await open()).includes('tea'));
   // Look down from the back so the map room's front wall clears the book.
-  await page.mouse.move(150,280);await page.mouse.down({button:'middle'});
-  await page.mouse.move(545,401,{steps:3});await page.mouse.up({button:'middle'});
+  await page.mouse.move(410,280);await page.mouse.down({button:'middle'});
+  await page.mouse.move(805,401,{steps:3});await page.mouse.up({button:'middle'});
   await advance(40);
   const refs=[542,543,544];
   const book=()=>Promise.all(refs.map(matrix));

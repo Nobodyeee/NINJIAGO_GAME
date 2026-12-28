@@ -176,7 +176,8 @@ button[aria-pressed="true"]{color:#fff;background:#175951}
 body[data-look-locked] #explore-aim{display:block}
 body[data-look-locked] canvas{cursor:none!important}
 #explore-touch,#explore-status[hidden],#explore-touch [hidden],#explore-ui:has(button:disabled),body:has(#dock-panel.editing) #explore-ui,body[data-dock-solo]:not([data-dock-solo=""]) #explore-ui,
-body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-fly,#explore-home,#explore-exit),
+body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-crouch,#explore-fly,#explore-home,#explore-exit),
+body[data-travel="fly"] #explore-crouch,
 body[data-exploring] :is(#explore-enter,#explore-pick,#gestures,#dock-panel,#dock-back),
 body[data-picking-start] #explore-enter{display:none}
 body[data-picking-start] canvas{cursor:crosshair!important}
@@ -194,6 +195,7 @@ body[data-exploring] #dock-label{z-index:9}
  body[data-exploring] #explore-ui{max-width:calc(100vw - 20px)}
 }
 @media(max-width:440px){
+ body[data-exploring] #explore-ui button{padding-inline:5px}
  body:not([data-exploring]) #set-badge div{font-size:8px;letter-spacing:0;gap:3px}
  body:not([data-exploring]) #set-badge strong{font-size:9px}
 }
@@ -320,6 +322,7 @@ body[data-exploring] #dock-label{z-index:9}
  </button>
  <button id="explore-pick" type="button" title="从全景中点选出发位置">选起点</button>
  <button id="explore-view" type="button" title="切换视角 (V)">第三人称</button>
+ <button id="explore-crouch" type="button" aria-pressed="false" title="切换下蹲和站立 (C)">下蹲</button>
  <button id="explore-fly" type="button" aria-pressed="false" title="切换步行和飞行 (F)">飞行</button>
  <button id="explore-home" type="button" title="回到起点 (R)">回起点</button>
  <button id="explore-exit" type="button" title="退出探索 (Esc)">退出</button>
@@ -1912,6 +1915,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  let boatDragState=null;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const updateCable=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
 
  function place(){
   for(const j of joints){
@@ -2092,7 +2096,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   $('#dock-name').textContent=j?j.name+(solo?'':j.open?(j.pin?' · 已翻开':j.mode==='slide'?' · 已移出':' · 已拆开'):' · 在位'):'整座'+spec.title;
   $('#dock-source').textContent=j?j.count+' 件 · '+source(j):spec.overviewText;
   $('#dock-description').textContent=solo?'点其他名称切换部位，按 Esc 返回。':j?j.description:'上层会随下层移动。挡住出口的结构会自动让开，再次点击即可装回。';
-  $('.dock-hint').textContent=solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。';
+  $('.dock-hint').textContent=editor?.billboardHint()||(solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。');
  }
  function visibility(){
   for(const j of sections){
@@ -2100,6 +2104,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    for(const p of j.pieces)p.visible=j.shown;
   }
   floor.visible=!solo;
+  updateCable?.();
  }
  function isolate(j){
   if(j)selected=j;
@@ -2148,10 +2153,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable});
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
-   updatePanel,clearHighlight,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
+   updatePanel,clearHighlight,updateCable,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
  }else{
   check(spec.groups.every(g=>g.actions.every(a=>a.refs.every(k=>parts.has(k)))),'机关零件编号异常');
   editor.setGroups(spec.groups);
@@ -2238,7 +2243,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   const tap=pendingTap;
   cancelTap();
   if(!tap||editor.active||(exploring&&!tap.action))return;
-  if(tap.action)editor.play(tap.action);
+  if(tap.action)editor.play(tap.action,tap.part);
   else if(compact.matches&&panel?.open)panel.open=false;
   else if(!solo&&tap.joint)toggle(tap.joint);
  }
@@ -2247,7 +2252,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   if(exploring&&!action)return;
   const joint=hit&&hit.section!==base?hit.section:null;
   if(!action&&!joint&&!panel?.open)return;
-  pendingTap={action,joint,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
+  if(action?.billboard&&action.actions.some(a=>a.frame))return;
+  pendingTap={action,joint,part:hit?.part,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
  }
  panel?.addEventListener('pointerdown',cancelTap,true);
  canvas.addEventListener('dblclick',e=>{
@@ -2309,6 +2315,11 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     showLabel(e,editor.hover(h));return;
    }
    const action=h&&editor?.actionFor(h.part);
+   if(action?.billboard&&action.actions.some(a=>a.frame)){
+    clearHighlight();
+    return;
+   }
+   const adLabel=action&&editor.adLabel(action,h.part);
    const j=h&&!action&&!solo&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
    if(action){
     // Clear the module tint before applying the mechanism tint. Both layers
@@ -2316,14 +2327,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     // would otherwise erase the mechanism highlight until the next click.
     const hadModuleHighlight=!!hot;
     if(hadModuleHighlight)highlight(null);
-    if(hadModuleHighlight||action!==mechanismHot){
-     mechanismHot=action;editor?.highlightAction(action);
+    const target=adLabel?h.part:action;
+    if(hadModuleHighlight||target!==mechanismHot){
+     mechanismHot=target;editor.highlightAction(action,adLabel?h.part:null);
     }
    }else{
     if(mechanismHot!==null){mechanismHot=null;editor?.clearActionHighlight()}
     highlight(j);
    }
    canvas.style.cursor=action?.draggable||boat&&j===boat?'grab':action||j?'pointer':'';
+   if(adLabel){showLabel(e,adLabel);return}
    showLabel(e,action? action.name+' · '+(action.draggable?'按住拖动':action.playbackMode==='once'?'点击播放':action.open?'合上':'点击操作'):
     boat&&j===boat?'乌篷船 · 拖动摆放，按住船身滚轮转向':
     j?j.name+' · '+(j.pin?(j.open?'合上':'翻开'):j.open?'装回':j.mode==='slide'?'移出':'拆开'):'');
@@ -2403,7 +2416,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
 
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -2457,8 +2470,61 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    p.position.applyMatrix4(local);
    p.quaternion.premultiply(rotation.setFromRotationMatrix(local));
   }
+  if(swap||boards.some(b=>b.piece!==b.home))placeBoards();
+  updateCable?.();
  }
- function moved(){return actions.some(a=>a.frame||a.current!==0)||!!dragState}
+ // The authored motion describes slots in the arcade. Keep those transforms
+ // independent of the actual printed pieces occupying them.
+ const boards=billboard?[billboard.display,...billboard.spares].map(ref=>{
+  const home=parts.get(ref);
+  return {home,piece:home,center:V(),rotation:new T.Quaternion()};
+ }):[];
+ const display=boards[0];
+ const center=display?.home.geometry.boundingBox.getCenter(V());
+ const flip=new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI);
+ let swap=null;
+ function placeBoards(){
+  // All five identical panels share a parent. Snapshot each slot before
+  // placing its occupant so swaps also work with the arcade detached.
+  for(const b of boards){
+   b.rotation.copy(b.home.quaternion);
+   b.center.copy(center).applyQuaternion(b.rotation).add(b.home.position);
+  }
+  for(const b of boards){
+   const p=b.piece;
+   p.quaternion.copy(b.rotation);
+   // Sticker 14 is printed on -Z and the four spares on +Z. Flip around
+   // the middle of the panel, preserving the printed top edge (local -X).
+   if((p===display.home)!==(b===display))p.quaternion.multiply(flip);
+   p.position.copy(b.center);
+   if(swap&&(b===display||b===swap.spare)){
+    const next=b===display?swap.spare:display;
+    p.position.lerp(next.center,swap.t);
+    // Pass in separate depth lanes in front of the open doors.
+    p.position.z+=Math.sin(Math.PI*swap.t)*unit*(b===display ? .9 : 3.5);
+   }
+   p.position.sub(center.clone().applyQuaternion(p.quaternion));
+  }
+ }
+ function adChoice(group,part){
+  return group.billboard&&group.open&&boards.find(b=>b.piece===part);
+ }
+ function adLabel(group,part){
+  const choice=adChoice(group,part);
+  if(!choice)return '';
+  return choice===display?'当前广告 · 点击保留并收起':'备用广告 · 点击替换并收起';
+ }
+ function billboardHint(){
+  if(!display?.home.visible)return '';
+  const group=runtimeGroups.find(g=>g.billboard);
+  if(!group)return '';
+  if(group.actions.some(a=>a.frame))return group.open?'正在收起广告牌…':'展开后，点击想展示的广告。';
+  if(group.open)return '点击备用广告替换，点击当前广告收起。';
+  return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
+ }
+ function moved(){
+  return actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+ }
  function cancelDrag(){
   if(!dragState)return;
   controls.enabled=restoreControls;
@@ -2611,6 +2677,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  swap=null;
+  for(const b of boards)b.piece=b.home;
   for(const a of actions){
    cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
   }
@@ -2618,11 +2686,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
   pose();
  }
- function play(group){
+ function play(group,part){
   if(group.draggable)return;
   const list=group.actions;
   const once=group.playbackMode==='once';
-  if(once&&list.some(x=>x.frame))return;
+  if((once||group.billboard)&&list.some(x=>x.frame))return;
+  const choice=adChoice(group,part);
+  const exchange=choice&&choice!==display;
+  if(exchange)swap={spare:choice,t:0};
   clearHighlight();
   for(const x of list)cancelAnimationFrame(x.frame);
   // A one-shot group holds its final pose until the next trigger. Rewind
@@ -2641,7 +2712,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!bucket){bucket={step:x.step,items:[],delay:0};steps.push(bucket)}
    bucket.items.push(x);bucket.delay=Math.max(bucket.delay,Number(x.delayMs||0));
   }
-  const schedule=new Map();let cursor=0;
+  const exchangeMs=exchange&&!matchMedia('(prefers-reduced-motion: reduce)').matches?600:0;
+  const schedule=new Map();let cursor=exchangeMs;
   for(const bucket of steps){
    cursor+=bucket.delay;
    for(const x of bucket.items)schedule.set(x,cursor);
@@ -2653,6 +2725,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   group.button?.setAttribute('aria-busy','true');
   function tick(now){
    let done=true;
+   if(exchange&&swap){
+    const f=exchangeMs?T.MathUtils.clamp((now-begin)/exchangeMs,0,1):1;
+    swap.t=f*f*(3-2*f);
+    if(f===1){
+     [display.piece,choice.piece]=[choice.piece,display.piece];
+     swap=null;
+    }
+   }
    for(const x of list){
     const f=Math.min(1,Math.max(0,(now-begin-schedule.get(x))/450));
     const s=f*f*(3-2*f);
@@ -2666,6 +2746,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!next){
     group.open=hasToggle&&!closing;
     group.button?.removeAttribute('aria-busy');
+    if(group.billboard)clearHighlight();
     updatePanel();
    }
   }
@@ -2688,6 +2769,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    }
    actions.push(...poseOrder(group.actions));
    group.draggable=group.actions.some(a=>a.type==='continuous');
+   // Match the bound panels, including renamed groups from local JSON.
+   group.billboard=!!display&&!group.draggable&&group.playbackMode!=='once'&&
+    boards.every(b=>byPart.get(b.home)?.includes(group));
    return group;
   });
   return runtimeGroups;
@@ -2713,31 +2797,30 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }
   p.material=tints.get(id);
  }
- let actionHot=null;
+ let actionHot=null,hotPieces=[];
  function clearActionHighlight(){
   if(!actionHot)return;
-  const refs=new Set(actionHot.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,null);
-  actionHot=null;
+  for(const p of hotPieces)shade(p,null);
+  actionHot=null;hotPieces=[];
   render();
  }
- function highlightAction(group){
-  if(actionHot===group)return;
+ function highlightAction(group,part=null){
+  if(actionHot===(part||group))return;
   clearActionHighlight();
   if(!group)return;
-  actionHot=group;
-  const refs=new Set(group.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,'mechanism');
+  actionHot=part||group;
+  hotPieces=part?[part]:[...new Set(group.actions.flatMap(a=>a.refs))].map(k=>parts.get(k));
+  for(const p of hotPieces)shade(p,'mechanism');
   render();
  }
- return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,highlightAction,clearActionHighlight,
+ return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
   get dragging(){return !!dragState},actionFor:p=>byPart.get(p)?.[0],setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }
 
 // This module is packaged only in sets that are being authored.
 function installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
- updatePanel,clearHighlight,ready,set,title:setTitle,initialGroups=[]},player){
+ updatePanel,clearHighlight,updateCable,ready,set,title:setTitle,initialGroups=[]},player){
  const {byPart,setGroups,play,reset,highlightAction,clearActionHighlight,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade}=player;
  const el=id=>document.getElementById('edit-'+id);
@@ -3026,6 +3109,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    if(only)p.visible=chosen(p);
    if(hidden.has(p))p.visible=false;
   }
+  updateCable?.();
  }
  function previewAt(angle){
   preview=angle;
@@ -3647,7 +3731,7 @@ function makeWalker(unit){
  const shadow=new T.Mesh(new T.PlaneGeometry(3.5,2.6),new T.MeshBasicMaterial({
   map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;root.add(shadow);
- return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset){
+ return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset,duck,hand){
   // The eyes and hair must clear the lens before it passes through the head.
   // The hands use their own yellow material so they stay visible.
   const smooth=T.MathUtils.smoothstep;
@@ -3658,7 +3742,13 @@ function makeWalker(unit){
   // only once the camera has cleared its front edge. Arms stay in motion.
   fade(paint,Math.max(smooth(distance,1.55,3.8),smooth(faceOffset,.32,.5)));
   fade(armPaint,Math.max(smooth(distance,1.3,2.8),1-smooth(distance,.05,.85)));
-  legs[0].rotation.x=stride;legs[1].rotation.x=-stride;
+  // Keep both legs rigid and hinge at the original hip pins. Move the
+  // waist back under the leaning torso while the legs fold forwards.
+  const lean=.3*duck,fold=1.53*duck,swing=stride*(1-.82*duck);
+  legs[0].rotation.x=-fold-lean+swing;legs[1].rotation.x=-fold-lean-swing;
+  body.rotation.x=lean;
+  body.position.set(0,1.4*(Math.cos(fold)-Math.cos(lean))+.4375*Math.sin(fold)+.12*Math.abs(swing),
+   -1.4*Math.sin(lean)-.65*duck);
   // Raise the same hinged arms into the lower field of view. Lower them
   // again when looking down to leave the torso and the walking legs clear.
   const down=smooth(-pitch,.08,1.2);
@@ -3667,17 +3757,25 @@ function makeWalker(unit){
   const angle=T.MathUtils.lerp(air?-.4:.48,(air?-.55:-.398)+down-.1*narrow*(1-down),close);
   for(let i=0;i<2;i++){
    const side=i===0?1:-1;
-   arms[i].rotation.set(angle-side*stride*(.85-.51*lift),
+   arms[i].rotation.set(angle-lean-side*swing*(.85-.51*lift)-duck*.21*(1-close),
     side*lift*T.MathUtils.clamp(.76-.35*aspect,-.06,.58),0,'YXZ');
   }
-  body.position.y=.12*Math.abs(stride);shadow.visible=!air;
+  if(hand>0){
+   // The right arm is on negative local X. Lift, tap, lift off, relax.
+   const arm=arms[0].rotation;
+   const weight=smooth(hand,0,.14)*(1-smooth(hand,.42,.59));
+   const press=smooth(hand,.14,.30)*(1-smooth(hand,.30,.42));
+   arm.x=T.MathUtils.lerp(arm.x,T.MathUtils.lerp(-1.24+.22*close,-.10-.41*close,press)-lean,weight);
+   arm.y=T.MathUtils.lerp(arm.y,.35+.29*close+.12*narrow,weight);
+  }
+  shadow.visible=!air;
  }};
 }
 
 // Nearby bricks only. The builder has instanced batches, while the individual
 // pages have movable meshes. Both use the same world-space collision grid.
 function surveyStreet(districts,unit,assembly){
- const grid=new Map(),dynamic=[],boards=[],all=[];
+ const grid=new Map(),dynamic=[],boards=[],all=[],surfaces=new Map();
  const cell=x=>Math.floor(x/4),key=(x,z)=>x*10000+z;
  const matrix=new T.Matrix4(),local=new T.Matrix4();
  const bounds=new T.Box3();
@@ -3687,8 +3785,10 @@ function surveyStreet(districts,unit,assembly){
   box.min.divideScalar(unit);box.max.divideScalar(unit);
   if(part==='3811'||part==='3857')boards.push(box);
   bounds.union(box);
-  all.push({box,geometry,world:mesh?mesh.matrixWorld:world.clone()});
+  const shape={box,geometry,world:mesh?mesh.matrixWorld:world.clone()};
+  all.push(shape);
   if(mesh&&assembly.movable(mesh)){
+   surfaces.set(box,shape);
    dynamic.push({box,mesh,prev:mesh.matrixWorld.clone()});
    return;
   }
@@ -3711,7 +3811,10 @@ function surveyStreet(districts,unit,assembly){
     strip[opposite][a]=box[edge][a]+(edge==='min'?1:-1)*thickness;
     index(strip);
    }
-  }else index(box);
+  }else{
+   index(box);
+   if(part!=='3811'&&part!=='3857')surfaces.set(box,shape);
+  }
  }
  function index(b){
   for(let x=cell(b.min.x);x<=cell(b.max.x);x++)for(let z=cell(b.min.z);z<=cell(b.max.z);z++){
@@ -3738,22 +3841,48 @@ function surveyStreet(districts,unit,assembly){
    prev.copy(mesh.matrixWorld);
    box.copy(mesh.geometry.boundingBox).applyMatrix4(prev);
    box.min.divideScalar(unit);box.max.divideScalar(unit);
+   surfaces.get(box).vertices=null;
    changed=true;
   }
   return changed;
  }
  function nearby(x,z,r){
-  const list=[];
+  const list=new Set();
   for(let i=cell(x-r);i<=cell(x+r);i++)for(let j=cell(z-r);j<=cell(z+r);j++){
    const bucket=grid.get(key(i,j));
-   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.push(b);
+   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.add(b);
   }
-  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.push(box);
-  return list;
+  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.add(box);
+  return [...list];
  }
  function overlaps(b,x,z,r){
   const dx=Math.max(0,b.min.x-x,x-b.max.x),dz=Math.max(0,b.min.z-z,z-b.max.z);
   return dx*dx+dz*dz<r*r;
+ }
+ // Only unpack bricks close enough to obstruct a step. A rotated rail or
+ // curved facade can enclose a large empty area in its world bounding box.
+ const query=new T.Box3(),triangle=new T.Triangle(),vertex=V();
+ function touches(box,x,z,r,bottom,top){
+  const shape=surfaces.get(box);
+  if(!shape)return true; // manually split treads, door frames and baseplates
+  query.min.set(x-r,bottom,z-r);query.max.set(x+r,top,z+r);
+  if(!shape.vertices){
+   const pos=shape.geometry.attributes.position;
+   shape.vertices=new Float32Array(pos.count*3);
+   for(let i=0;i<pos.count;i++){
+    vertex.fromBufferAttribute(pos,i).applyMatrix4(shape.world).divideScalar(unit).toArray(shape.vertices,i*3);
+   }
+  }
+  const v=shape.vertices,idx=shape.geometry.index?.array,n=idx?idx.length:v.length/3;
+  for(let i=0;i<n;i+=3){
+   const a=(idx?idx[i]:i)*3,b=(idx?idx[i+1]:i+1)*3,c=(idx?idx[i+2]:i+2)*3;
+   if(Math.max(v[a+1],v[b+1],v[c+1])<bottom||Math.min(v[a+1],v[b+1],v[c+1])>top||
+      Math.max(v[a],v[b],v[c])<x-r||Math.min(v[a],v[b],v[c])>x+r||
+      Math.max(v[a+2],v[b+2],v[c+2])<z-r||Math.min(v[a+2],v[b+2],v[c+2])>z+r)continue;
+   triangle.a.fromArray(v,a);triangle.b.fromArray(v,b);triangle.c.fromArray(v,c);
+   if(query.intersectsTriangle(triangle))return true;
+  }
+  return false;
  }
  function onBoard(x,z){
   return boards.some(b=>x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z);
@@ -3783,7 +3912,7 @@ function surveyStreet(districts,unit,assembly){
   probe.material.dispose();
   return best?.point.divideScalar(unit);
  }
- return {nearby,onBoard,bounds,cameraRoom,sync,pick};
+ return {nearby,onBoard,bounds,cameraRoom,sync,pick,touches};
 }
 function installExploration({scene,camera,controls,renderer,render,unit,districts,assembly,
  ready=assembly?.ready,panorama=assembly?.panorama}){
@@ -3791,7 +3920,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  const enter=$('#explore-enter'),pick=$('#explore-pick'),view=$('#explore-view'),fly=$('#explore-fly');
  const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V(),forward=V();
  const stick=new T.Vector2(),pad=$('#explore-stick'),up=$('#explore-up'),down=$('#explore-down');
- const eyeHeight=4.2,height=5.1,radius=.78,step=1.41,gravity=32;
+ const eyeHeight=4.2,standing=5.1,radius=.55,step=1.41,gravity=32;
+ const crouch=$('#explore-crouch');
+ let height=standing,lowered=false,bend=0,duck=0,hand=0,pressId=null;
  const clamp=T.MathUtils.clamp;
  // Clear sections of each assembled street, in the unrotated baseplate frame.
  const starts={
@@ -3874,11 +4005,19 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function floorAt(x,z,low,high){
   let y=-Infinity;
-  for(const b of street.nearby(x,z,radius))if(b.max.y<=high+.002&&b.max.y>=low-.002)y=Math.max(y,b.max.y);
+  for(const b of street.nearby(x,z,radius)){
+   if(b.max.y<=y||b.max.y>high+.002||b.max.y<low-.002)continue;
+   if(supports(b,x,z))y=b.max.y;
+  }
   return y;
  }
- function clear(x,y,z){
-  return !street.nearby(x,z,radius).some(b=>b.min.y<y+height-.01&&b.max.y>y+.025);
+ function supports(b,x,z){
+  // The flat surface is typically 0.2 stud below the tops of the studs.
+  return street.touches(b,x,z,radius,b.max.y-.23,b.max.y+.01);
+ }
+ function clear(x,y,z,h=height){
+  return !street.nearby(x,z,radius).some(b=>b.min.y<y+h-.01&&b.max.y>y+.025&&
+   street.touches(b,x,z,radius,y+.025,y+h-.01));
  }
  function landing(point,range){
   // Search a small ring around the click, not a roof several storeys higher.
@@ -3890,7 +4029,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
     const a=2*Math.PI*i/samples,x=point.x+r*Math.cos(a),z=point.z+r*Math.sin(a);
     if(!street.onBoard(x,z))continue;
     const y=floorAt(x,z,point.y-1.6,point.y+1.4);
-    if(!Number.isFinite(y)||!clear(x,y,z))continue;
+    if(!Number.isFinite(y)||!clear(x,y,z,standing))continue;
     const cost=r+Math.abs(y-point.y)*1.5;
     if(cost<score){score=cost;best=V(x,y,z)}
    }
@@ -3920,14 +4059,16 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   view.textContent=first?'第一人称':'第三人称';
   view.setAttribute('aria-label',view.textContent+'，切换到'+(first?'第三人称':'第一人称'));
   fly.setAttribute('aria-pressed',String(flying));
-  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃';
+  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃　<b>C</b>下蹲 / 站立';
+  crouch.setAttribute('aria-pressed',String(lowered));
+  crouch.textContent=lowered?'站起':'下蹲';
   up.textContent=flying?'上升':'跳跃';down.hidden=!flying;
   dirty=true;
  }
  function project(dt=0,snap=false){
   // Compute both ends from the live pose, even when turning or walking
   // during the switch. Keep wall clearance independent of the blend.
-  eye.copy(feet);eye.y=eyeBase+eyeHeight;
+  eye.copy(feet);eye.y=eyeBase+eyeHeight-(standing-height);
   forward.set(Math.sin(yaw),0,-Math.cos(yaw));
   right.set(Math.cos(yaw),0,Math.sin(yaw));
   back.copy(forward).multiplyScalar(-Math.cos(pitch-.21));
@@ -3957,8 +4098,8 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   // Look out from the face instead of the centre of the neck stud.
   // On steps keep the eyes above the shoulders while the follow camera eases.
   eye.y+=close*(Math.max(0,feet.y-eyeBase)+.055*Math.abs(stride));
-  const face=(.5+.23*smooth(-pitch,.1,1.15))*close;
-  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward));
+  const face=(.5+.23*smooth(-pitch,.1,1.15)+duck*.14)*close;
+  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward),duck,hand);
   camera.position.copy(eye).addScaledVector(back,pull).addScaledVector(forward,face).multiplyScalar(unit);
   camera.lookAt(eye.copy(camera.position).add(heading));
   camera.updateMatrixWorld();
@@ -3973,6 +4114,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   tight=false;viewProgress=first?1:0;
   feet.copy(home.spot);eyeBase=feet.y;yaw=home.yaw;pitch=0;boom=10;
   flying=false;grounded=true;vertical=stride=phase=0;
+  lowered=false;duck=bend=hand=0;height=standing;
   release();refresh();resize(true);
  }
  function begin(point,input=point){
@@ -4017,14 +4159,38 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   first=!first;refresh();
  }
  function toggleFly(){
-  if(flying&&!clear(feet.x,feet.y,feet.z)){
+  if(flying&&!clear(feet.x,feet.y,feet.z,standing)){
    note('这里空间不足，请先飞到空旷处。');return;
   }
   if(flying&&!street.onBoard(feet.x,feet.z)){
    note('请先飞回底板上方再降落。');return;
   }
-  flying=!flying;vertical=0;grounded=false;
+  flying=!flying;vertical=0;grounded=false;lowered=false;
   refresh();note(flying?'飞行中 · 空格上升，C 下降':'已切换为步行',1400);
+ }
+ function toggleCrouch(){
+  if(flying)return;
+  if(lowered&&!clear(feet.x,feet.y,feet.z,standing)){
+   note('上方空间不足，移到开阔处再站起。');return;
+  }
+  lowered=!lowered;refresh();
+ }
+ function animatePlayer(dt){
+  if(bend!==Number(lowered)){
+   if(!lowered&&!flying&&!clear(feet.x,feet.y,feet.z,standing)){
+    lowered=true;refresh();
+   }
+   bend=clamp(bend+(lowered?1:-1)*dt/.29,0,1);
+   duck=T.MathUtils.smoothstep(bend,0,1);
+   height=standing-Math.max(0,1.4*(1-Math.cos(1.53*duck))-.4375*Math.sin(1.53*duck)+2.8*(1-Math.cos(.3*duck)));
+   dirty=true;
+  }
+  if(hand>0&&(pressId===null||hand<.30)){
+   hand+=Math.min(dt,.075);
+   if(pressId!==null)hand=Math.min(hand,.30);
+   if(hand>=.59)hand=0;
+   dirty=true;
+  }
  }
  function jump(){
   if(!flying&&grounded){grounded=false;vertical=12.8;dirty=true}
@@ -4035,16 +4201,23 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   let next=y;
   for(const b of street.nearby(x,z,radius)){
    if(b.max.y<=y+.025||b.min.y>=y+height-.01)continue;
-   if(!grounded||b.max.y>y+step)return false;
-   next=Math.max(next,b.max.y);
+   if(grounded&&b.max.y<=y+step&&supports(b,x,z))next=Math.max(next,b.max.y);
+   else if(street.touches(b,x,z,radius,y+.025,y+height-.01))return false;
   }
   if(next>y&&!clear(x,next,z))return false;
   feet.set(x,next,z);return true;
  }
  function stepWalk(dx,dz,dt){
   if((dx||dz)&&!advance(dx,dz)){
-   if(dx)advance(dx,0);
-   if(dz)advance(0,dz);
+   // Preserve the tangential component against vertical and diagonal walls.
+   const alongX=dx&&advance(dx,0);
+   const alongZ=dz&&advance(0,dz);
+   if(!alongX&&!alongZ){
+    const a=(dx+dz)/2,b=(dx-dz)/2;
+    if(Math.abs(a)>Math.abs(b)){
+     if(!advance(a,a)&&b)advance(b,-b);
+    }else if(b&&!advance(b,-b)&&a)advance(a,a);
+   }
   }
   const y=feet.y;
   vertical-=gravity*dt;
@@ -4052,7 +4225,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   grounded=false;
   if(vertical>0){
    for(const b of street.nearby(feet.x,feet.z,radius)){
-    if(b.min.y>=y+height-.01&&b.min.y<next+height){
+    if(b.min.y>=y+height-.01&&b.min.y<next+height&&street.touches(b,feet.x,feet.z,radius,y+height-.01,next+height)){
      next=Math.max(y,b.min.y-height);vertical=0;
     }
    }
@@ -4064,12 +4237,13 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(feet.y<street.bounds.min.y-2)reset();
  }
  function simulate(dt){
+  animatePlayer(dt);
   const held=code=>keys.has(code)?1:0;
   const forward=held('KeyW')-held('KeyS')-stick.y,side=held('KeyD')-held('KeyA')+stick.x;
   const lift=flying?held('Space')-held('KeyC'):0;
   const turnX=held('ArrowRight')-held('ArrowLeft'),turnY=held('ArrowUp')-held('ArrowDown');
   if(turnX||turnY){yaw+=turnX*dt*1.95;pitch=clamp(pitch+turnY*dt*1.5,-1.35,1.35);dirty=true}
-  const speed=(flying?11:6.5)*(held('ShiftLeft')||held('ShiftRight')?2:1);
+  const speed=(flying?11:6.5*(1-.54*duck))*(held('ShiftLeft')||held('ShiftRight')?2:1);
   const dist=speed*dt/Math.max(1,Math.hypot(forward,side,lift));
   const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*dist;
   const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*dist;
@@ -4107,6 +4281,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function release(){
   keys.clear();stick.set(0,0);pad.firstElementChild.style.transform='';
+  pressId=null;
   if(turn&&canvas.hasPointerCapture(turn.id))canvas.releasePointerCapture(turn.id);
   stickId=null;turn=null;canvas.style.cursor='';
   if(active)assembly?.endGesture();
@@ -4117,6 +4292,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  enter.onclick=action(e=>begin(null,e));
  pick.onclick=action(()=>{if(picking||ready())setPick(!picking);else note('请先完成当前操作。')});
  view.onclick=action(switchView);fly.onclick=action(toggleFly);
+ crouch.onclick=action(toggleCrouch);
  $('#explore-home').onclick=action(reset);
  $('#explore-exit').onclick=action(exit);
  window.addEventListener('blur',suspend);
@@ -4151,6 +4327,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   e.preventDefault();e.stopImmediatePropagation();keys.add(e.code);
   if(e.repeat)return;
   if(e.code==='KeyV')switchView();
+  if(e.code==='KeyC')toggleCrouch();
   if(e.code==='KeyF')toggleFly();
   if(e.code==='KeyR')reset();
   if(e.code==='Space')jump();
@@ -4165,6 +4342,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(picking){
    if(e.button===0){block(e);startPointer=e.pointerId;canvas.setPointerCapture(e.pointerId)}
    return;
+  }
+  if(e.button===0&&e.pointerType!=='touch'){
+   pressId=e.pointerId;hand=.001;dirty=true;
   }
   if(locked()){
    block(e);
@@ -4214,8 +4394,12 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(!turn||turn.id!==e.pointerId)return;
   const tap=turn.touch&&!turn.moved&&e.type==='pointerup';
   block(e);turn=null;canvas.style.cursor='';
-  if(tap)assembly?.tap(e);
+  if(tap){hand=.001;dirty=true;assembly?.tap(e)}
  }
+ // Release even when the free cursor has left the canvas during a hold.
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+  if(e.pointerId===pressId){pressId=null;dirty=true}
+ },true);
  onCanvas('pointerup',endTurn);onCanvas('pointercancel',endTurn);
  onCanvas('contextmenu',e=>{if(active)block(e)});
  onCanvas('mousedown',e=>{if(picking||turn||locked())block(e)});
@@ -4289,7 +4473,7 @@ async function open(){
  const floor=new T.Mesh(new T.PlaneGeometry(span.x*1.65,span.z*1.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
  const render=()=>renderer.render(scene,camera);
- const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70620","stud":0.32,"parts":4756,"overviewText":"沿河两间房、商业街、屋顶与小船","columns":[["沿河","blossom white wood skiff"],["商业街","tiles flat fashion street"],["楼顶","sign tower puffer sushi"]],"baseCount":1266,"baseRefs":"31 210 526-569 587-1342 1473-1481 1483-1525 1527-1531 1630-1729 1899-1905 3136-3137 3141-3180 3223-3225 3441-3442 3444 3465-3469 3600-3602 3784-3786 4039-4047 4095-4196 4446-4452 4472-4474 4489-4496 4545-4549 4552 4554-4557 4559-4566 4591 4595-4599 4601-4602 4604 4606 4614-4628 4636-4647 4649-4651 4654-4663 4665-4672 4676-4707 4710-4711 4768 4844","modules":[{"id":"skiff","name":"小船","book":1,"pages":[67,70],"step":42,"count":44,"refs":"4769-4801 4803-4805 4807-4814","parent":null,"description":"沿河面驶出，船篷和桨留在船上。","mode":"slide","offset":[0,0,17]},{"id":"white","name":"白墙房","book":1,"pages":[204,215],"step":205,"count":164,"refs":"133 1906-2004 3337-3346 4278-4279 4307 4315 4497-4500 4505-4521 4567-4590 4592-4594 4760 4831","parent":null,"description":"商业街先抬起，再移开带灰色窗檐的白墙房。","requires":["street"],"offset":[17,6,-8]},{"id":"wood","name":"木窗房","book":1,"pages":[216,223],"step":224,"count":148,"refs":"189 1532-1629 3783 4205 4207 4219 4444-4445 4453-4471 4475-4485 4501-4504 4603 4605 4607-4613","parent":null,"description":"上方平台让开后，木窗、黑瓦和室内陈设一同移出。","requires":["street"],"offset":[-1,6,16]},{"id":"street","name":"商业街","book":2,"pages":[10,128],"step":213,"count":1169,"refs":"11 17 28-29 134-163 165 188 196-209 327-374 463-525 570-586 1343-1350 1471-1472 1482 1526 2005-2472 3005-3119 3128-3135 3138-3140 3347-3362 3375-3392 3434 3437-3439 3443 3447-3448 3452-3453 3553 3603-3609 3616-3618 3641-3665 3676 3694-3710 3716 3723 3731-3772 3787-3789 3791-3792 3795-3806 4048-4054 4056-4059 4061-4067 4197-4204 4206 4208-4216 4218 4220-4240 4243-4249 4261-4264 4277 4280-4290 4293-4299 4305-4306 4308-4314 4316-4325 4337-4346 4349-4361 4364-4370 4418-4443 4486-4488 4522-4544 4558 4600 4629-4635 4648 4652-4653 4664 4673-4675 4708-4709 4761-4767 4845-4851 4859 4926-4927 4929-4931","parent":null,"description":"螃蟹餐厅、商铺和环形步道一起抬升，带动所有上层。","offset":[0,16,0]},{"id":"fashion","name":"服装店","book":2,"pages":[130,211],"step":321,"count":599,"refs":"131-132 164 300-326 375-399 451-462 1351-1360 2473-2791 3003-3004 3120-3127 3363-3374 3435-3436 3446 3450 3470-3474 3541-3552 3554-3572 3575-3576 3611-3614 3666-3668 3670-3675 3677-3693 3720-3722 3724-3726 3728-3730 3773 3793-3794 3807-3820 3833 3874-3905 3908-3909 3990-3995 4217 4241-4242 4250-4256 4258 4260 4265-4276 4291-4292 4326-4336 4347-4348 4550-4551 4860","parent":"street","description":"连同后方楼体和电梯井上段一起抬升。","extraStep":326,"offset":[0,10,0]},{"id":"blossom","name":"樱花枝","book":2,"pages":[205,209],"step":325,"count":66,"refs":"3475-3540","parent":"fashion","description":"沿外墙向外取下花枝，保留树枝上的花朵。","mode":"slide","offset":[12,1,-10]},{"id":"flat","name":"黄墙公寓","book":3,"pages":[10,35],"step":74,"count":246,"refs":"2792-2798 2834-2960 2965-3002 3433 3440 3445 3449 3457-3464 3775-3782 3821-3832 3834-3873 3906-3907","parent":"fashion","description":"带黑瓦斜顶的公寓从服装店后侧分离。","offset":[16,8,-6]},{"id":"tiles","name":"公寓屋顶","book":3,"pages":[28,34],"step":73,"count":139,"refs":"2799-2833 2961-2964 3910-3989 4019-4038","parent":"flat","description":"两片黑瓦连同屋脊和卫星天线一起抬起。","offset":[8,10,-3]},{"id":"sushi","name":"寿司台","book":3,"pages":[38,84],"step":154,"count":583,"refs":"12-15 30 211-299 400-450 1361-1470 1730-1771 1835-1898 3181-3222 3573-3574 3619-3640 3711-3715 3717-3719 3727 3774 3996-4018 4257 4259 4300-4304 4362-4363 4371 4712-4751 4852-4858 4861-4925 4928","parent":"fashion","description":"整座屋顶餐厅连着弧形屋檐，塔楼随平台移动。","offset":[-10,11,5]},{"id":"tower","name":"塔楼下层","book":3,"pages":[89,96],"step":176,"count":85,"refs":"0 1772-1834 3226-3233 3577-3578 3586-3587 3591 3593-3594 4752-4757","parent":"sushi","description":"抬起八角塔身，露出寿司台后方的安装位置。","offset":[1,10,0]},{"id":"sign","name":"招牌塔顶","book":3,"pages":[97,108],"step":208,"count":201,"refs":"190-195 3234-3336 3393-3432 3451 3454-3456 3579-3585 3588-3590 3592 3595-3599 3610 3615 3790 4068-4094 4758-4759","parent":"tower","description":"圆形招牌、弧形墙面和塔尖一同取下。","offset":[3,10,-1]},{"id":"puffer","name":"河豚灯","book":3,"pages":[111,114],"step":219,"count":46,"refs":"4372-4417","parent":"sushi","description":"取下屋顶转角的河豚灯和支杆。","offset":[-11,6,6]}],"title":"城市","view":[0.76,0.44,1]});
+ const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70620","stud":0.32,"parts":4756,"overviewText":"沿河两间房、商业街、屋顶与小船","columns":[["沿河","white wood skiff"],["商业街","tiles flat fashion street"],["楼顶","sign tower sushi"]],"baseCount":1266,"baseRefs":"31 210 526-569 587-1342 1473-1481 1483-1525 1527-1531 1630-1729 1899-1905 3136-3137 3141-3180 3223-3225 3441-3442 3444 3465-3469 3600-3602 3784-3786 4039-4047 4095-4196 4446-4452 4472-4474 4489-4496 4545-4549 4552 4554-4557 4559-4566 4591 4595-4599 4601-4602 4604 4606 4614-4628 4636-4647 4649-4651 4654-4663 4665-4672 4676-4707 4710-4711 4768 4844","modules":[{"id":"skiff","name":"小船","book":1,"pages":[67,70],"step":42,"count":44,"refs":"4769-4801 4803-4805 4807-4814","parent":null,"description":"沿河面驶出，船篷和桨留在船上。","mode":"slide","offset":[0,0,17]},{"id":"white","name":"白墙房","book":1,"pages":[204,215],"step":205,"count":164,"refs":"133 1906-2004 3337-3346 4278-4279 4307 4315 4497-4500 4505-4521 4567-4590 4592-4594 4760 4831","parent":null,"description":"商业街先抬起，再移开带灰色窗檐的白墙房。","requires":["street"],"offset":[17,6,-8]},{"id":"wood","name":"木窗房","book":1,"pages":[216,223],"step":224,"count":148,"refs":"189 1532-1629 3783 4205 4207 4219 4444-4445 4453-4471 4475-4485 4501-4504 4603 4605 4607-4613","parent":null,"description":"上方平台让开后，木窗、黑瓦和室内陈设一同移出。","requires":["street"],"offset":[-1,6,16]},{"id":"street","name":"商业街","book":2,"pages":[10,128],"step":213,"count":1169,"refs":"11 17 28-29 134-163 165 188 196-209 327-374 463-525 570-586 1343-1350 1471-1472 1482 1526 2005-2472 3005-3119 3128-3135 3138-3140 3347-3362 3375-3392 3434 3437-3439 3443 3447-3448 3452-3453 3553 3603-3609 3616-3618 3641-3665 3676 3694-3710 3716 3723 3731-3772 3787-3789 3791-3792 3795-3806 4048-4054 4056-4059 4061-4067 4197-4204 4206 4208-4216 4218 4220-4240 4243-4249 4261-4264 4277 4280-4290 4293-4299 4305-4306 4308-4314 4316-4325 4337-4346 4349-4361 4364-4370 4418-4443 4486-4488 4522-4544 4558 4600 4629-4635 4648 4652-4653 4664 4673-4675 4708-4709 4761-4767 4845-4851 4859 4926-4927 4929-4931","parent":null,"description":"螃蟹餐厅、商铺和环形步道一起抬升，带动所有上层。","offset":[0,16,0]},{"id":"fashion","name":"服装店","book":2,"pages":[130,211],"step":321,"count":665,"refs":"131-132 164 300-326 375-399 451-462 1351-1360 2473-2791 3003-3004 3120-3127 3363-3374 3435-3436 3446 3450 3470-3552 3554-3572 3575-3576 3611-3614 3666-3668 3670-3675 3677-3693 3720-3722 3724-3726 3728-3730 3773 3793-3794 3807-3820 3833 3874-3905 3908-3909 3990-3995 4217 4241-4242 4250-4256 4258 4260 4265-4276 4291-4292 4326-4336 4347-4348 4550-4551 4860","parent":"street","description":"樱花枝、后方楼体和电梯井上段随服装店抬升。","extraStep":326,"offset":[0,22,0]},{"id":"flat","name":"黄墙公寓","book":3,"pages":[10,35],"step":74,"count":246,"refs":"2792-2798 2834-2960 2965-3002 3433 3440 3445 3449 3457-3464 3775-3782 3821-3832 3834-3873 3906-3907","parent":"fashion","description":"带黑瓦斜顶的公寓从服装店后侧分离。","offset":[16,8,-6]},{"id":"tiles","name":"公寓屋顶","book":3,"pages":[28,34],"step":73,"count":139,"refs":"2799-2833 2961-2964 3910-3989 4019-4038","parent":"flat","description":"两片黑瓦连同屋脊和卫星天线一起抬起。","offset":[8,10,-3]},{"id":"sushi","name":"寿司台","book":3,"pages":[38,114],"step":154,"count":629,"refs":"12-15 30 211-299 400-450 1361-1470 1730-1771 1835-1898 3181-3222 3573-3574 3619-3640 3711-3715 3717-3719 3727 3774 3996-4018 4257 4259 4300-4304 4362-4363 4371-4417 4712-4751 4852-4858 4861-4925 4928","parent":"fashion","description":"弧形屋檐、河豚灯和塔楼随寿司台移动。","extraStep":219,"offset":[-10,11,5]},{"id":"tower","name":"塔楼下层","book":3,"pages":[89,96],"step":176,"count":85,"refs":"0 1772-1834 3226-3233 3577-3578 3586-3587 3591 3593-3594 4752-4757","parent":"sushi","description":"抬起八角塔身，露出寿司台后方的安装位置。","offset":[1,10,0]},{"id":"sign","name":"招牌塔顶","book":3,"pages":[97,108],"step":208,"count":201,"refs":"190-195 3234-3336 3393-3432 3451 3454-3456 3579-3585 3588-3590 3592 3595-3599 3610 3615 3790 4068-4094 4758-4759","parent":"tower","description":"圆形招牌、弧形墙面和塔尖一同取下。","offset":[3,10,-1]}],"title":"城市","view":[0.76,0.44,1]});
  const exploration=installExploration({scene,camera,controls,renderer,render,assembly,
   districts:()=>[['70620',model]],unit:assembly.unit});
  function resize(){

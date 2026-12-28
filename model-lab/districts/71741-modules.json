@@ -6,7 +6,7 @@
   "columns": [
     [
       "左翼",
-      "zen noodles fan shop spire island"
+      "zen noodles fan shop island"
     ],
     [
       "主岛",
@@ -199,10 +199,10 @@
         24
       ],
       "step": 690,
-      "count": 291,
-      "refs": "3783-4073",
+      "count": 293,
+      "refs": "3783-4073 5048-5049",
       "parent": "museum",
-      "description": "从公寓上方移开屋顶禅园，黑瓦、立柱和花木随动。",
+      "description": "黑瓦、立柱、花木和飞行器支撑杆随禅园移动。",
       "offset": [
         -14,
         8,
@@ -313,10 +313,10 @@
         112
       ],
       "step": 858,
-      "count": 17,
-      "refs": "5033-5049",
-      "parent": "museum",
-      "description": "蓝色飞行器和透明支撑杆一起从展馆前移出。",
+      "count": 15,
+      "refs": "5033-5047",
+      "parent": "zen",
+      "description": "取下蓝色飞行器，透明支撑杆和夹子留在禅园。",
       "mode": "slide",
       "offset": [
         0,
@@ -333,34 +333,15 @@
         161
       ],
       "step": 963,
-      "count": 569,
-      "refs": "5185-5628 5637-5761",
+      "count": 614,
+      "refs": "5185-5628 5637-5806",
       "parent": null,
-      "description": "沿底板连接方向分开两岛，桥、雕像和神庙都随小岛移动。",
+      "description": "沿底板连接方向分开两岛，桥、雕像和整座神庙随小岛移动。",
       "mode": "slide",
       "offset": [
         -19,
         0,
         0
-      ]
-    },
-    {
-      "id": "spire",
-      "name": "神庙塔顶",
-      "book": 3,
-      "pages": [
-        157,
-        159
-      ],
-      "step": "950–961",
-      "count": 45,
-      "refs": "5762-5806",
-      "parent": "island",
-      "description": "从下层飞檐上移开红色小塔和尖顶。",
-      "offset": [
-        -5,
-        10,
-        1
       ]
     }
   ]

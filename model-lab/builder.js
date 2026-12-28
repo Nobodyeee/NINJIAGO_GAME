@@ -119,6 +119,7 @@ let renderer,controls,exploration;
 const meshBounds=new Map();
 const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
+@CRANE_CABLE@
 async function load(id){
  const raw=atob(parent.districtBytes(id)),bytes=new Uint8Array(raw.length);
  for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
@@ -156,6 +157,11 @@ async function load(id){
   obj.add(mesh);
  }
  document.body.dataset.stickers=Number(document.body.dataset.stickers||0)+decorations.children.length;
+ if(id==='70657'||id==='71837'){
+  const refs=new Map();
+  src.traverse(m=>{if(m.isMesh)refs.set(Number(m.userData.ref),m)});
+  craneCable(id,refs,unit,obj);
+ }
  obj.add(decorations);
  obj.name=id;obj.visible=false;models.set(id,obj);meshBounds.set(id,bounds);scene.add(obj);
 }

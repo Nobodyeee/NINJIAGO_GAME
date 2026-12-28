@@ -137,6 +137,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  let boatDragState=null;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const updateCable=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
 
  function place(){
   for(const j of joints){
@@ -317,7 +318,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   $('#dock-name').textContent=j?j.name+(solo?'':j.open?(j.pin?' · 已翻开':j.mode==='slide'?' · 已移出':' · 已拆开'):' · 在位'):'整座'+spec.title;
   $('#dock-source').textContent=j?j.count+' 件 · '+source(j):spec.overviewText;
   $('#dock-description').textContent=solo?'点其他名称切换部位，按 Esc 返回。':j?j.description:'上层会随下层移动。挡住出口的结构会自动让开，再次点击即可装回。';
-  $('.dock-hint').textContent=solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。';
+  $('.dock-hint').textContent=editor?.billboardHint()||(solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。');
  }
  function visibility(){
   for(const j of sections){
@@ -325,6 +326,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    for(const p of j.pieces)p.visible=j.shown;
   }
   floor.visible=!solo;
+  updateCable?.();
  }
  function isolate(j){
   if(j)selected=j;
@@ -373,10 +375,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable});
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
-   updatePanel,clearHighlight,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
+   updatePanel,clearHighlight,updateCable,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
  }else{
   check(spec.groups.every(g=>g.actions.every(a=>a.refs.every(k=>parts.has(k)))),'机关零件编号异常');
   editor.setGroups(spec.groups);
@@ -463,7 +465,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   const tap=pendingTap;
   cancelTap();
   if(!tap||editor.active||(exploring&&!tap.action))return;
-  if(tap.action)editor.play(tap.action);
+  if(tap.action)editor.play(tap.action,tap.part);
   else if(compact.matches&&panel?.open)panel.open=false;
   else if(!solo&&tap.joint)toggle(tap.joint);
  }
@@ -472,7 +474,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   if(exploring&&!action)return;
   const joint=hit&&hit.section!==base?hit.section:null;
   if(!action&&!joint&&!panel?.open)return;
-  pendingTap={action,joint,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
+  if(action?.billboard&&action.actions.some(a=>a.frame))return;
+  pendingTap={action,joint,part:hit?.part,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
  }
  panel?.addEventListener('pointerdown',cancelTap,true);
  canvas.addEventListener('dblclick',e=>{
@@ -534,6 +537,11 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     showLabel(e,editor.hover(h));return;
    }
    const action=h&&editor?.actionFor(h.part);
+   if(action?.billboard&&action.actions.some(a=>a.frame)){
+    clearHighlight();
+    return;
+   }
+   const adLabel=action&&editor.adLabel(action,h.part);
    const j=h&&!action&&!solo&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
    if(action){
     // Clear the module tint before applying the mechanism tint. Both layers
@@ -541,14 +549,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     // would otherwise erase the mechanism highlight until the next click.
     const hadModuleHighlight=!!hot;
     if(hadModuleHighlight)highlight(null);
-    if(hadModuleHighlight||action!==mechanismHot){
-     mechanismHot=action;editor?.highlightAction(action);
+    const target=adLabel?h.part:action;
+    if(hadModuleHighlight||target!==mechanismHot){
+     mechanismHot=target;editor.highlightAction(action,adLabel?h.part:null);
     }
    }else{
     if(mechanismHot!==null){mechanismHot=null;editor?.clearActionHighlight()}
     highlight(j);
    }
    canvas.style.cursor=action?.draggable||boat&&j===boat?'grab':action||j?'pointer':'';
+   if(adLabel){showLabel(e,adLabel);return}
    showLabel(e,action? action.name+' · '+(action.draggable?'按住拖动':action.playbackMode==='once'?'点击播放':action.open?'合上':'点击操作'):
     boat&&j===boat?'乌篷船 · 拖动摆放，按住船身滚轮转向':
     j?j.name+' · '+(j.pin?(j.open?'合上':'翻开'):j.open?'装回':j.mode==='slide'?'移出':'拆开'):'');

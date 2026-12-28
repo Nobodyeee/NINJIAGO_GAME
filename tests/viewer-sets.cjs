@@ -9,6 +9,69 @@ const position=page=>page.evaluate(()=>window.__docksDebug.camera.position.toArr
 const same=(a,b)=>a.every((n,i)=>Math.abs(n-b[i])<1e-5);
 const loaded=page=>page.waitForSelector('body[data-loaded="full"]',{timeout:25000});
 const click=(page,selector)=>page.locator(selector).dispatchEvent('click');
+async function checkAssemblies(page,code){
+ const snapshot=()=>page.evaluate(()=>{
+  const {parts,spec,model}=window.__docksDebug;
+  model.updateMatrixWorld(true);
+  const p=ref=>parts.get(ref);
+  const pos=o=>o.getWorldPosition(o.position.clone()).divideScalar(spec.stud).toArray();
+  const refs={
+   70620:[3475,3540,4372,4417],71741:[5048,5049,5033,5762,5806],
+   71837:[1504,1578,1579,1809,2307,1905,1907,1910,3057],70657:[916,3345]
+  }[spec.set];
+  const cable=model.getObjectByName(spec.set+'/hoist-line');
+  // Transform the actual studs on the arch. The bottom pair meet on a
+  // common seam and all twelve tips must point away from the seam.
+  const arches=spec.set==='71741'?[4549,4552,4555,4558,4683,4684,4685,4686,4687,4688,4689,4690].map(ref=>{
+   const m=p(ref),v=m.position.clone();
+   const tip=v.set(0,0,5.5*spec.stud).applyMatrix4(m.matrixWorld).y/spec.stud;
+   const [x,y,z]=pos(m);
+   return {tip,x,y,z,owner:m.parent.name};
+  }):[];
+  return {arches,points:Object.fromEntries(refs.map(ref=>[ref,pos(p(ref))])),
+   line:cable&&pos(cable.children.at(-2)),owners:Object.fromEntries(refs.map(ref=>[ref,p(ref).parent.name])),
+   modules:spec.modules.map(j=>j.id)};
+ });
+ if(code==='71799')return;
+ const start=await snapshot();
+ const open=async name=>{await click(page,'[data-joint="'+name+'"]');return snapshot()};
+ const delta=(state,ref)=>state.points[ref].map((a,i)=>a-start.points[ref][i]);
+ const check=(state,ref,offset)=>assert.ok(same(delta(state,ref),offset),code+' '+ref+' moved '+delta(state,ref));
+ const owners=(ids,name)=>ids.forEach(id=>assert.equal(start.owners[id],code+'/'+name));
+ if(code==='70620'){
+  owners([3475,3540],'fashion');owners([4372,4417],'sushi');
+  const upper=await open('fashion');
+  check(upper,3475,[0,22,0]);check(upper,4417,[0,22,0]);
+ }else if(code==='71741'){
+  owners([5048,5049],'zen');owners([5033],'craft');owners([5762,5806],'island');
+  for(const [i,a] of start.arches.entries()){
+   assert.equal(a.owner,code+'/'+(i<4?'hidden':'control'));
+   assert.ok(Math.abs(Math.hypot(a.x-15.96084,a.z+7.98354)-5.2)<.001);
+   assert.ok(Math.abs(a.y-(i<4?54.7:i%2?63.9:62.9))<.001);
+   assert.ok(Math.abs(a.tip-(i<4?60.2:i%2?69.4:57.4))<.001);
+  }
+  const plane=await open('craft');check(plane,5048,[0,0,0]);check(plane,5033,[0,0,15]);
+  const garden=await open('zen');check(garden,5048,[-14,8,5]);check(garden,5033,[-14,8,20]);
+ }else if(code==='71837'){
+  owners([1504,1578],'storage');owners([1579,1809,2307],'sky');
+  for(const name of ['modelFrame','flat','lift'])assert.ok(!start.modules.includes(name));
+  const moved=await open('platform');
+  check(moved,1905,[0,0,0]);check(moved,1907,[0,0,0]);
+  const [x,y,z]=delta(moved,1910);assert.ok(x>0&&Math.abs(y)<1e-5&&Math.abs(x-z)<1e-5);
+  const wall=await open('wall');
+  assert.ok(await page.evaluate(()=>window.__docksDebug.spec.modules.find(j=>j.id==='wall').node.position.x< -6));
+  const crane=await open('crane');
+  assert.ok(same(delta(crane,3057),crane.line.map((n,i)=>n-wall.line[i])));
+  const storage=await open('storage');check(storage,1504,[7,6,-5]);check(storage,1579,[0,16,0]);
+ }
+ if(start.line){
+  const hook=start.points[code==='71837'?3057:916];
+  assert.ok(same(start.line,hook.map((n,i)=>n+(i===1 ? .54 : 0))));
+ }
+ await click(page,'#dock-reset');
+ assert.deepEqual(await snapshot(),start);
+ console.log('PASS',code,'assembly ownership, geometry and reset');
+}
 async function checkCityParts(page){
  const hats=[132,131,4860,164],rack=[2596,2624],sushi=[4301,4302,4303,4304];
  const snapshot=()=>page.evaluate(ids=>{
@@ -130,6 +193,7 @@ async function test(page,code){
  assert.ok(same(start,await position(page)),'restore full view');
  assert.equal(await page.getAttribute('body','data-dock-open'),'','double click did not detach a room');
  console.log('PASS',code,'offline load, stickers, zoom, double click');
+ await checkAssemblies(page,code);
  if(code==='70620')await checkCityParts(page);
  if(code==='70657'){
   assert.ok(await page.locator('#dock-panel').count());

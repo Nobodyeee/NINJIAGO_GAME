@@ -1,6 +1,6 @@
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -54,8 +54,61 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    p.position.applyMatrix4(local);
    p.quaternion.premultiply(rotation.setFromRotationMatrix(local));
   }
+  if(swap||boards.some(b=>b.piece!==b.home))placeBoards();
+  updateCable?.();
  }
- function moved(){return actions.some(a=>a.frame||a.current!==0)||!!dragState}
+ // The authored motion describes slots in the arcade. Keep those transforms
+ // independent of the actual printed pieces occupying them.
+ const boards=billboard?[billboard.display,...billboard.spares].map(ref=>{
+  const home=parts.get(ref);
+  return {home,piece:home,center:V(),rotation:new T.Quaternion()};
+ }):[];
+ const display=boards[0];
+ const center=display?.home.geometry.boundingBox.getCenter(V());
+ const flip=new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI);
+ let swap=null;
+ function placeBoards(){
+  // All five identical panels share a parent. Snapshot each slot before
+  // placing its occupant so swaps also work with the arcade detached.
+  for(const b of boards){
+   b.rotation.copy(b.home.quaternion);
+   b.center.copy(center).applyQuaternion(b.rotation).add(b.home.position);
+  }
+  for(const b of boards){
+   const p=b.piece;
+   p.quaternion.copy(b.rotation);
+   // Sticker 14 is printed on -Z and the four spares on +Z. Flip around
+   // the middle of the panel, preserving the printed top edge (local -X).
+   if((p===display.home)!==(b===display))p.quaternion.multiply(flip);
+   p.position.copy(b.center);
+   if(swap&&(b===display||b===swap.spare)){
+    const next=b===display?swap.spare:display;
+    p.position.lerp(next.center,swap.t);
+    // Pass in separate depth lanes in front of the open doors.
+    p.position.z+=Math.sin(Math.PI*swap.t)*unit*(b===display ? .9 : 3.5);
+   }
+   p.position.sub(center.clone().applyQuaternion(p.quaternion));
+  }
+ }
+ function adChoice(group,part){
+  return group.billboard&&group.open&&boards.find(b=>b.piece===part);
+ }
+ function adLabel(group,part){
+  const choice=adChoice(group,part);
+  if(!choice)return '';
+  return choice===display?'当前广告 · 点击保留并收起':'备用广告 · 点击替换并收起';
+ }
+ function billboardHint(){
+  if(!display?.home.visible)return '';
+  const group=runtimeGroups.find(g=>g.billboard);
+  if(!group)return '';
+  if(group.actions.some(a=>a.frame))return group.open?'正在收起广告牌…':'展开后，点击想展示的广告。';
+  if(group.open)return '点击备用广告替换，点击当前广告收起。';
+  return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
+ }
+ function moved(){
+  return actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+ }
  function cancelDrag(){
   if(!dragState)return;
   controls.enabled=restoreControls;
@@ -208,6 +261,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  swap=null;
+  for(const b of boards)b.piece=b.home;
   for(const a of actions){
    cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
   }
@@ -215,11 +270,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
   pose();
  }
- function play(group){
+ function play(group,part){
   if(group.draggable)return;
   const list=group.actions;
   const once=group.playbackMode==='once';
-  if(once&&list.some(x=>x.frame))return;
+  if((once||group.billboard)&&list.some(x=>x.frame))return;
+  const choice=adChoice(group,part);
+  const exchange=choice&&choice!==display;
+  if(exchange)swap={spare:choice,t:0};
   clearHighlight();
   for(const x of list)cancelAnimationFrame(x.frame);
   // A one-shot group holds its final pose until the next trigger. Rewind
@@ -238,7 +296,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!bucket){bucket={step:x.step,items:[],delay:0};steps.push(bucket)}
    bucket.items.push(x);bucket.delay=Math.max(bucket.delay,Number(x.delayMs||0));
   }
-  const schedule=new Map();let cursor=0;
+  const exchangeMs=exchange&&!matchMedia('(prefers-reduced-motion: reduce)').matches?600:0;
+  const schedule=new Map();let cursor=exchangeMs;
   for(const bucket of steps){
    cursor+=bucket.delay;
    for(const x of bucket.items)schedule.set(x,cursor);
@@ -250,6 +309,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   group.button?.setAttribute('aria-busy','true');
   function tick(now){
    let done=true;
+   if(exchange&&swap){
+    const f=exchangeMs?T.MathUtils.clamp((now-begin)/exchangeMs,0,1):1;
+    swap.t=f*f*(3-2*f);
+    if(f===1){
+     [display.piece,choice.piece]=[choice.piece,display.piece];
+     swap=null;
+    }
+   }
    for(const x of list){
     const f=Math.min(1,Math.max(0,(now-begin-schedule.get(x))/450));
     const s=f*f*(3-2*f);
@@ -263,6 +330,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!next){
     group.open=hasToggle&&!closing;
     group.button?.removeAttribute('aria-busy');
+    if(group.billboard)clearHighlight();
     updatePanel();
    }
   }
@@ -285,6 +353,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    }
    actions.push(...poseOrder(group.actions));
    group.draggable=group.actions.some(a=>a.type==='continuous');
+   // Match the bound panels, including renamed groups from local JSON.
+   group.billboard=!!display&&!group.draggable&&group.playbackMode!=='once'&&
+    boards.every(b=>byPart.get(b.home)?.includes(group));
    return group;
   });
   return runtimeGroups;
@@ -310,24 +381,23 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }
   p.material=tints.get(id);
  }
- let actionHot=null;
+ let actionHot=null,hotPieces=[];
  function clearActionHighlight(){
   if(!actionHot)return;
-  const refs=new Set(actionHot.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,null);
-  actionHot=null;
+  for(const p of hotPieces)shade(p,null);
+  actionHot=null;hotPieces=[];
   render();
  }
- function highlightAction(group){
-  if(actionHot===group)return;
+ function highlightAction(group,part=null){
+  if(actionHot===(part||group))return;
   clearActionHighlight();
   if(!group)return;
-  actionHot=group;
-  const refs=new Set(group.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,'mechanism');
+  actionHot=part||group;
+  hotPieces=part?[part]:[...new Set(group.actions.flatMap(a=>a.refs))].map(k=>parts.get(k));
+  for(const p of hotPieces)shade(p,'mechanism');
   render();
  }
- return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,highlightAction,clearActionHighlight,
+ return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
   get dragging(){return !!dragState},actionFor:p=>byPart.get(p)?.[0],setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }

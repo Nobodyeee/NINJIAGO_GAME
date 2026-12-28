@@ -142,6 +142,11 @@ class Studio:
             if p['spare'] or (g in self.actors)!=figures:continue
             t=R@FLIP@(p['xyz']-center)/20
             m=R@FLIP@p['matrix']@FLIP
+            # Gardens, book 3 steps 771 and 792. Studio anchors the V at
+            # a rear corner. LDraw 22390 starts midway between the face studs.
+            if self.code=='71741' and name=='22390.dat':
+                t+=m@np.array([3.5,1.2,0.])
+                m=m@d.rot(180)
             if name in ['3811.dat','3857.dat']:
                 t=np.round(t)
                 m=np.round(m)

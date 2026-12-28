@@ -7,6 +7,7 @@
   "front":[0.29,0.39,1],
   "stud":0.32,
   "parts":3460,
+  "billboard":{"display":956,"spares":[936,5,54,130]},
   "baseGroups":["source-1","source-2"],
   "baseCount":1638,
   "modules":[

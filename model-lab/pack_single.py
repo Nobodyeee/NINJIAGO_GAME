@@ -42,6 +42,8 @@ def package(code):
         assert config['set'] == code
         config.update(title=info['title'],view=info['view'])
         assembly_js=read('docks.js')+'\n'+read('mechanism-player.js')
+        if code in ('70657','71837'):
+            assembly_js+='\n'+read('crane-cable.js')
         assembly_style=read('docks.css')
         assembly_panel='<div id="dock-label" hidden></div>'
         if code=='70657':

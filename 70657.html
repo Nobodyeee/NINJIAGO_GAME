@@ -176,7 +176,8 @@ button[aria-pressed="true"]{color:#fff;background:#175951}
 body[data-look-locked] #explore-aim{display:block}
 body[data-look-locked] canvas{cursor:none!important}
 #explore-touch,#explore-status[hidden],#explore-touch [hidden],#explore-ui:has(button:disabled),body:has(#dock-panel.editing) #explore-ui,body[data-dock-solo]:not([data-dock-solo=""]) #explore-ui,
-body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-fly,#explore-home,#explore-exit),
+body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-crouch,#explore-fly,#explore-home,#explore-exit),
+body[data-travel="fly"] #explore-crouch,
 body[data-exploring] :is(#explore-enter,#explore-pick,#gestures,#dock-panel,#dock-back),
 body[data-picking-start] #explore-enter{display:none}
 body[data-picking-start] canvas{cursor:crosshair!important}
@@ -194,6 +195,7 @@ body[data-exploring] #dock-label{z-index:9}
  body[data-exploring] #explore-ui{max-width:calc(100vw - 20px)}
 }
 @media(max-width:440px){
+ body[data-exploring] #explore-ui button{padding-inline:5px}
  body:not([data-exploring]) #set-badge div{font-size:8px;letter-spacing:0;gap:3px}
  body:not([data-exploring]) #set-badge strong{font-size:9px}
 }
@@ -320,6 +322,7 @@ body[data-exploring] #dock-label{z-index:9}
  </button>
  <button id="explore-pick" type="button" title="从全景中点选出发位置">选起点</button>
  <button id="explore-view" type="button" title="切换视角 (V)">第三人称</button>
+ <button id="explore-crouch" type="button" aria-pressed="false" title="切换下蹲和站立 (C)">下蹲</button>
  <button id="explore-fly" type="button" aria-pressed="false" title="切换步行和飞行 (F)">飞行</button>
  <button id="explore-home" type="button" title="回到起点 (R)">回起点</button>
  <button id="explore-exit" type="button" title="退出探索 (Esc)">退出</button>
@@ -1705,6 +1708,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  let boatDragState=null;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const updateCable=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
 
  function place(){
   for(const j of joints){
@@ -1885,7 +1889,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   $('#dock-name').textContent=j?j.name+(solo?'':j.open?(j.pin?' · 已翻开':j.mode==='slide'?' · 已移出':' · 已拆开'):' · 在位'):'整座'+spec.title;
   $('#dock-source').textContent=j?j.count+' 件 · '+source(j):spec.overviewText;
   $('#dock-description').textContent=solo?'点其他名称切换部位，按 Esc 返回。':j?j.description:'上层会随下层移动。挡住出口的结构会自动让开，再次点击即可装回。';
-  $('.dock-hint').textContent=solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。';
+  $('.dock-hint').textContent=editor?.billboardHint()||(solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。');
  }
  function visibility(){
   for(const j of sections){
@@ -1893,6 +1897,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    for(const p of j.pieces)p.visible=j.shown;
   }
   floor.visible=!solo;
+  updateCable?.();
  }
  function isolate(j){
   if(j)selected=j;
@@ -1941,10 +1946,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable});
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
-   updatePanel,clearHighlight,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
+   updatePanel,clearHighlight,updateCable,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
  }else{
   check(spec.groups.every(g=>g.actions.every(a=>a.refs.every(k=>parts.has(k)))),'机关零件编号异常');
   editor.setGroups(spec.groups);
@@ -2031,7 +2036,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   const tap=pendingTap;
   cancelTap();
   if(!tap||editor.active||(exploring&&!tap.action))return;
-  if(tap.action)editor.play(tap.action);
+  if(tap.action)editor.play(tap.action,tap.part);
   else if(compact.matches&&panel?.open)panel.open=false;
   else if(!solo&&tap.joint)toggle(tap.joint);
  }
@@ -2040,7 +2045,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   if(exploring&&!action)return;
   const joint=hit&&hit.section!==base?hit.section:null;
   if(!action&&!joint&&!panel?.open)return;
-  pendingTap={action,joint,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
+  if(action?.billboard&&action.actions.some(a=>a.frame))return;
+  pendingTap={action,joint,part:hit?.part,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
  }
  panel?.addEventListener('pointerdown',cancelTap,true);
  canvas.addEventListener('dblclick',e=>{
@@ -2102,6 +2108,11 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     showLabel(e,editor.hover(h));return;
    }
    const action=h&&editor?.actionFor(h.part);
+   if(action?.billboard&&action.actions.some(a=>a.frame)){
+    clearHighlight();
+    return;
+   }
+   const adLabel=action&&editor.adLabel(action,h.part);
    const j=h&&!action&&!solo&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
    if(action){
     // Clear the module tint before applying the mechanism tint. Both layers
@@ -2109,14 +2120,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     // would otherwise erase the mechanism highlight until the next click.
     const hadModuleHighlight=!!hot;
     if(hadModuleHighlight)highlight(null);
-    if(hadModuleHighlight||action!==mechanismHot){
-     mechanismHot=action;editor?.highlightAction(action);
+    const target=adLabel?h.part:action;
+    if(hadModuleHighlight||target!==mechanismHot){
+     mechanismHot=target;editor.highlightAction(action,adLabel?h.part:null);
     }
    }else{
     if(mechanismHot!==null){mechanismHot=null;editor?.clearActionHighlight()}
     highlight(j);
    }
    canvas.style.cursor=action?.draggable||boat&&j===boat?'grab':action||j?'pointer':'';
+   if(adLabel){showLabel(e,adLabel);return}
    showLabel(e,action? action.name+' · '+(action.draggable?'按住拖动':action.playbackMode==='once'?'点击播放':action.open?'合上':'点击操作'):
     boat&&j===boat?'乌篷船 · 拖动摆放，按住船身滚轮转向':
     j?j.name+' · '+(j.pin?(j.open?'合上':'翻开'):j.open?'装回':j.mode==='slide'?'移出':'拆开'):'');
@@ -2196,7 +2209,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
 
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -2250,8 +2263,61 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    p.position.applyMatrix4(local);
    p.quaternion.premultiply(rotation.setFromRotationMatrix(local));
   }
+  if(swap||boards.some(b=>b.piece!==b.home))placeBoards();
+  updateCable?.();
  }
- function moved(){return actions.some(a=>a.frame||a.current!==0)||!!dragState}
+ // The authored motion describes slots in the arcade. Keep those transforms
+ // independent of the actual printed pieces occupying them.
+ const boards=billboard?[billboard.display,...billboard.spares].map(ref=>{
+  const home=parts.get(ref);
+  return {home,piece:home,center:V(),rotation:new T.Quaternion()};
+ }):[];
+ const display=boards[0];
+ const center=display?.home.geometry.boundingBox.getCenter(V());
+ const flip=new T.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI);
+ let swap=null;
+ function placeBoards(){
+  // All five identical panels share a parent. Snapshot each slot before
+  // placing its occupant so swaps also work with the arcade detached.
+  for(const b of boards){
+   b.rotation.copy(b.home.quaternion);
+   b.center.copy(center).applyQuaternion(b.rotation).add(b.home.position);
+  }
+  for(const b of boards){
+   const p=b.piece;
+   p.quaternion.copy(b.rotation);
+   // Sticker 14 is printed on -Z and the four spares on +Z. Flip around
+   // the middle of the panel, preserving the printed top edge (local -X).
+   if((p===display.home)!==(b===display))p.quaternion.multiply(flip);
+   p.position.copy(b.center);
+   if(swap&&(b===display||b===swap.spare)){
+    const next=b===display?swap.spare:display;
+    p.position.lerp(next.center,swap.t);
+    // Pass in separate depth lanes in front of the open doors.
+    p.position.z+=Math.sin(Math.PI*swap.t)*unit*(b===display ? .9 : 3.5);
+   }
+   p.position.sub(center.clone().applyQuaternion(p.quaternion));
+  }
+ }
+ function adChoice(group,part){
+  return group.billboard&&group.open&&boards.find(b=>b.piece===part);
+ }
+ function adLabel(group,part){
+  const choice=adChoice(group,part);
+  if(!choice)return '';
+  return choice===display?'当前广告 · 点击保留并收起':'备用广告 · 点击替换并收起';
+ }
+ function billboardHint(){
+  if(!display?.home.visible)return '';
+  const group=runtimeGroups.find(g=>g.billboard);
+  if(!group)return '';
+  if(group.actions.some(a=>a.frame))return group.open?'正在收起广告牌…':'展开后，点击想展示的广告。';
+  if(group.open)return '点击备用广告替换，点击当前广告收起。';
+  return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
+ }
+ function moved(){
+  return actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+ }
  function cancelDrag(){
   if(!dragState)return;
   controls.enabled=restoreControls;
@@ -2404,6 +2470,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  swap=null;
+  for(const b of boards)b.piece=b.home;
   for(const a of actions){
    cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
   }
@@ -2411,11 +2479,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
   pose();
  }
- function play(group){
+ function play(group,part){
   if(group.draggable)return;
   const list=group.actions;
   const once=group.playbackMode==='once';
-  if(once&&list.some(x=>x.frame))return;
+  if((once||group.billboard)&&list.some(x=>x.frame))return;
+  const choice=adChoice(group,part);
+  const exchange=choice&&choice!==display;
+  if(exchange)swap={spare:choice,t:0};
   clearHighlight();
   for(const x of list)cancelAnimationFrame(x.frame);
   // A one-shot group holds its final pose until the next trigger. Rewind
@@ -2434,7 +2505,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!bucket){bucket={step:x.step,items:[],delay:0};steps.push(bucket)}
    bucket.items.push(x);bucket.delay=Math.max(bucket.delay,Number(x.delayMs||0));
   }
-  const schedule=new Map();let cursor=0;
+  const exchangeMs=exchange&&!matchMedia('(prefers-reduced-motion: reduce)').matches?600:0;
+  const schedule=new Map();let cursor=exchangeMs;
   for(const bucket of steps){
    cursor+=bucket.delay;
    for(const x of bucket.items)schedule.set(x,cursor);
@@ -2446,6 +2518,14 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   group.button?.setAttribute('aria-busy','true');
   function tick(now){
    let done=true;
+   if(exchange&&swap){
+    const f=exchangeMs?T.MathUtils.clamp((now-begin)/exchangeMs,0,1):1;
+    swap.t=f*f*(3-2*f);
+    if(f===1){
+     [display.piece,choice.piece]=[choice.piece,display.piece];
+     swap=null;
+    }
+   }
    for(const x of list){
     const f=Math.min(1,Math.max(0,(now-begin-schedule.get(x))/450));
     const s=f*f*(3-2*f);
@@ -2459,6 +2539,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    if(!next){
     group.open=hasToggle&&!closing;
     group.button?.removeAttribute('aria-busy');
+    if(group.billboard)clearHighlight();
     updatePanel();
    }
   }
@@ -2481,6 +2562,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    }
    actions.push(...poseOrder(group.actions));
    group.draggable=group.actions.some(a=>a.type==='continuous');
+   // Match the bound panels, including renamed groups from local JSON.
+   group.billboard=!!display&&!group.draggable&&group.playbackMode!=='once'&&
+    boards.every(b=>byPart.get(b.home)?.includes(group));
    return group;
   });
   return runtimeGroups;
@@ -2506,31 +2590,101 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }
   p.material=tints.get(id);
  }
- let actionHot=null;
+ let actionHot=null,hotPieces=[];
  function clearActionHighlight(){
   if(!actionHot)return;
-  const refs=new Set(actionHot.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,null);
-  actionHot=null;
+  for(const p of hotPieces)shade(p,null);
+  actionHot=null;hotPieces=[];
   render();
  }
- function highlightAction(group){
-  if(actionHot===group)return;
+ function highlightAction(group,part=null){
+  if(actionHot===(part||group))return;
   clearActionHighlight();
   if(!group)return;
-  actionHot=group;
-  const refs=new Set(group.actions.flatMap(a=>a.refs));
-  for(const p of parts.values())if(refs.has(Number(p.userData.ref)))shade(p,'mechanism');
+  actionHot=part||group;
+  hotPieces=part?[part]:[...new Set(group.actions.flatMap(a=>a.refs))].map(k=>parts.get(k));
+  for(const p of hotPieces)shade(p,'mechanism');
   render();
  }
- return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,highlightAction,clearActionHighlight,
+ return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
   get dragging(){return !!dragState},actionFor:p=>byPart.get(p)?.[0],setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }
 
+// String is absent from the rigid part imports. Each point is fixed to a
+// real guide in its own brick coordinates, in studs. The crane parts all
+// share one assembly frame, including after the roof has been detached.
+function craneCable(code,parts,unit,parent){
+ const docks=code==='70657';
+ if(!docks&&code!=='71837')return;
+ const drum=parts.get(docks?3345:3028),hook=docks?916:3057;
+ const cable=new T.Group();
+ cable.name=code+'/hoist-line';
+ (parent||drum.parent).add(cable);
+ const radius=.057*unit;
+ const thread=new T.MeshStandardMaterial({color:0x302c26,roughness:.87});
+ const link=new T.CylinderGeometry(radius,radius,1,10);
+ const bead=new T.SphereGeometry(radius,10,6);
+ const coil=new T.TorusGeometry(.61*unit,radius,8,32);
+ const spool=new T.Group();
+ cable.add(spool);
+ for(let i=-2;i<=2;i++){
+  const turn=new T.Mesh(coil,thread);
+  turn.rotation.y=Math.PI/2;turn.position.x=i*.117*unit;
+  spool.add(turn);
+ }
+ const points=[];
+ function pin(ref,x=0,y=0,z=0){
+  const part=parts.get(ref),local=V(x,y,z).multiplyScalar(unit);
+  const joint=new T.Mesh(bead,thread),span=points.length?new T.Mesh(link,thread):null;
+  cable.add(joint);if(span)cable.add(span);
+  points.push({part,local,joint,span});
+ }
+ if(docks){
+  // 70657, steps 218–219. Leave the rotating drum tangentially, through
+  // the two vertical eyelets, then down into the hook.
+  pin(3345);
+  pin(3343,.36);pin(3343,-.49);pin(3343,-.6,0,.16);
+  pin(3337,.6,0,.16);pin(3337,.49);pin(3337,0);
+ }else{
+  // 71837, steps 833, 849–850. Both loops and the tip guide face along
+  // the inclined beam, not vertically.
+  pin(3028);
+  pin(3042,0,.68,-.34);pin(3042,0,.68,.18);
+  pin(3043,0,.12);pin(3049,0,0,.43);pin(3049,0,0,-.52);
+  pin(3049,0,-.18,-.75);pin(3049,0,-.74,-1.1);
+ }
+ // Closed lash through the hook's eye. No extra selectable part IDs.
+ pin(hook,0,.54);pin(hook,0,.21,-.27);pin(hook,0,0,-.27);
+ pin(hook,0,0,.27);pin(hook,0,.21,.27);pin(hook,0,.54);
+ const axis=V(0,1,0),dir=V(),axle=V(),side=V();
+ function update(){
+  cable.visible=points.every(p=>p.part.visible);
+  if(!cable.visible)return;
+  spool.position.copy(drum.position);spool.quaternion.copy(drum.quaternion);
+  for(const {part,local,joint} of points){
+   joint.position.copy(local).applyQuaternion(part.quaternion).add(part.position);
+  }
+  // Keep the free end on the rim as the drum rotates around its axle.
+  axle.set(1,0,0).applyQuaternion(drum.quaternion);
+  dir.subVectors(points[1].joint.position,drum.position).projectOnPlane(axle);
+  side.crossVectors(dir,axle).normalize().multiplyScalar(docks?-1:1);
+  points[0].joint.position.addScaledVector(side,.61*unit);
+  for(let i=1;i<points.length;i++){
+   const {span,joint}=points[i],from=points[i-1].joint.position;
+   dir.subVectors(joint.position,from);
+   span.scale.y=dir.length();
+   span.position.lerpVectors(from,joint.position,.5);
+   span.quaternion.setFromUnitVectors(axis,dir.normalize());
+  }
+ }
+ update();
+ return update;
+}
+
 // This module is packaged only in sets that are being authored.
 function installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
- updatePanel,clearHighlight,ready,set,title:setTitle,initialGroups=[]},player){
+ updatePanel,clearHighlight,updateCable,ready,set,title:setTitle,initialGroups=[]},player){
  const {byPart,setGroups,play,reset,highlightAction,clearActionHighlight,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade}=player;
  const el=id=>document.getElementById('edit-'+id);
@@ -2819,6 +2973,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    if(only)p.visible=chosen(p);
    if(hidden.has(p))p.visible=false;
   }
+  updateCable?.();
  }
  function previewAt(angle){
   preview=angle;
@@ -3440,7 +3595,7 @@ function makeWalker(unit){
  const shadow=new T.Mesh(new T.PlaneGeometry(3.5,2.6),new T.MeshBasicMaterial({
   map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;root.add(shadow);
- return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset){
+ return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset,duck,hand){
   // The eyes and hair must clear the lens before it passes through the head.
   // The hands use their own yellow material so they stay visible.
   const smooth=T.MathUtils.smoothstep;
@@ -3451,7 +3606,13 @@ function makeWalker(unit){
   // only once the camera has cleared its front edge. Arms stay in motion.
   fade(paint,Math.max(smooth(distance,1.55,3.8),smooth(faceOffset,.32,.5)));
   fade(armPaint,Math.max(smooth(distance,1.3,2.8),1-smooth(distance,.05,.85)));
-  legs[0].rotation.x=stride;legs[1].rotation.x=-stride;
+  // Keep both legs rigid and hinge at the original hip pins. Move the
+  // waist back under the leaning torso while the legs fold forwards.
+  const lean=.3*duck,fold=1.53*duck,swing=stride*(1-.82*duck);
+  legs[0].rotation.x=-fold-lean+swing;legs[1].rotation.x=-fold-lean-swing;
+  body.rotation.x=lean;
+  body.position.set(0,1.4*(Math.cos(fold)-Math.cos(lean))+.4375*Math.sin(fold)+.12*Math.abs(swing),
+   -1.4*Math.sin(lean)-.65*duck);
   // Raise the same hinged arms into the lower field of view. Lower them
   // again when looking down to leave the torso and the walking legs clear.
   const down=smooth(-pitch,.08,1.2);
@@ -3460,17 +3621,25 @@ function makeWalker(unit){
   const angle=T.MathUtils.lerp(air?-.4:.48,(air?-.55:-.398)+down-.1*narrow*(1-down),close);
   for(let i=0;i<2;i++){
    const side=i===0?1:-1;
-   arms[i].rotation.set(angle-side*stride*(.85-.51*lift),
+   arms[i].rotation.set(angle-lean-side*swing*(.85-.51*lift)-duck*.21*(1-close),
     side*lift*T.MathUtils.clamp(.76-.35*aspect,-.06,.58),0,'YXZ');
   }
-  body.position.y=.12*Math.abs(stride);shadow.visible=!air;
+  if(hand>0){
+   // The right arm is on negative local X. Lift, tap, lift off, relax.
+   const arm=arms[0].rotation;
+   const weight=smooth(hand,0,.14)*(1-smooth(hand,.42,.59));
+   const press=smooth(hand,.14,.30)*(1-smooth(hand,.30,.42));
+   arm.x=T.MathUtils.lerp(arm.x,T.MathUtils.lerp(-1.24+.22*close,-.10-.41*close,press)-lean,weight);
+   arm.y=T.MathUtils.lerp(arm.y,.35+.29*close+.12*narrow,weight);
+  }
+  shadow.visible=!air;
  }};
 }
 
 // Nearby bricks only. The builder has instanced batches, while the individual
 // pages have movable meshes. Both use the same world-space collision grid.
 function surveyStreet(districts,unit,assembly){
- const grid=new Map(),dynamic=[],boards=[],all=[];
+ const grid=new Map(),dynamic=[],boards=[],all=[],surfaces=new Map();
  const cell=x=>Math.floor(x/4),key=(x,z)=>x*10000+z;
  const matrix=new T.Matrix4(),local=new T.Matrix4();
  const bounds=new T.Box3();
@@ -3480,8 +3649,10 @@ function surveyStreet(districts,unit,assembly){
   box.min.divideScalar(unit);box.max.divideScalar(unit);
   if(part==='3811'||part==='3857')boards.push(box);
   bounds.union(box);
-  all.push({box,geometry,world:mesh?mesh.matrixWorld:world.clone()});
+  const shape={box,geometry,world:mesh?mesh.matrixWorld:world.clone()};
+  all.push(shape);
   if(mesh&&assembly.movable(mesh)){
+   surfaces.set(box,shape);
    dynamic.push({box,mesh,prev:mesh.matrixWorld.clone()});
    return;
   }
@@ -3504,7 +3675,10 @@ function surveyStreet(districts,unit,assembly){
     strip[opposite][a]=box[edge][a]+(edge==='min'?1:-1)*thickness;
     index(strip);
    }
-  }else index(box);
+  }else{
+   index(box);
+   if(part!=='3811'&&part!=='3857')surfaces.set(box,shape);
+  }
  }
  function index(b){
   for(let x=cell(b.min.x);x<=cell(b.max.x);x++)for(let z=cell(b.min.z);z<=cell(b.max.z);z++){
@@ -3531,22 +3705,48 @@ function surveyStreet(districts,unit,assembly){
    prev.copy(mesh.matrixWorld);
    box.copy(mesh.geometry.boundingBox).applyMatrix4(prev);
    box.min.divideScalar(unit);box.max.divideScalar(unit);
+   surfaces.get(box).vertices=null;
    changed=true;
   }
   return changed;
  }
  function nearby(x,z,r){
-  const list=[];
+  const list=new Set();
   for(let i=cell(x-r);i<=cell(x+r);i++)for(let j=cell(z-r);j<=cell(z+r);j++){
    const bucket=grid.get(key(i,j));
-   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.push(b);
+   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.add(b);
   }
-  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.push(box);
-  return list;
+  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.add(box);
+  return [...list];
  }
  function overlaps(b,x,z,r){
   const dx=Math.max(0,b.min.x-x,x-b.max.x),dz=Math.max(0,b.min.z-z,z-b.max.z);
   return dx*dx+dz*dz<r*r;
+ }
+ // Only unpack bricks close enough to obstruct a step. A rotated rail or
+ // curved facade can enclose a large empty area in its world bounding box.
+ const query=new T.Box3(),triangle=new T.Triangle(),vertex=V();
+ function touches(box,x,z,r,bottom,top){
+  const shape=surfaces.get(box);
+  if(!shape)return true; // manually split treads, door frames and baseplates
+  query.min.set(x-r,bottom,z-r);query.max.set(x+r,top,z+r);
+  if(!shape.vertices){
+   const pos=shape.geometry.attributes.position;
+   shape.vertices=new Float32Array(pos.count*3);
+   for(let i=0;i<pos.count;i++){
+    vertex.fromBufferAttribute(pos,i).applyMatrix4(shape.world).divideScalar(unit).toArray(shape.vertices,i*3);
+   }
+  }
+  const v=shape.vertices,idx=shape.geometry.index?.array,n=idx?idx.length:v.length/3;
+  for(let i=0;i<n;i+=3){
+   const a=(idx?idx[i]:i)*3,b=(idx?idx[i+1]:i+1)*3,c=(idx?idx[i+2]:i+2)*3;
+   if(Math.max(v[a+1],v[b+1],v[c+1])<bottom||Math.min(v[a+1],v[b+1],v[c+1])>top||
+      Math.max(v[a],v[b],v[c])<x-r||Math.min(v[a],v[b],v[c])>x+r||
+      Math.max(v[a+2],v[b+2],v[c+2])<z-r||Math.min(v[a+2],v[b+2],v[c+2])>z+r)continue;
+   triangle.a.fromArray(v,a);triangle.b.fromArray(v,b);triangle.c.fromArray(v,c);
+   if(query.intersectsTriangle(triangle))return true;
+  }
+  return false;
  }
  function onBoard(x,z){
   return boards.some(b=>x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z);
@@ -3576,7 +3776,7 @@ function surveyStreet(districts,unit,assembly){
   probe.material.dispose();
   return best?.point.divideScalar(unit);
  }
- return {nearby,onBoard,bounds,cameraRoom,sync,pick};
+ return {nearby,onBoard,bounds,cameraRoom,sync,pick,touches};
 }
 function installExploration({scene,camera,controls,renderer,render,unit,districts,assembly,
  ready=assembly?.ready,panorama=assembly?.panorama}){
@@ -3584,7 +3784,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  const enter=$('#explore-enter'),pick=$('#explore-pick'),view=$('#explore-view'),fly=$('#explore-fly');
  const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V(),forward=V();
  const stick=new T.Vector2(),pad=$('#explore-stick'),up=$('#explore-up'),down=$('#explore-down');
- const eyeHeight=4.2,height=5.1,radius=.78,step=1.41,gravity=32;
+ const eyeHeight=4.2,standing=5.1,radius=.55,step=1.41,gravity=32;
+ const crouch=$('#explore-crouch');
+ let height=standing,lowered=false,bend=0,duck=0,hand=0,pressId=null;
  const clamp=T.MathUtils.clamp;
  // Clear sections of each assembled street, in the unrotated baseplate frame.
  const starts={
@@ -3667,11 +3869,19 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function floorAt(x,z,low,high){
   let y=-Infinity;
-  for(const b of street.nearby(x,z,radius))if(b.max.y<=high+.002&&b.max.y>=low-.002)y=Math.max(y,b.max.y);
+  for(const b of street.nearby(x,z,radius)){
+   if(b.max.y<=y||b.max.y>high+.002||b.max.y<low-.002)continue;
+   if(supports(b,x,z))y=b.max.y;
+  }
   return y;
  }
- function clear(x,y,z){
-  return !street.nearby(x,z,radius).some(b=>b.min.y<y+height-.01&&b.max.y>y+.025);
+ function supports(b,x,z){
+  // The flat surface is typically 0.2 stud below the tops of the studs.
+  return street.touches(b,x,z,radius,b.max.y-.23,b.max.y+.01);
+ }
+ function clear(x,y,z,h=height){
+  return !street.nearby(x,z,radius).some(b=>b.min.y<y+h-.01&&b.max.y>y+.025&&
+   street.touches(b,x,z,radius,y+.025,y+h-.01));
  }
  function landing(point,range){
   // Search a small ring around the click, not a roof several storeys higher.
@@ -3683,7 +3893,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
     const a=2*Math.PI*i/samples,x=point.x+r*Math.cos(a),z=point.z+r*Math.sin(a);
     if(!street.onBoard(x,z))continue;
     const y=floorAt(x,z,point.y-1.6,point.y+1.4);
-    if(!Number.isFinite(y)||!clear(x,y,z))continue;
+    if(!Number.isFinite(y)||!clear(x,y,z,standing))continue;
     const cost=r+Math.abs(y-point.y)*1.5;
     if(cost<score){score=cost;best=V(x,y,z)}
    }
@@ -3713,14 +3923,16 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   view.textContent=first?'第一人称':'第三人称';
   view.setAttribute('aria-label',view.textContent+'，切换到'+(first?'第三人称':'第一人称'));
   fly.setAttribute('aria-pressed',String(flying));
-  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃';
+  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃　<b>C</b>下蹲 / 站立';
+  crouch.setAttribute('aria-pressed',String(lowered));
+  crouch.textContent=lowered?'站起':'下蹲';
   up.textContent=flying?'上升':'跳跃';down.hidden=!flying;
   dirty=true;
  }
  function project(dt=0,snap=false){
   // Compute both ends from the live pose, even when turning or walking
   // during the switch. Keep wall clearance independent of the blend.
-  eye.copy(feet);eye.y=eyeBase+eyeHeight;
+  eye.copy(feet);eye.y=eyeBase+eyeHeight-(standing-height);
   forward.set(Math.sin(yaw),0,-Math.cos(yaw));
   right.set(Math.cos(yaw),0,Math.sin(yaw));
   back.copy(forward).multiplyScalar(-Math.cos(pitch-.21));
@@ -3750,8 +3962,8 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   // Look out from the face instead of the centre of the neck stud.
   // On steps keep the eyes above the shoulders while the follow camera eases.
   eye.y+=close*(Math.max(0,feet.y-eyeBase)+.055*Math.abs(stride));
-  const face=(.5+.23*smooth(-pitch,.1,1.15))*close;
-  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward));
+  const face=(.5+.23*smooth(-pitch,.1,1.15)+duck*.14)*close;
+  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward),duck,hand);
   camera.position.copy(eye).addScaledVector(back,pull).addScaledVector(forward,face).multiplyScalar(unit);
   camera.lookAt(eye.copy(camera.position).add(heading));
   camera.updateMatrixWorld();
@@ -3766,6 +3978,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   tight=false;viewProgress=first?1:0;
   feet.copy(home.spot);eyeBase=feet.y;yaw=home.yaw;pitch=0;boom=10;
   flying=false;grounded=true;vertical=stride=phase=0;
+  lowered=false;duck=bend=hand=0;height=standing;
   release();refresh();resize(true);
  }
  function begin(point,input=point){
@@ -3810,14 +4023,38 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   first=!first;refresh();
  }
  function toggleFly(){
-  if(flying&&!clear(feet.x,feet.y,feet.z)){
+  if(flying&&!clear(feet.x,feet.y,feet.z,standing)){
    note('这里空间不足，请先飞到空旷处。');return;
   }
   if(flying&&!street.onBoard(feet.x,feet.z)){
    note('请先飞回底板上方再降落。');return;
   }
-  flying=!flying;vertical=0;grounded=false;
+  flying=!flying;vertical=0;grounded=false;lowered=false;
   refresh();note(flying?'飞行中 · 空格上升，C 下降':'已切换为步行',1400);
+ }
+ function toggleCrouch(){
+  if(flying)return;
+  if(lowered&&!clear(feet.x,feet.y,feet.z,standing)){
+   note('上方空间不足，移到开阔处再站起。');return;
+  }
+  lowered=!lowered;refresh();
+ }
+ function animatePlayer(dt){
+  if(bend!==Number(lowered)){
+   if(!lowered&&!flying&&!clear(feet.x,feet.y,feet.z,standing)){
+    lowered=true;refresh();
+   }
+   bend=clamp(bend+(lowered?1:-1)*dt/.29,0,1);
+   duck=T.MathUtils.smoothstep(bend,0,1);
+   height=standing-Math.max(0,1.4*(1-Math.cos(1.53*duck))-.4375*Math.sin(1.53*duck)+2.8*(1-Math.cos(.3*duck)));
+   dirty=true;
+  }
+  if(hand>0&&(pressId===null||hand<.30)){
+   hand+=Math.min(dt,.075);
+   if(pressId!==null)hand=Math.min(hand,.30);
+   if(hand>=.59)hand=0;
+   dirty=true;
+  }
  }
  function jump(){
   if(!flying&&grounded){grounded=false;vertical=12.8;dirty=true}
@@ -3828,16 +4065,23 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   let next=y;
   for(const b of street.nearby(x,z,radius)){
    if(b.max.y<=y+.025||b.min.y>=y+height-.01)continue;
-   if(!grounded||b.max.y>y+step)return false;
-   next=Math.max(next,b.max.y);
+   if(grounded&&b.max.y<=y+step&&supports(b,x,z))next=Math.max(next,b.max.y);
+   else if(street.touches(b,x,z,radius,y+.025,y+height-.01))return false;
   }
   if(next>y&&!clear(x,next,z))return false;
   feet.set(x,next,z);return true;
  }
  function stepWalk(dx,dz,dt){
   if((dx||dz)&&!advance(dx,dz)){
-   if(dx)advance(dx,0);
-   if(dz)advance(0,dz);
+   // Preserve the tangential component against vertical and diagonal walls.
+   const alongX=dx&&advance(dx,0);
+   const alongZ=dz&&advance(0,dz);
+   if(!alongX&&!alongZ){
+    const a=(dx+dz)/2,b=(dx-dz)/2;
+    if(Math.abs(a)>Math.abs(b)){
+     if(!advance(a,a)&&b)advance(b,-b);
+    }else if(b&&!advance(b,-b)&&a)advance(a,a);
+   }
   }
   const y=feet.y;
   vertical-=gravity*dt;
@@ -3845,7 +4089,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   grounded=false;
   if(vertical>0){
    for(const b of street.nearby(feet.x,feet.z,radius)){
-    if(b.min.y>=y+height-.01&&b.min.y<next+height){
+    if(b.min.y>=y+height-.01&&b.min.y<next+height&&street.touches(b,feet.x,feet.z,radius,y+height-.01,next+height)){
      next=Math.max(y,b.min.y-height);vertical=0;
     }
    }
@@ -3857,12 +4101,13 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(feet.y<street.bounds.min.y-2)reset();
  }
  function simulate(dt){
+  animatePlayer(dt);
   const held=code=>keys.has(code)?1:0;
   const forward=held('KeyW')-held('KeyS')-stick.y,side=held('KeyD')-held('KeyA')+stick.x;
   const lift=flying?held('Space')-held('KeyC'):0;
   const turnX=held('ArrowRight')-held('ArrowLeft'),turnY=held('ArrowUp')-held('ArrowDown');
   if(turnX||turnY){yaw+=turnX*dt*1.95;pitch=clamp(pitch+turnY*dt*1.5,-1.35,1.35);dirty=true}
-  const speed=(flying?11:6.5)*(held('ShiftLeft')||held('ShiftRight')?2:1);
+  const speed=(flying?11:6.5*(1-.54*duck))*(held('ShiftLeft')||held('ShiftRight')?2:1);
   const dist=speed*dt/Math.max(1,Math.hypot(forward,side,lift));
   const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*dist;
   const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*dist;
@@ -3900,6 +4145,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function release(){
   keys.clear();stick.set(0,0);pad.firstElementChild.style.transform='';
+  pressId=null;
   if(turn&&canvas.hasPointerCapture(turn.id))canvas.releasePointerCapture(turn.id);
   stickId=null;turn=null;canvas.style.cursor='';
   if(active)assembly?.endGesture();
@@ -3910,6 +4156,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  enter.onclick=action(e=>begin(null,e));
  pick.onclick=action(()=>{if(picking||ready())setPick(!picking);else note('请先完成当前操作。')});
  view.onclick=action(switchView);fly.onclick=action(toggleFly);
+ crouch.onclick=action(toggleCrouch);
  $('#explore-home').onclick=action(reset);
  $('#explore-exit').onclick=action(exit);
  window.addEventListener('blur',suspend);
@@ -3944,6 +4191,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   e.preventDefault();e.stopImmediatePropagation();keys.add(e.code);
   if(e.repeat)return;
   if(e.code==='KeyV')switchView();
+  if(e.code==='KeyC')toggleCrouch();
   if(e.code==='KeyF')toggleFly();
   if(e.code==='KeyR')reset();
   if(e.code==='Space')jump();
@@ -3958,6 +4206,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(picking){
    if(e.button===0){block(e);startPointer=e.pointerId;canvas.setPointerCapture(e.pointerId)}
    return;
+  }
+  if(e.button===0&&e.pointerType!=='touch'){
+   pressId=e.pointerId;hand=.001;dirty=true;
   }
   if(locked()){
    block(e);
@@ -4007,8 +4258,12 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(!turn||turn.id!==e.pointerId)return;
   const tap=turn.touch&&!turn.moved&&e.type==='pointerup';
   block(e);turn=null;canvas.style.cursor='';
-  if(tap)assembly?.tap(e);
+  if(tap){hand=.001;dirty=true;assembly?.tap(e)}
  }
+ // Release even when the free cursor has left the canvas during a hold.
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+  if(e.pointerId===pressId){pressId=null;dirty=true}
+ },true);
  onCanvas('pointerup',endTurn);onCanvas('pointercancel',endTurn);
  onCanvas('contextmenu',e=>{if(active)block(e)});
  onCanvas('mousedown',e=>{if(picking||turn||locked())block(e)});
@@ -4082,7 +4337,7 @@ async function open(){
  const floor=new T.Mesh(new T.PlaneGeometry(span.x*1.65,span.z*1.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
  const render=()=>renderer.render(scene,camera);
- const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70657","overview":372,"overviewText":"5 间房 · 3 座屋顶 · 1 片侧斜顶 · 1 艘船","columns":[["左楼","antenna tea maps"],["中屋","eaves flap home"],["右楼","balloon arcade dojo"]],"wide":"boat","front":[0.29,0.39,1],"stud":0.32,"parts":3460,"baseGroups":["source-1","source-2"],"baseCount":1638,"modules":[{"id":"maps","name":"地图室","pages":[193,205],"step":249,"count":138,"refs":"542-544 995 2220-2332 2872-2873 3316-3323 3346-3350 3360-3365","parent":null,"offset":[-10,9,0],"description":"梯子和室内地图随房间抬起，桥墩留在底座。"},{"id":"tea","name":"茶室","pages":[273,297],"step":417,"count":252,"refs":"53 128 954-955 959 1000-1001 1006-1250","parent":"maps","offset":[-10,10,0],"description":"连同外侧平台和竖招牌一起移开。"},{"id":"antenna","name":"天线顶","pages":[355,365],"step":562,"count":134,"refs":"404-537","parent":"tea","offset":[-7,9,0],"description":"天线和黑瓦顶一起抬起，露出茶室。"},{"id":"home","name":"住宅","pages":[207,231],"step":290,"count":248,"refs":"391-403 2333-2511 2874-2875 2944-2947 2949-2950 3351-3353 3371-3414 3705","parent":null,"offset":[0,11,14],"description":"圆窗、床铺和铰链底座随住宅移开。"},{"id":"flap","name":"侧斜顶","pages":[233,235],"step":297,"count":31,"refs":"3428-3458","parent":"home","pivot":[6.5,11.9,-6],"hingeRef":3444,"mode":"hinge","requires":["home"],"soloView":[1,0.55,0.35],"description":"先移出住宅避开楼梯，再沿三组铰链翻起。"},{"id":"eaves","name":"翘檐顶","pages":[236,243],"step":316,"count":106,"refs":"2876-2943 3502 3519 3527-3539 3541-3558 3579-3582 3585","parent":"home","offset":[0,12,-4],"description":"整块取下主屋顶，侧斜顶仍连在墙边。"},{"id":"dojo","name":"道场","pages":[245,271],"step":376,"count":288,"refs":"132 960 1004 2522-2744 3287-3288 3290 3425-3427 3460-3463 3474-3475 3477-3501 3503-3518 3520-3526 3540 3711","parent":null,"offset":[11,9,0],"description":"外楼梯和栏杆随道场一起移开。"},{"id":"arcade","name":"游戏厅","pages":[299,339],"step":474,"extraStep":501,"count":360,"refs":"0 5 50-51 54 123-124 130 551-898 936 956 998-999","parent":"dojo","offset":[10,10,0],"description":"街机、露台和底部备用海报一起移动。"},{"id":"balloon","name":"气球顶","pages":[340,353],"step":540,"count":200,"refs":"149-348","parent":"arcade","offset":[7,9,0],"description":"粉色气球连着屋顶，移开后可俯看游戏厅。"},{"id":"boat","name":"乌篷船","pages":[170,175],"step":197,"count":65,"refs":"33 59-121 912","parent":null,"offset":[0,0,16],"mode":"slide","description":"沿水面移出桥洞，两张牌随船移动。"}],"title":"码头","view":[0.4,0.46,1],"groups":[{"name":"茶室门1","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"茶室门1","refs":[1197,1196],"pivot":[-22.821788,20.4695403,-2.1751251],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"茶室门2","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"茶室门2","refs":[1212,1213],"pivot":[-22.7337406,26.9999937,-11.8187591],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":90,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"游戏厅门","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"游戏厅门","refs":[861,862],"pivot":[16.7419302,26.9987324,-11.6314295],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"水果摊","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"水果摊","refs":[8,390,919,3195,921,3196,52,951,3194,3189,374,3702,56,350,361,3187,3185,3191,3197,3190,3192,3201,3199,3204,3203,3188,3186,3184,3206,3193],"pivot":[1.00002,2.3250411,-1.50003],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":0,"maxValue":50,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"圆窗","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"圆窗","refs":[3398,3396,3395,3397,3393,3394],"pivot":[-3.8499798,11.0999859,-9.4999565],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-30,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"卷帘门","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"卷帘门","refs":[826,825,820],"pivot":[22.7477064,19.5096129,0.499794],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"门左","refs":[843],"pivot":[16.5016719,19.1999878,-0.4997866],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"门右","refs":[842],"pivot":[21.5016766,19.3999878,-0.5000524],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"抽","refs":[130,54,5,936,956],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":10,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,0,1]},{"label":"竖","refs":[936,5,130,54],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[1,0,0]},{"label":"横","refs":[936,5,54,130],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,0,1]},{"label":"4","refs":[956],"pivot":[13.8747594,25.2124453,-3.9874296],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-3,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[0,0,1]},{"label":"2","refs":[5],"pivot":[18.9130603,18.8724547,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"3","refs":[130],"pivot":[18.9130603,18.4724453,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"杆","refs":[846,845,844],"pivot":[14.5016116,26.2999719,-0.4999912],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"转","refs":[956],"pivot":[13.8747594,25.2124453,-3.9874296],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,1,0]},{"label":"1","refs":[936],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-10,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]}]},{"name":"扭蛋机","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"扭蛋机","refs":[898],"pivot":[21.4327322,23.1000299,-6.5000052],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":360,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"游戏机","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"游戏机","refs":[878],"pivot":[17.7016573,22.9499576,-6.5000634],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":-30,"maxValue":30,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"窗户","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"窗户左","refs":[3371],"pivot":[-5.6249694,16.5999884,-1.2375578],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"窗户右","refs":[3382],"pivot":[-2.3624781,16.599989,-1.2375578],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":90,"unbounded":false,"coupling":{"mode":"sync-rotate","source":0,"ratio":-1,"circumference":0},"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"鱼竿","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"yaw","refs":[3314,3315,540],"pivot":[-10.0170921,3.2323586,-13.8231232],"b":[-10.0000098,2.4966646,-14.1408638],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":60,"distance":4,"minValue":-30,"maxValue":60,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0.021311349077911223,-0.9178290773798758,-0.3964033439774262]},{"label":"pit","refs":[3313,3314,3315,540],"pivot":[-10.9999675,1.4999331,-14.5000025],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"望远镜","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"望远镜","refs":[3176,3174,3177,3175],"pivot":[-22.2673861,13.5918336,5.0238935],"b":[-22.5355046,11.4081639,5.0238266],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[-0.12186825735929942,-0.992546284524582,-3.0408145716770238e-05]}]},{"name":"秤","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"秤","refs":[1232],"pivot":[-18.6700391,23.910504,-9.391186],"b":[-18.3835169,23.9042788,-9.6661799],"direction":"ab","type":"toggle","transform":"rotate","angleDeg":-10,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0.721383496327775,-0.015673328423902965,-0.6923584317404041]}]},{"name":"天线2","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"天线2","refs":[247,246,245],"pivot":[21.6839741,36.4652135,-4.0420647],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":0,"maxValue":45,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"1","refs":[248,247,246,245],"pivot":[21.7000891,34.7093585,-4.9998244],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":45,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"小望远镜","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"小望远镜","refs":[3365],"pivot":[-20.4999572,13.3999769,-7.4998992],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"地球仪","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"地球仪","refs":[2309,2220,2221],"pivot":[-16.4997552,12.3999931,-4.49993],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"猪猪花","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244],"pivot":[23.5001432,35.100011,-6.1498499],"b":null,"direction":"z","type":"continuous","transform":"rotate","angleDeg":-30,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]}]},{"name":"烤鸡","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"鸡","refs":[3357,3358,3359,3356,3355,3354],"pivot":[7.0000915,7.0499448,-3.9999945],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":{"mode":"sync-rotate","source":1,"ratio":-1,"circumference":0},"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"机关","refs":[3366,3367,3368,3370,3369],"pivot":[11.6000391,7.1248249,-4.0004441],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"报纸","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"报纸","refs":[53,959,128],"pivot":[-16.7981131,21.8999834,-14.0000595],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":4,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"天线","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"roll","refs":[3456,3457,3458],"pivot":[5.1771365,20.7817551,-6.0714473],"b":[5.9726318,20.7817554,-6.8669422],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0.7071069589642843,2.6666667629102623e-07,-0.7071066034087157]},{"label":"yaw","refs":[3455,3457,3456,3458,3454],"pivot":[5.6056622,19.7818203,-6.5000799],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"pit","refs":[3453,3454,3455,3458,3456,3457],"pivot":[5.6057779,16.2818218,-6.650052],"b":null,"direction":"z","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]}]},{"name":"木桶","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[2212],"pivot":[18.0000209,4.9997354,1.1000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"2","refs":[2217],"pivot":[17.0000219,2.9997279,1.1000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"3","refs":[2216],"pivot":[19.0000247,2.9997657,1.8000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"盖","refs":[58,3324,3676],"pivot":[18.0001241,5.0004586,2.3000256],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"物","refs":[935,934,3673,133],"pivot":[17.0000334,2.9999389,1.6412703],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":3.8,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"11","refs":[3709],"pivot":[18.0000278,4.9998794,1.8412703],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":4.6,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"22","refs":[1],"pivot":[18.0000372,4.9998958,0.6412619],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":2.2,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"33","refs":[127],"pivot":[18.0000278,4.9998794,1.0412709],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":3,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]}]},{"name":"船物盖","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"盖","refs":[102,103,107,105,101,106,104],"pivot":[-20.2001841,3.0886918,5.4997419],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"物品","refs":[912,33],"pivot":[-19.9999456,2.1987609,3.9997191],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]}]},{"name":"船顶","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"船顶","refs":[120,119,118,116,114,115,112,113,117],"pivot":[-21.5127,6.3762625,-5.4995325],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"吊物","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[978,917,920,916,979],"pivot":[14.00002,5.4250275,14.0001711],"b":null,"direction":"y","type":"continuous","transform":"translate","angleDeg":90,"distance":2,"minValue":-2,"maxValue":0,"unbounded":false,"coupling":{"mode":"rotate-translate","source":1,"ratio":1,"circumference":3.142636969487015},"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"2","refs":[3344,3345],"pivot":[22.3000138,4.800011,13.999755],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"吊车","refs":[3331,3329,3345,3344,3327,3333,3334,3325,3343,3341,3339,3337,916,917,978,3328,3330,3326,3332,3340,3342,3336,3335,3338,979,920],"pivot":[21.0000956,9.350027,13.9999025],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]}]},{"name":"书","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"上","refs":[543,544,542],"pivot":[-18.0836486,12.5187244,-4.2758647],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"平","refs":[542,544,543],"pivot":[-18.3836916,11.8024769,-4.5011431],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"开","refs":[544],"pivot":[-18.0835828,12.5187244,-3.3008647],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":180,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,0,1]}]},{"name":"饮料机","triggerMode":"part","playbackMode":"once","actions":[{"label":"抽钱","refs":[0],"pivot":[22.5016612,23.3999912,-11.5002734],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"降","refs":[124,123,51,50,999,998],"pivot":[22.0016691,24.9999872,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.7,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"塞","refs":[0,124,123],"pivot":[22.5016612,23.3999912,-11.5002734],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":1,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"落","refs":[123,124,51,50,999,998],"pivot":[22.0016738,24.2999884,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.9,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,1,0]},{"label":"转","refs":[123,124],"pivot":[22.0016738,24.2999884,-10.5000294],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,0,1]},{"label":"掉","refs":[124,123],"pivot":[22.0016737,24.2999884,-10.5000294],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-1,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"斜","refs":[124,123],"pivot":[21.8914653,23.2999628,-10.0029565],"b":[20.9088715,23.3005204,-10.992822],"direction":"ab","type":"toggle","transform":"translate","angleDeg":90,"distance":1.15,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":6,"delayMs":0,"axis":[-0.7044951062904553,0.0003997852126360901,-0.709708732780275]},{"label":"滚","refs":[124,123],"pivot":[22.0018526,23.8499885,-10.5000537],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-2.4,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":7,"delayMs":0,"axis":[0,0,1]},{"label":"选","refs":[867,865,640,639,632,643,124,123,51,999,50,645,669,670,666,668,665,0,659,661,576,646,658,657,873,647,875,998,866,641,634,633,637,638,656,859,649,650,654,651,877,876,663,667,874,860,655,653],"pivot":[22.0015028,24.8499872,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":0.001,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]}]});
+ const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70657","overview":372,"overviewText":"5 间房 · 3 座屋顶 · 1 片侧斜顶 · 1 艘船","columns":[["左楼","antenna tea maps"],["中屋","eaves flap home"],["右楼","balloon arcade dojo"]],"wide":"boat","front":[0.29,0.39,1],"stud":0.32,"parts":3460,"billboard":{"display":956,"spares":[936,5,54,130]},"baseGroups":["source-1","source-2"],"baseCount":1638,"modules":[{"id":"maps","name":"地图室","pages":[193,205],"step":249,"count":138,"refs":"542-544 995 2220-2332 2872-2873 3316-3323 3346-3350 3360-3365","parent":null,"offset":[-10,9,0],"description":"梯子和室内地图随房间抬起，桥墩留在底座。"},{"id":"tea","name":"茶室","pages":[273,297],"step":417,"count":252,"refs":"53 128 954-955 959 1000-1001 1006-1250","parent":"maps","offset":[-10,10,0],"description":"连同外侧平台和竖招牌一起移开。"},{"id":"antenna","name":"天线顶","pages":[355,365],"step":562,"count":134,"refs":"404-537","parent":"tea","offset":[-7,9,0],"description":"天线和黑瓦顶一起抬起，露出茶室。"},{"id":"home","name":"住宅","pages":[207,231],"step":290,"count":248,"refs":"391-403 2333-2511 2874-2875 2944-2947 2949-2950 3351-3353 3371-3414 3705","parent":null,"offset":[0,11,14],"description":"圆窗、床铺和铰链底座随住宅移开。"},{"id":"flap","name":"侧斜顶","pages":[233,235],"step":297,"count":31,"refs":"3428-3458","parent":"home","pivot":[6.5,11.9,-6],"hingeRef":3444,"mode":"hinge","requires":["home"],"soloView":[1,0.55,0.35],"description":"先移出住宅避开楼梯，再沿三组铰链翻起。"},{"id":"eaves","name":"翘檐顶","pages":[236,243],"step":316,"count":106,"refs":"2876-2943 3502 3519 3527-3539 3541-3558 3579-3582 3585","parent":"home","offset":[0,12,-4],"description":"整块取下主屋顶，侧斜顶仍连在墙边。"},{"id":"dojo","name":"道场","pages":[245,271],"step":376,"count":288,"refs":"132 960 1004 2522-2744 3287-3288 3290 3425-3427 3460-3463 3474-3475 3477-3501 3503-3518 3520-3526 3540 3711","parent":null,"offset":[11,9,0],"description":"外楼梯和栏杆随道场一起移开。"},{"id":"arcade","name":"游戏厅","pages":[299,339],"step":474,"extraStep":501,"count":360,"refs":"0 5 50-51 54 123-124 130 551-898 936 956 998-999","parent":"dojo","offset":[10,10,0],"description":"街机、露台和底部备用海报一起移动。"},{"id":"balloon","name":"气球顶","pages":[340,353],"step":540,"count":200,"refs":"149-348","parent":"arcade","offset":[7,9,0],"description":"粉色气球连着屋顶，移开后可俯看游戏厅。"},{"id":"boat","name":"乌篷船","pages":[170,175],"step":197,"count":65,"refs":"33 59-121 912","parent":null,"offset":[0,0,16],"mode":"slide","description":"沿水面移出桥洞，两张牌随船移动。"}],"title":"码头","view":[0.4,0.46,1],"groups":[{"name":"茶室门1","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"茶室门1","refs":[1197,1196],"pivot":[-22.821788,20.4695403,-2.1751251],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"茶室门2","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"茶室门2","refs":[1212,1213],"pivot":[-22.7337406,26.9999937,-11.8187591],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":90,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"游戏厅门","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"游戏厅门","refs":[861,862],"pivot":[16.7419302,26.9987324,-11.6314295],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"水果摊","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"水果摊","refs":[8,390,919,3195,921,3196,52,951,3194,3189,374,3702,56,350,361,3187,3185,3191,3197,3190,3192,3201,3199,3204,3203,3188,3186,3184,3206,3193],"pivot":[1.00002,2.3250411,-1.50003],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":0,"maxValue":50,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"圆窗","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"圆窗","refs":[3398,3396,3395,3397,3393,3394],"pivot":[-3.8499798,11.0999859,-9.4999565],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-30,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"卷帘门","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"卷帘门","refs":[826,825,820],"pivot":[22.7477064,19.5096129,0.499794],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"门左","refs":[843],"pivot":[16.5016719,19.1999878,-0.4997866],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"门右","refs":[842],"pivot":[21.5016766,19.3999878,-0.5000524],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"抽","refs":[130,54,5,936,956],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":10,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,0,1]},{"label":"竖","refs":[936,5,130,54],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[1,0,0]},{"label":"横","refs":[936,5,54,130],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,0,1]},{"label":"4","refs":[956],"pivot":[13.8747594,25.2124453,-3.9874296],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-3,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[0,0,1]},{"label":"2","refs":[5],"pivot":[18.9130603,18.8724547,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"3","refs":[130],"pivot":[18.9130603,18.4724453,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"杆","refs":[846,845,844],"pivot":[14.5016116,26.2999719,-0.4999912],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]},{"label":"转","refs":[956],"pivot":[13.8747594,25.2124453,-3.9874296],"b":null,"direction":"y","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,1,0]},{"label":"1","refs":[936],"pivot":[18.9130603,19.07244,-3.6874417],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-10,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]}]},{"name":"扭蛋机","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"扭蛋机","refs":[898],"pivot":[21.4327322,23.1000299,-6.5000052],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":360,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"游戏机","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"游戏机","refs":[878],"pivot":[17.7016573,22.9499576,-6.5000634],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":-30,"maxValue":30,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"窗户","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"窗户左","refs":[3371],"pivot":[-5.6249694,16.5999884,-1.2375578],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"窗户右","refs":[3382],"pivot":[-2.3624781,16.599989,-1.2375578],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":90,"unbounded":false,"coupling":{"mode":"sync-rotate","source":0,"ratio":-1,"circumference":0},"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"鱼竿","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"yaw","refs":[3314,3315,540],"pivot":[-10.0170921,3.2323586,-13.8231232],"b":[-10.0000098,2.4966646,-14.1408638],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":60,"distance":4,"minValue":-30,"maxValue":60,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0.021311349077911223,-0.9178290773798758,-0.3964033439774262]},{"label":"pit","refs":[3313,3314,3315,540],"pivot":[-10.9999675,1.4999331,-14.5000025],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"望远镜","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"望远镜","refs":[3176,3174,3177,3175],"pivot":[-22.2673861,13.5918336,5.0238935],"b":[-22.5355046,11.4081639,5.0238266],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[-0.12186825735929942,-0.992546284524582,-3.0408145716770238e-05]}]},{"name":"秤","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"秤","refs":[1232],"pivot":[-18.6700391,23.910504,-9.391186],"b":[-18.3835169,23.9042788,-9.6661799],"direction":"ab","type":"toggle","transform":"rotate","angleDeg":-10,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0.721383496327775,-0.015673328423902965,-0.6923584317404041]}]},{"name":"天线2","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"天线2","refs":[247,246,245],"pivot":[21.6839741,36.4652135,-4.0420647],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":45,"distance":4,"minValue":0,"maxValue":45,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"1","refs":[248,247,246,245],"pivot":[21.7000891,34.7093585,-4.9998244],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":0,"maxValue":45,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"小望远镜","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"小望远镜","refs":[3365],"pivot":[-20.4999572,13.3999769,-7.4998992],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"地球仪","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"地球仪","refs":[2309,2220,2221],"pivot":[-16.4997552,12.3999931,-4.49993],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"猪猪花","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244],"pivot":[23.5001432,35.100011,-6.1498499],"b":null,"direction":"z","type":"continuous","transform":"rotate","angleDeg":-30,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]}]},{"name":"烤鸡","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"鸡","refs":[3357,3358,3359,3356,3355,3354],"pivot":[7.0000915,7.0499448,-3.9999945],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":{"mode":"sync-rotate","source":1,"ratio":-1,"circumference":0},"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"机关","refs":[3366,3367,3368,3370,3369],"pivot":[11.6000391,7.1248249,-4.0004441],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"报纸","triggerMode":"both","playbackMode":"alternate","actions":[{"label":"报纸","refs":[53,959,128],"pivot":[-16.7981131,21.8999834,-14.0000595],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":4,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]},{"name":"天线","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"roll","refs":[3456,3457,3458],"pivot":[5.1771365,20.7817551,-6.0714473],"b":[5.9726318,20.7817554,-6.8669422],"direction":"ab","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0.7071069589642843,2.6666667629102623e-07,-0.7071066034087157]},{"label":"yaw","refs":[3455,3457,3456,3458,3454],"pivot":[5.6056622,19.7818203,-6.5000799],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"pit","refs":[3453,3454,3455,3458,3456,3457],"pivot":[5.6057779,16.2818218,-6.650052],"b":null,"direction":"z","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-30,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]}]},{"name":"木桶","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[2212],"pivot":[18.0000209,4.9997354,1.1000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"2","refs":[2217],"pivot":[17.0000219,2.9997279,1.1000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"3","refs":[2216],"pivot":[19.0000247,2.9997657,1.8000156],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":1,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"盖","refs":[58,3324,3676],"pivot":[18.0001241,5.0004586,2.3000256],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"物","refs":[935,934,3673,133],"pivot":[17.0000334,2.9999389,1.6412703],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":3.8,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"11","refs":[3709],"pivot":[18.0000278,4.9998794,1.8412703],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":4.6,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"22","refs":[1],"pivot":[18.0000372,4.9998958,0.6412619],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":2.2,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"33","refs":[127],"pivot":[18.0000278,4.9998794,1.0412709],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":3,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]}]},{"name":"船物盖","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"盖","refs":[102,103,107,105,101,106,104],"pivot":[-20.2001841,3.0886918,5.4997419],"b":null,"direction":"x","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"物品","refs":[912,33],"pivot":[-19.9999456,2.1987609,3.9997191],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]}]},{"name":"船顶","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"船顶","refs":[120,119,118,116,114,115,112,113,117],"pivot":[-21.5127,6.3762625,-5.4995325],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":-90,"distance":4,"minValue":-90,"maxValue":0,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]}]},{"name":"吊物","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"1","refs":[978,917,920,916,979],"pivot":[14.00002,5.4250275,14.0001711],"b":null,"direction":"y","type":"continuous","transform":"translate","angleDeg":90,"distance":2,"minValue":-2,"maxValue":0,"unbounded":false,"coupling":{"mode":"rotate-translate","source":1,"ratio":1,"circumference":3.142636969487015},"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"2","refs":[3344,3345],"pivot":[22.3000138,4.800011,13.999755],"b":null,"direction":"x","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":1,"delayMs":0,"axis":[1,0,0]},{"label":"吊车","refs":[3331,3329,3345,3344,3327,3333,3334,3325,3343,3341,3339,3337,916,917,978,3328,3330,3326,3332,3340,3342,3336,3335,3338,979,920],"pivot":[21.0000956,9.350027,13.9999025],"b":null,"direction":"y","type":"continuous","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":true,"coupling":null,"step":2,"delayMs":0,"axis":[0,1,0]}]},{"name":"书","triggerMode":"part","playbackMode":"alternate","actions":[{"label":"上","refs":[543,544,542],"pivot":[-18.0836486,12.5187244,-4.2758647],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"平","refs":[542,544,543],"pivot":[-18.3836916,11.8024769,-4.5011431],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"开","refs":[544],"pivot":[-18.0835828,12.5187244,-3.3008647],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":180,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,0,1]}]},{"name":"饮料机","triggerMode":"part","playbackMode":"once","actions":[{"label":"抽钱","refs":[0],"pivot":[22.5016612,23.3999912,-11.5002734],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.5,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,0,1]},{"label":"降","refs":[124,123,51,50,999,998],"pivot":[22.0016691,24.9999872,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.7,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]},{"label":"塞","refs":[0,124,123],"pivot":[22.5016612,23.3999912,-11.5002734],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":1,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":2,"delayMs":0,"axis":[0,0,1]},{"label":"落","refs":[123,124,51,50,999,998],"pivot":[22.0016738,24.2999884,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":-0.9,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":3,"delayMs":0,"axis":[0,1,0]},{"label":"转","refs":[123,124],"pivot":[22.0016738,24.2999884,-10.5000294],"b":null,"direction":"z","type":"toggle","transform":"rotate","angleDeg":90,"distance":4,"minValue":-360,"maxValue":360,"unbounded":false,"coupling":null,"step":4,"delayMs":0,"axis":[0,0,1]},{"label":"掉","refs":[124,123],"pivot":[22.0016737,24.2999884,-10.5000294],"b":null,"direction":"x","type":"toggle","transform":"translate","angleDeg":90,"distance":-1,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":5,"delayMs":0,"axis":[1,0,0]},{"label":"斜","refs":[124,123],"pivot":[21.8914653,23.2999628,-10.0029565],"b":[20.9088715,23.3005204,-10.992822],"direction":"ab","type":"toggle","transform":"translate","angleDeg":90,"distance":1.15,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":6,"delayMs":0,"axis":[-0.7044951062904553,0.0003997852126360901,-0.709708732780275]},{"label":"滚","refs":[124,123],"pivot":[22.0018526,23.8499885,-10.5000537],"b":null,"direction":"z","type":"toggle","transform":"translate","angleDeg":90,"distance":-2.4,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":7,"delayMs":0,"axis":[0,0,1]},{"label":"选","refs":[867,865,640,639,632,643,124,123,51,999,50,645,669,670,666,668,665,0,659,661,576,646,658,657,873,647,875,998,866,641,634,633,637,638,656,859,649,650,654,651,877,876,663,667,874,860,655,653],"pivot":[22.0015028,24.8499872,-10.5000294],"b":null,"direction":"y","type":"toggle","transform":"translate","angleDeg":90,"distance":0.001,"minValue":-100,"maxValue":100,"unbounded":false,"coupling":null,"step":1,"delayMs":0,"axis":[0,1,0]}]}]});
  const exploration=installExploration({scene,camera,controls,renderer,render,assembly,
   districts:()=>[['70657',model]],unit:assembly.unit});
  function resize(){

@@ -1,6 +1,6 @@
 // This module is packaged only in sets that are being authored.
 function installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
- updatePanel,clearHighlight,ready,set,title:setTitle,initialGroups=[]},player){
+ updatePanel,clearHighlight,updateCable,ready,set,title:setTitle,initialGroups=[]},player){
  const {byPart,setGroups,play,reset,highlightAction,clearActionHighlight,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade}=player;
  const el=id=>document.getElementById('edit-'+id);
@@ -289,6 +289,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    if(only)p.visible=chosen(p);
    if(hidden.has(p))p.visible=false;
   }
+  updateCable?.();
  }
  function previewAt(angle){
   preview=angle;

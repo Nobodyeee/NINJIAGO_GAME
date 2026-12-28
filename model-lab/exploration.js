@@ -56,7 +56,7 @@ function makeWalker(unit){
  const shadow=new T.Mesh(new T.PlaneGeometry(3.5,2.6),new T.MeshBasicMaterial({
   map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;root.add(shadow);
- return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset){
+ return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset,duck,hand){
   // The eyes and hair must clear the lens before it passes through the head.
   // The hands use their own yellow material so they stay visible.
   const smooth=T.MathUtils.smoothstep;
@@ -67,7 +67,13 @@ function makeWalker(unit){
   // only once the camera has cleared its front edge. Arms stay in motion.
   fade(paint,Math.max(smooth(distance,1.55,3.8),smooth(faceOffset,.32,.5)));
   fade(armPaint,Math.max(smooth(distance,1.3,2.8),1-smooth(distance,.05,.85)));
-  legs[0].rotation.x=stride;legs[1].rotation.x=-stride;
+  // Keep both legs rigid and hinge at the original hip pins. Move the
+  // waist back under the leaning torso while the legs fold forwards.
+  const lean=.3*duck,fold=1.53*duck,swing=stride*(1-.82*duck);
+  legs[0].rotation.x=-fold-lean+swing;legs[1].rotation.x=-fold-lean-swing;
+  body.rotation.x=lean;
+  body.position.set(0,1.4*(Math.cos(fold)-Math.cos(lean))+.4375*Math.sin(fold)+.12*Math.abs(swing),
+   -1.4*Math.sin(lean)-.65*duck);
   // Raise the same hinged arms into the lower field of view. Lower them
   // again when looking down to leave the torso and the walking legs clear.
   const down=smooth(-pitch,.08,1.2);
@@ -76,17 +82,25 @@ function makeWalker(unit){
   const angle=T.MathUtils.lerp(air?-.4:.48,(air?-.55:-.398)+down-.1*narrow*(1-down),close);
   for(let i=0;i<2;i++){
    const side=i===0?1:-1;
-   arms[i].rotation.set(angle-side*stride*(.85-.51*lift),
+   arms[i].rotation.set(angle-lean-side*swing*(.85-.51*lift)-duck*.21*(1-close),
     side*lift*T.MathUtils.clamp(.76-.35*aspect,-.06,.58),0,'YXZ');
   }
-  body.position.y=.12*Math.abs(stride);shadow.visible=!air;
+  if(hand>0){
+   // The right arm is on negative local X. Lift, tap, lift off, relax.
+   const arm=arms[0].rotation;
+   const weight=smooth(hand,0,.14)*(1-smooth(hand,.42,.59));
+   const press=smooth(hand,.14,.30)*(1-smooth(hand,.30,.42));
+   arm.x=T.MathUtils.lerp(arm.x,T.MathUtils.lerp(-1.24+.22*close,-.10-.41*close,press)-lean,weight);
+   arm.y=T.MathUtils.lerp(arm.y,.35+.29*close+.12*narrow,weight);
+  }
+  shadow.visible=!air;
  }};
 }
 
 // Nearby bricks only. The builder has instanced batches, while the individual
 // pages have movable meshes. Both use the same world-space collision grid.
 function surveyStreet(districts,unit,assembly){
- const grid=new Map(),dynamic=[],boards=[],all=[];
+ const grid=new Map(),dynamic=[],boards=[],all=[],surfaces=new Map();
  const cell=x=>Math.floor(x/4),key=(x,z)=>x*10000+z;
  const matrix=new T.Matrix4(),local=new T.Matrix4();
  const bounds=new T.Box3();
@@ -96,8 +110,10 @@ function surveyStreet(districts,unit,assembly){
   box.min.divideScalar(unit);box.max.divideScalar(unit);
   if(part==='3811'||part==='3857')boards.push(box);
   bounds.union(box);
-  all.push({box,geometry,world:mesh?mesh.matrixWorld:world.clone()});
+  const shape={box,geometry,world:mesh?mesh.matrixWorld:world.clone()};
+  all.push(shape);
   if(mesh&&assembly.movable(mesh)){
+   surfaces.set(box,shape);
    dynamic.push({box,mesh,prev:mesh.matrixWorld.clone()});
    return;
   }
@@ -120,7 +136,10 @@ function surveyStreet(districts,unit,assembly){
     strip[opposite][a]=box[edge][a]+(edge==='min'?1:-1)*thickness;
     index(strip);
    }
-  }else index(box);
+  }else{
+   index(box);
+   if(part!=='3811'&&part!=='3857')surfaces.set(box,shape);
+  }
  }
  function index(b){
   for(let x=cell(b.min.x);x<=cell(b.max.x);x++)for(let z=cell(b.min.z);z<=cell(b.max.z);z++){
@@ -147,22 +166,48 @@ function surveyStreet(districts,unit,assembly){
    prev.copy(mesh.matrixWorld);
    box.copy(mesh.geometry.boundingBox).applyMatrix4(prev);
    box.min.divideScalar(unit);box.max.divideScalar(unit);
+   surfaces.get(box).vertices=null;
    changed=true;
   }
   return changed;
  }
  function nearby(x,z,r){
-  const list=[];
+  const list=new Set();
   for(let i=cell(x-r);i<=cell(x+r);i++)for(let j=cell(z-r);j<=cell(z+r);j++){
    const bucket=grid.get(key(i,j));
-   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.push(b);
+   if(bucket)for(const b of bucket)if(overlaps(b,x,z,r))list.add(b);
   }
-  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.push(box);
-  return list;
+  for(const {box} of dynamic)if(overlaps(box,x,z,r))list.add(box);
+  return [...list];
  }
  function overlaps(b,x,z,r){
   const dx=Math.max(0,b.min.x-x,x-b.max.x),dz=Math.max(0,b.min.z-z,z-b.max.z);
   return dx*dx+dz*dz<r*r;
+ }
+ // Only unpack bricks close enough to obstruct a step. A rotated rail or
+ // curved facade can enclose a large empty area in its world bounding box.
+ const query=new T.Box3(),triangle=new T.Triangle(),vertex=V();
+ function touches(box,x,z,r,bottom,top){
+  const shape=surfaces.get(box);
+  if(!shape)return true; // manually split treads, door frames and baseplates
+  query.min.set(x-r,bottom,z-r);query.max.set(x+r,top,z+r);
+  if(!shape.vertices){
+   const pos=shape.geometry.attributes.position;
+   shape.vertices=new Float32Array(pos.count*3);
+   for(let i=0;i<pos.count;i++){
+    vertex.fromBufferAttribute(pos,i).applyMatrix4(shape.world).divideScalar(unit).toArray(shape.vertices,i*3);
+   }
+  }
+  const v=shape.vertices,idx=shape.geometry.index?.array,n=idx?idx.length:v.length/3;
+  for(let i=0;i<n;i+=3){
+   const a=(idx?idx[i]:i)*3,b=(idx?idx[i+1]:i+1)*3,c=(idx?idx[i+2]:i+2)*3;
+   if(Math.max(v[a+1],v[b+1],v[c+1])<bottom||Math.min(v[a+1],v[b+1],v[c+1])>top||
+      Math.max(v[a],v[b],v[c])<x-r||Math.min(v[a],v[b],v[c])>x+r||
+      Math.max(v[a+2],v[b+2],v[c+2])<z-r||Math.min(v[a+2],v[b+2],v[c+2])>z+r)continue;
+   triangle.a.fromArray(v,a);triangle.b.fromArray(v,b);triangle.c.fromArray(v,c);
+   if(query.intersectsTriangle(triangle))return true;
+  }
+  return false;
  }
  function onBoard(x,z){
   return boards.some(b=>x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z);
@@ -192,7 +237,7 @@ function surveyStreet(districts,unit,assembly){
   probe.material.dispose();
   return best?.point.divideScalar(unit);
  }
- return {nearby,onBoard,bounds,cameraRoom,sync,pick};
+ return {nearby,onBoard,bounds,cameraRoom,sync,pick,touches};
 }
 function installExploration({scene,camera,controls,renderer,render,unit,districts,assembly,
  ready=assembly?.ready,panorama=assembly?.panorama}){
@@ -200,7 +245,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  const enter=$('#explore-enter'),pick=$('#explore-pick'),view=$('#explore-view'),fly=$('#explore-fly');
  const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V(),forward=V();
  const stick=new T.Vector2(),pad=$('#explore-stick'),up=$('#explore-up'),down=$('#explore-down');
- const eyeHeight=4.2,height=5.1,radius=.78,step=1.41,gravity=32;
+ const eyeHeight=4.2,standing=5.1,radius=.55,step=1.41,gravity=32;
+ const crouch=$('#explore-crouch');
+ let height=standing,lowered=false,bend=0,duck=0,hand=0,pressId=null;
  const clamp=T.MathUtils.clamp;
  // Clear sections of each assembled street, in the unrotated baseplate frame.
  const starts={
@@ -283,11 +330,19 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function floorAt(x,z,low,high){
   let y=-Infinity;
-  for(const b of street.nearby(x,z,radius))if(b.max.y<=high+.002&&b.max.y>=low-.002)y=Math.max(y,b.max.y);
+  for(const b of street.nearby(x,z,radius)){
+   if(b.max.y<=y||b.max.y>high+.002||b.max.y<low-.002)continue;
+   if(supports(b,x,z))y=b.max.y;
+  }
   return y;
  }
- function clear(x,y,z){
-  return !street.nearby(x,z,radius).some(b=>b.min.y<y+height-.01&&b.max.y>y+.025);
+ function supports(b,x,z){
+  // The flat surface is typically 0.2 stud below the tops of the studs.
+  return street.touches(b,x,z,radius,b.max.y-.23,b.max.y+.01);
+ }
+ function clear(x,y,z,h=height){
+  return !street.nearby(x,z,radius).some(b=>b.min.y<y+h-.01&&b.max.y>y+.025&&
+   street.touches(b,x,z,radius,y+.025,y+h-.01));
  }
  function landing(point,range){
   // Search a small ring around the click, not a roof several storeys higher.
@@ -299,7 +354,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
     const a=2*Math.PI*i/samples,x=point.x+r*Math.cos(a),z=point.z+r*Math.sin(a);
     if(!street.onBoard(x,z))continue;
     const y=floorAt(x,z,point.y-1.6,point.y+1.4);
-    if(!Number.isFinite(y)||!clear(x,y,z))continue;
+    if(!Number.isFinite(y)||!clear(x,y,z,standing))continue;
     const cost=r+Math.abs(y-point.y)*1.5;
     if(cost<score){score=cost;best=V(x,y,z)}
    }
@@ -329,14 +384,16 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   view.textContent=first?'第一人称':'第三人称';
   view.setAttribute('aria-label',view.textContent+'，切换到'+(first?'第三人称':'第一人称'));
   fly.setAttribute('aria-pressed',String(flying));
-  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃';
+  $('#explore-vertical').innerHTML=flying?'<b>空格 / C</b>升降':'<b>空格</b>跳跃　<b>C</b>下蹲 / 站立';
+  crouch.setAttribute('aria-pressed',String(lowered));
+  crouch.textContent=lowered?'站起':'下蹲';
   up.textContent=flying?'上升':'跳跃';down.hidden=!flying;
   dirty=true;
  }
  function project(dt=0,snap=false){
   // Compute both ends from the live pose, even when turning or walking
   // during the switch. Keep wall clearance independent of the blend.
-  eye.copy(feet);eye.y=eyeBase+eyeHeight;
+  eye.copy(feet);eye.y=eyeBase+eyeHeight-(standing-height);
   forward.set(Math.sin(yaw),0,-Math.cos(yaw));
   right.set(Math.cos(yaw),0,Math.sin(yaw));
   back.copy(forward).multiplyScalar(-Math.cos(pitch-.21));
@@ -366,8 +423,8 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   // Look out from the face instead of the centre of the neck stud.
   // On steps keep the eyes above the shoulders while the follow camera eases.
   eye.y+=close*(Math.max(0,feet.y-eyeBase)+.055*Math.abs(stride));
-  const face=(.5+.23*smooth(-pitch,.1,1.15))*close;
-  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward));
+  const face=(.5+.23*smooth(-pitch,.1,1.15)+duck*.14)*close;
+  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward),duck,hand);
   camera.position.copy(eye).addScaledVector(back,pull).addScaledVector(forward,face).multiplyScalar(unit);
   camera.lookAt(eye.copy(camera.position).add(heading));
   camera.updateMatrixWorld();
@@ -382,6 +439,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   tight=false;viewProgress=first?1:0;
   feet.copy(home.spot);eyeBase=feet.y;yaw=home.yaw;pitch=0;boom=10;
   flying=false;grounded=true;vertical=stride=phase=0;
+  lowered=false;duck=bend=hand=0;height=standing;
   release();refresh();resize(true);
  }
  function begin(point,input=point){
@@ -426,14 +484,38 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   first=!first;refresh();
  }
  function toggleFly(){
-  if(flying&&!clear(feet.x,feet.y,feet.z)){
+  if(flying&&!clear(feet.x,feet.y,feet.z,standing)){
    note('这里空间不足，请先飞到空旷处。');return;
   }
   if(flying&&!street.onBoard(feet.x,feet.z)){
    note('请先飞回底板上方再降落。');return;
   }
-  flying=!flying;vertical=0;grounded=false;
+  flying=!flying;vertical=0;grounded=false;lowered=false;
   refresh();note(flying?'飞行中 · 空格上升，C 下降':'已切换为步行',1400);
+ }
+ function toggleCrouch(){
+  if(flying)return;
+  if(lowered&&!clear(feet.x,feet.y,feet.z,standing)){
+   note('上方空间不足，移到开阔处再站起。');return;
+  }
+  lowered=!lowered;refresh();
+ }
+ function animatePlayer(dt){
+  if(bend!==Number(lowered)){
+   if(!lowered&&!flying&&!clear(feet.x,feet.y,feet.z,standing)){
+    lowered=true;refresh();
+   }
+   bend=clamp(bend+(lowered?1:-1)*dt/.29,0,1);
+   duck=T.MathUtils.smoothstep(bend,0,1);
+   height=standing-Math.max(0,1.4*(1-Math.cos(1.53*duck))-.4375*Math.sin(1.53*duck)+2.8*(1-Math.cos(.3*duck)));
+   dirty=true;
+  }
+  if(hand>0&&(pressId===null||hand<.30)){
+   hand+=Math.min(dt,.075);
+   if(pressId!==null)hand=Math.min(hand,.30);
+   if(hand>=.59)hand=0;
+   dirty=true;
+  }
  }
  function jump(){
   if(!flying&&grounded){grounded=false;vertical=12.8;dirty=true}
@@ -444,16 +526,23 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   let next=y;
   for(const b of street.nearby(x,z,radius)){
    if(b.max.y<=y+.025||b.min.y>=y+height-.01)continue;
-   if(!grounded||b.max.y>y+step)return false;
-   next=Math.max(next,b.max.y);
+   if(grounded&&b.max.y<=y+step&&supports(b,x,z))next=Math.max(next,b.max.y);
+   else if(street.touches(b,x,z,radius,y+.025,y+height-.01))return false;
   }
   if(next>y&&!clear(x,next,z))return false;
   feet.set(x,next,z);return true;
  }
  function stepWalk(dx,dz,dt){
   if((dx||dz)&&!advance(dx,dz)){
-   if(dx)advance(dx,0);
-   if(dz)advance(0,dz);
+   // Preserve the tangential component against vertical and diagonal walls.
+   const alongX=dx&&advance(dx,0);
+   const alongZ=dz&&advance(0,dz);
+   if(!alongX&&!alongZ){
+    const a=(dx+dz)/2,b=(dx-dz)/2;
+    if(Math.abs(a)>Math.abs(b)){
+     if(!advance(a,a)&&b)advance(b,-b);
+    }else if(b&&!advance(b,-b)&&a)advance(a,a);
+   }
   }
   const y=feet.y;
   vertical-=gravity*dt;
@@ -461,7 +550,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   grounded=false;
   if(vertical>0){
    for(const b of street.nearby(feet.x,feet.z,radius)){
-    if(b.min.y>=y+height-.01&&b.min.y<next+height){
+    if(b.min.y>=y+height-.01&&b.min.y<next+height&&street.touches(b,feet.x,feet.z,radius,y+height-.01,next+height)){
      next=Math.max(y,b.min.y-height);vertical=0;
     }
    }
@@ -473,12 +562,13 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(feet.y<street.bounds.min.y-2)reset();
  }
  function simulate(dt){
+  animatePlayer(dt);
   const held=code=>keys.has(code)?1:0;
   const forward=held('KeyW')-held('KeyS')-stick.y,side=held('KeyD')-held('KeyA')+stick.x;
   const lift=flying?held('Space')-held('KeyC'):0;
   const turnX=held('ArrowRight')-held('ArrowLeft'),turnY=held('ArrowUp')-held('ArrowDown');
   if(turnX||turnY){yaw+=turnX*dt*1.95;pitch=clamp(pitch+turnY*dt*1.5,-1.35,1.35);dirty=true}
-  const speed=(flying?11:6.5)*(held('ShiftLeft')||held('ShiftRight')?2:1);
+  const speed=(flying?11:6.5*(1-.54*duck))*(held('ShiftLeft')||held('ShiftRight')?2:1);
   const dist=speed*dt/Math.max(1,Math.hypot(forward,side,lift));
   const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*dist;
   const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*dist;
@@ -516,6 +606,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function release(){
   keys.clear();stick.set(0,0);pad.firstElementChild.style.transform='';
+  pressId=null;
   if(turn&&canvas.hasPointerCapture(turn.id))canvas.releasePointerCapture(turn.id);
   stickId=null;turn=null;canvas.style.cursor='';
   if(active)assembly?.endGesture();
@@ -526,6 +617,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  enter.onclick=action(e=>begin(null,e));
  pick.onclick=action(()=>{if(picking||ready())setPick(!picking);else note('请先完成当前操作。')});
  view.onclick=action(switchView);fly.onclick=action(toggleFly);
+ crouch.onclick=action(toggleCrouch);
  $('#explore-home').onclick=action(reset);
  $('#explore-exit').onclick=action(exit);
  window.addEventListener('blur',suspend);
@@ -560,6 +652,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   e.preventDefault();e.stopImmediatePropagation();keys.add(e.code);
   if(e.repeat)return;
   if(e.code==='KeyV')switchView();
+  if(e.code==='KeyC')toggleCrouch();
   if(e.code==='KeyF')toggleFly();
   if(e.code==='KeyR')reset();
   if(e.code==='Space')jump();
@@ -574,6 +667,9 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(picking){
    if(e.button===0){block(e);startPointer=e.pointerId;canvas.setPointerCapture(e.pointerId)}
    return;
+  }
+  if(e.button===0&&e.pointerType!=='touch'){
+   pressId=e.pointerId;hand=.001;dirty=true;
   }
   if(locked()){
    block(e);
@@ -623,8 +719,12 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(!turn||turn.id!==e.pointerId)return;
   const tap=turn.touch&&!turn.moved&&e.type==='pointerup';
   block(e);turn=null;canvas.style.cursor='';
-  if(tap)assembly?.tap(e);
+  if(tap){hand=.001;dirty=true;assembly?.tap(e)}
  }
+ // Release even when the free cursor has left the canvas during a hold.
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+  if(e.pointerId===pressId){pressId=null;dirty=true}
+ },true);
  onCanvas('pointerup',endTurn);onCanvas('pointercancel',endTurn);
  onCanvas('contextmenu',e=>{if(active)block(e)});
  onCanvas('mousedown',e=>{if(picking||turn||locked())block(e)});

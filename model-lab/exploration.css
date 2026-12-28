@@ -14,7 +14,8 @@
 body[data-look-locked] #explore-aim{display:block}
 body[data-look-locked] canvas{cursor:none!important}
 #explore-touch,#explore-status[hidden],#explore-touch [hidden],#explore-ui:has(button:disabled),body:has(#dock-panel.editing) #explore-ui,body[data-dock-solo]:not([data-dock-solo=""]) #explore-ui,
-body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-fly,#explore-home,#explore-exit),
+body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-crouch,#explore-fly,#explore-home,#explore-exit),
+body[data-travel="fly"] #explore-crouch,
 body[data-exploring] :is(#explore-enter,#explore-pick,#gestures,#dock-panel,#dock-back),
 body[data-picking-start] #explore-enter{display:none}
 body[data-picking-start] canvas{cursor:crosshair!important}
@@ -32,6 +33,7 @@ body[data-exploring] #dock-label{z-index:9}
  body[data-exploring] #explore-ui{max-width:calc(100vw - 20px)}
 }
 @media(max-width:440px){
+ body[data-exploring] #explore-ui button{padding-inline:5px}
  body:not([data-exploring]) #set-badge div{font-size:8px;letter-spacing:0;gap:3px}
  body:not([data-exploring]) #set-badge strong{font-size:9px}
 }
