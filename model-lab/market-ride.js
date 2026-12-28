@@ -158,8 +158,7 @@ function marketRide({rig,parts,unit,camera,canvas,controls,model,render,aim,fit,
   ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},d.screen);
   if(!d.wheel){
    // Solve the closest point to the pointer ray, not a fixed pixels/stud scale.
-   const v=d.origin.clone().sub(ray.ray.origin),u=ray.ray.direction,b=axis.dot(u);
-   const along=(b*u.dot(v)-axis.dot(v))/Math.max(1-b*b,.0001);
+   const along=axisLineParam(ray.ray,d.origin,axis);
    if(Math.abs(d.start+along/unit-distance)>1e-6)choose(d.start+along/unit);
   }else{
    let radians=(e.clientX-d.x)*.035;

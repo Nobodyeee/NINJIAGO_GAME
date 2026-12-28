@@ -1,6 +1,6 @@
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride,programs}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -20,19 +20,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   if(!value)return;
   const direction=directionOf(action);
   if(!direction)return; // incomplete editor draft
-  const axis=V(...direction),motion=new T.Matrix4();
-  if(action.transform==='translate'){
-   motion.makeTranslation(axis.multiplyScalar(value*unit));
-  }else{
-   const pin=V(...action.pivot).multiplyScalar(unit);
-   motion.makeRotationAxis(axis,T.MathUtils.degToRad(value));
-   const rotatedPin=pin.clone().applyMatrix4(motion);
-   motion.setPosition(pin.sub(rotatedPin));
-  }
-  for(const ref of action.refs){
-   const before=frames.get(ref);
-   frames.set(ref,before?before.clone().multiply(motion):motion);
-  }
+  const motion=mechanismMotion(frames,unit);
+  if(action.transform==='translate')motion.translate(action.refs,direction,value);
+  else motion.rotate(action.refs,action.pivot,direction,value);
  }
  // Keep simultaneous actions in their original application order (rightmost
  // matrix first). Do not reorder the stored actions or coupling indices.
@@ -44,6 +34,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return frames;
  }
  function pose(frames=motionFrames(actions)){
+  programs?.pose(frames);
   for(const [p,rest] of original){
    p.position.copy(rest.position);p.quaternion.copy(rest.quaternion);
   }
@@ -108,13 +99,15 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
  }
  function moved(){
-  return !!ride?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+  return !!ride?.moved||!!programs?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
  }
  function cancelDrag(){
   ride?.endDrag();
   if(!dragState)return;
+  const gesture=dragState.gesture;
   controls.enabled=restoreControls;
   dragState=null;
+  gesture?.end?.();
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
   render();
  }
@@ -129,15 +122,15 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  const dragRaycaster=new T.Raycaster();
  function coupledDelta(coupling,delta){
-  if(coupling?.mode==='sync-rotate')return delta/Number(coupling.ratio||1);
-  if(coupling?.mode==='rotate-translate')return delta*Number(coupling.circumference||0)/360;
+  if(coupling?.mode==='sync-rotate')return transmission.gear(delta,Number(coupling.ratio||1));
+  if(coupling?.mode==='rotate-translate')return transmission.travel(delta,Number(coupling.circumference||0));
   return 0;
  }
  function uncoupledDelta(coupling,delta){
   if(coupling?.mode==='sync-rotate')return delta*Number(coupling.ratio||1);
   if(coupling?.mode==='rotate-translate'){
    const circumference=Number(coupling.circumference||0);
-   return circumference?delta*360/circumference:0;
+   return circumference?transmission.turn(delta,circumference):0;
   }
   return 0;
  }
@@ -177,10 +170,6 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   dragRaycaster.setFromCamera(point,camera);
   return dragRaycaster.ray.clone();
  }
- function axisLineParam(line,origin,axis,fallback){
-  const d=axis.dot(line.direction),r=origin.clone().sub(line.origin),b=axis.dot(r),c=line.direction.dot(r),den=1-d*d;
-  return den>.0001?(d*c-b)/den:axis.dot(fallback.clone().sub(origin));
- }
  function findContinuous(hit){
   const groups=byPart.get(hit?.part)||[];
   for(const group of groups){
@@ -190,9 +179,17 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return null;
  }
  function dragStart(hit,e){
-  if(e.button!==0||!hit)return false;
+  if(e.button!==0||!hit||dragState||ride?.dragging)return false;
   if(ride&&!byPart.has(hit.part)&&ride.actionFor(hit.part)){
    return ride.startDrag(hit,e,ride.actionFor(hit.part),screenRay(e));
+  }
+  const special=!byPart.has(hit.part)&&programs?.actionFor(hit.part);
+  if(special){
+   if(e.shiftKey||!special.draggable)return false;
+   const gesture=special.program.startDrag(hit,e,screenRay(e));
+   if(!gesture)return false;
+   dragState={id:e.pointerId,gesture};
+   return beginDrag(special);
   }
   const found=findContinuous(hit);
   if(!found)return false;
@@ -225,6 +222,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    }
    dragState={id:e.pointerId,action,group,kind:'rotate',origin:pivot,axis,plane,startVec,screen,baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
   }
+  return beginDrag(group);
+ }
+ function beginDrag(group){
   restoreControls=controls.enabled;
   controls.enabled=false;
   highlightAction(group);
@@ -237,6 +237,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
   if(!(e.buttons&1)){dragEnd(e);return true}
   const state=dragState,line=screenRay(e),action=state.action;
+  if(state.gesture){state.gesture.move(e,line);return true}
   let value=state.baseValue;
   if(state.kind==='translate'){
    value+= (axisLineParam(line,state.origin,state.axis,state.origin)-state.startParam)/unit;
@@ -249,7 +250,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    const current=point.sub(state.origin).projectOnPlane(state.axis);
    if(current.lengthSq()<1e-8)return true;
    const angle=Math.atan2(state.axis.dot(state.startVec.clone().cross(current)),state.startVec.dot(current));
-   value+=T.MathUtils.radToDeg(angle);
+   // Accumulate successive signed deltas across the ±180° seam.
+   state.startVec.copy(current).normalize();
+   value=action.current+T.MathUtils.radToDeg(angle);
   }
   if(!action.unbounded)value=Math.max(action.minValue,Math.min(action.maxValue,value));
   action.current=value;
@@ -260,25 +263,27 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  function dragEnd(e){
   if(ride?.dragging)return ride.endDrag(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
-  controls.enabled=restoreControls;
-  dragState=null;
-  const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
-  render();
+  cancelDrag();updatePanel();
   return true;
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  cancelDrag();
   ride?.reset();
+  programs?.reset();
   swap=null;
   for(const b of boards)b.piece=b.home;
   for(const a of actions){
    cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
   }
-  cancelDrag();
   for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
   pose();
  }
  function play(group,part){
+  if(group.program){
+   if(group.joined){clearHighlight();group.program.play?.(part)}
+   return;
+  }
   if(ride?.play(group))return;
   if(group.draggable)return;
   const list=group.actions;
@@ -407,6 +412,6 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   render();
  }
  return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
-  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p),setGroups,byPart,
+  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p)||programs?.actionFor(p),setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }

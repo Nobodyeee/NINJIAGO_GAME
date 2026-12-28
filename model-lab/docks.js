@@ -46,6 +46,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  });
  check(parts.size===spec.parts,'模型部件数已变化');
  if(spec.set==='71799')alignMarketCable(parts,unit);
+ if(setAligners[spec.set]){
+  setAligners[spec.set](parts,unit);
+  model.updateMatrixWorld(true);
+ }
  // Expose a read-only inspection handle for local calibration. It is useful
  // while matching a play feature from the manual to the imported part refs.
  // The production page does not render any extra UI from this handle.
@@ -145,10 +149,19 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   focusMode:active=>{follows=!active;animatingView=false;floor.visible=!active&&!solo},
   canFocus:()=>!moving&&!solo&&!exploring&&!editor.active
  }):null;
- const updateCable=()=>{crane?.();ride?.visibility()};
+ if(ride)for(const g of spec.groups)for(const a of g.actions)for(const ref of a.refs){
+  check(!ride.has(parts.get(ref)),g.name+' 与缆车共用零件 #'+ref);
+ }
+ const programs=typeof setProgram==='function'?installPrograms(setProgram,{
+  spec,parts,unit,room,owner,model,camera,canvas,controls,still,check,clearHighlight,
+  refresh(){editor.pose();updatePanel();render()},
+  ready:()=>!!editor&&!moving&&!editor.active
+ },ride):null;
+ const updateCable=()=>{crane?.();ride?.visibility();programs?.visibility()};
 
  function place(){
   ride?.link(!solo&&['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
+  programs?.sync(solo,editor);
   for(const j of joints){
    const f=smooth(j.at),node=j.node;
    if(j.pin){
@@ -386,7 +399,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride,programs});
  ride?.bindPlayer(editor);
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
@@ -641,9 +654,9 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  return {resize,unit,panorama,clearHighlight,endGesture,pointerDown,pointerMove,pointerUp,
   get dragging(){return editor.dragging||!!boatDragState},
-  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||editor.byPart.size))hoverAt(point)},
+  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||programs||editor.byPart.size))hoverAt(point)},
   tap:e=>queueTap(e,rayHit(e)),
   ready:()=>!moving&&!solo&&!editor.active&&!editor.dragging&&!boatDragState,
   setExploring(next){endGesture();ride?.leaveView();exploring=next},
-  movable:p=>editor.byPart.has(p)||ride?.has(p)||!!boat&&owner.get(p)===boat};
+  movable:p=>editor.byPart.has(p)||ride?.has(p)||programs?.has(p)||!!boat&&owner.get(p)===boat};
 }

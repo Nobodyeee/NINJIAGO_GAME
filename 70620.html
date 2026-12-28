@@ -1776,6 +1776,144 @@ function stickerPlane(mesh,assets,code,rec){
  return face(normal,mid,scale*aspect,scale,zUp);
 }
 
+const setAligners={};
+// A continuous strand with a reusable vertex buffer, including the eye splice.
+function makeRope(parent,unit,name,radius=.041){
+ const rings=640,sides=8,xyz=new T.BufferAttribute(new Float32Array(rings*sides*3),3);
+ const normals=new T.BufferAttribute(new Float32Array(rings*sides*3),3);
+ const geometry=new T.BufferGeometry(),indices=[];
+ for(let i=1;i<rings;i++)for(let j=0;j<sides;j++){
+  const a=(i-1)*sides+j,b=(i-1)*sides+(j+1)%sides;
+  indices.push(a,b,a+sides,b,b+sides,a+sides);
+ }
+ geometry.setAttribute('position',xyz);geometry.setAttribute('normal',normals);geometry.setIndex(indices);
+ const line=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0x493a2b,roughness:.82,side:T.DoubleSide}));
+ line.name=name;line.frustumCulled=false;parent.add(line);
+ const path=Array.from({length:rings},()=>V()),a=V(),b=V(),axis=V(),normal=V();
+ const circle=Array.from({length:sides},(_,j)=>[Math.cos(2*Math.PI*j/sides),Math.sin(2*Math.PI*j/sides)]);
+ let count=0;
+ function start(){count=0}
+ function point(x,y,z){
+  if(count>=rings)throw Error(name+' 绳索采样点超过 '+rings);
+  path[count++].set(x,y,z);
+ }
+ function finish(){
+  a.set(0,0,1);
+  for(let i=0;i<count;i++){
+   axis.subVectors(path[Math.min(i+1,count-1)],path[Math.max(i-1,0)]).normalize();
+   if(Math.abs(axis.dot(a))>.999)a.set(1,0,0);
+   b.crossVectors(axis,a).normalize();a.crossVectors(b,axis).normalize();
+   const p=path[i];
+   for(let j=0;j<sides;j++){
+    const k=i*sides+j,[x,y]=circle[j];
+    normal.copy(a).multiplyScalar(x).addScaledVector(b,y);
+    normals.setXYZ(k,normal.x,normal.y,normal.z);
+    xyz.setXYZ(k,(p.x+normal.x*radius)*unit,(p.y+normal.y*radius)*unit,(p.z+normal.z*radius)*unit);
+   }
+  }
+  geometry.setDrawRange(0,Math.max(0,count-1)*sides*6);
+  xyz.needsUpdate=normals.needsUpdate=true;
+ }
+ return {line,start,point,finish};
+}
+
+// Distances are in studs and angles in degrees. Negative ratios reverse the drive.
+const transmission=Object.freeze({
+ gear:(degrees,ratio)=>degrees/ratio,
+ travel:(degrees,perTurn)=>degrees*perTurn/360,
+ turn:(distance,perTurn)=>distance*360/perTurn
+});
+
+// Post-multiply in assembled coordinates. A later hinge follows every earlier
+// movement of the same piece, including a rotated or translated carrier.
+function mechanismMotion(frames,unit,allowed){
+ function apply(refs,transform){
+  for(const ref of refs){
+   if(allowed&&!allowed.has(ref))throw Error('机关未声明零件 #'+ref);
+   const before=frames.get(ref);
+   frames.set(ref,before?before.clone().multiply(transform):transform);
+  }
+ }
+ function direction(axis){
+  const v=V(...axis);
+  if(!(v.lengthSq()>1e-12))throw Error('机关方向无效');
+  return v.normalize();
+ }
+ return {
+  translate(refs,axis,studs){
+   if(!Number.isFinite(studs))throw Error('机关位移无效');
+   if(studs)apply(refs,new T.Matrix4().makeTranslation(direction(axis).multiplyScalar(studs*unit)));
+  },
+  rotate(refs,pivot,axis,degrees){
+   if(!Number.isFinite(degrees))throw Error('机关角度无效');
+   if(!degrees)return;
+   const pin=V(...pivot).multiplyScalar(unit);
+   const transform=new T.Matrix4().makeRotationAxis(direction(axis),T.MathUtils.degToRad(degrees));
+   transform.setPosition(pin.sub(pin.clone().applyMatrix4(transform)));
+   apply(refs,transform);
+  }
+ };
+}
+
+// Closest point along a world-space, normalized axis to the pointer ray.
+function axisLineParam(line,origin,axis,fallback=origin){
+ const d=axis.dot(line.direction),r=origin.clone().sub(line.origin),b=axis.dot(r),c=line.direction.dot(r),den=1-d*d;
+ return den>.0001?(d*c-b)/den:axis.dot(fallback.clone().sub(origin));
+}
+
+// Set-specific programs share the editor's pose pass, picking and gestures.
+// The cable car keeps its existing controller and reserves its own parts.
+function installPrograms(install,context,ride){
+ const {spec,parts,room,unit,check,clearHighlight}=context;
+ const programs=[],bound=new Map(),owned=new Set();
+ const reserved=new Set(spec.groups.flatMap(g=>g.actions.flatMap(a=>a.refs)));
+ function register(program){
+  const {name,refs,triggers=refs,modules=[]}=program;
+  check(name&&Array.isArray(refs)&&refs.length&&typeof program.pose==='function','机关缺少名称、零件或姿态函数');
+  const allowed=new Set(refs);
+  check(allowed.size===refs.length,name+' 重复声明零件');
+  for(const id of modules)check(room.has(id),name+' 未知模块 '+id);
+  for(const ref of refs){
+   const part=parts.get(ref);
+   check(part&&!reserved.has(ref)&&!owned.has(ref)&&!ride?.has(part),name+' 零件缺失或已被占用 #'+ref);
+  }
+  const group={name,program,draggable:!!program.startDrag,actions:[{refs}],joined:true,allowed,modules};
+  for(const ref of triggers)check(allowed.has(ref),name+' 触发件未列入 refs #'+ref);
+  for(const ref of refs)owned.add(ref);
+  for(const ref of triggers)bound.set(parts.get(ref),group);
+  programs.push(group);
+  return group;
+ }
+ install({...context,register,transmission,axisLineParam,makeRope});
+ return {
+  actionFor(part){
+   const group=bound.get(part);
+   return group?.joined?group:null;
+  },
+  has:part=>owned.has(Number(part.userData.ref)),
+  get moved(){return programs.some(g=>g.program.moved)},
+  pose(frames){
+   for(const g of programs)if(g.joined)g.program.pose(mechanismMotion(frames,unit,g.allowed));
+  },
+  reset(){for(const g of programs)g.program.reset?.()},
+  visibility(){for(const g of programs)g.program.visibility?.(g.joined)},
+  sync(solo,player){
+   let changed=false;
+   for(const g of programs){
+    if(!g.modules.length)continue;
+    const joined=!solo&&g.modules.every(id=>!room.get(id).open&&!room.get(id).at);
+    if(g.joined===joined)continue;
+    g.joined=joined;changed=true;
+    if(!joined){
+     player.dragCancel();clearHighlight();g.program.reset?.();
+    }
+    g.program.link?.(joined);
+   }
+   if(changed)player.pose();
+  }
+ };
+}
+
 // One joint per assembly, using stable part refs from the original LXF or
 // Studio import. Keep local transforms and decal children intact.
 function installDocks({model,camera,controls,renderer,render,floor},spec){
@@ -1824,6 +1962,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  });
  check(parts.size===spec.parts,'模型部件数已变化');
  if(spec.set==='71799')alignMarketCable(parts,unit);
+ if(setAligners[spec.set]){
+  setAligners[spec.set](parts,unit);
+  model.updateMatrixWorld(true);
+ }
  // Expose a read-only inspection handle for local calibration. It is useful
  // while matching a play feature from the manual to the imported part refs.
  // The production page does not render any extra UI from this handle.
@@ -1923,10 +2065,19 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   focusMode:active=>{follows=!active;animatingView=false;floor.visible=!active&&!solo},
   canFocus:()=>!moving&&!solo&&!exploring&&!editor.active
  }):null;
- const updateCable=()=>{crane?.();ride?.visibility()};
+ if(ride)for(const g of spec.groups)for(const a of g.actions)for(const ref of a.refs){
+  check(!ride.has(parts.get(ref)),g.name+' 与缆车共用零件 #'+ref);
+ }
+ const programs=typeof setProgram==='function'?installPrograms(setProgram,{
+  spec,parts,unit,room,owner,model,camera,canvas,controls,still,check,clearHighlight,
+  refresh(){editor.pose();updatePanel();render()},
+  ready:()=>!!editor&&!moving&&!editor.active
+ },ride):null;
+ const updateCable=()=>{crane?.();ride?.visibility();programs?.visibility()};
 
  function place(){
   ride?.link(!solo&&['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
+  programs?.sync(solo,editor);
   for(const j of joints){
    const f=smooth(j.at),node=j.node;
    if(j.pin){
@@ -2164,7 +2315,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride,programs});
  ride?.bindPlayer(editor);
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
@@ -2419,16 +2570,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  return {resize,unit,panorama,clearHighlight,endGesture,pointerDown,pointerMove,pointerUp,
   get dragging(){return editor.dragging||!!boatDragState},
-  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||editor.byPart.size))hoverAt(point)},
+  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||programs||editor.byPart.size))hoverAt(point)},
   tap:e=>queueTap(e,rayHit(e)),
   ready:()=>!moving&&!solo&&!editor.active&&!editor.dragging&&!boatDragState,
   setExploring(next){endGesture();ride?.leaveView();exploring=next},
-  movable:p=>editor.byPart.has(p)||ride?.has(p)||!!boat&&owner.get(p)===boat};
+  movable:p=>editor.byPart.has(p)||ride?.has(p)||programs?.has(p)||!!boat&&owner.get(p)===boat};
 }
 
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride,programs}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -2448,19 +2599,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   if(!value)return;
   const direction=directionOf(action);
   if(!direction)return; // incomplete editor draft
-  const axis=V(...direction),motion=new T.Matrix4();
-  if(action.transform==='translate'){
-   motion.makeTranslation(axis.multiplyScalar(value*unit));
-  }else{
-   const pin=V(...action.pivot).multiplyScalar(unit);
-   motion.makeRotationAxis(axis,T.MathUtils.degToRad(value));
-   const rotatedPin=pin.clone().applyMatrix4(motion);
-   motion.setPosition(pin.sub(rotatedPin));
-  }
-  for(const ref of action.refs){
-   const before=frames.get(ref);
-   frames.set(ref,before?before.clone().multiply(motion):motion);
-  }
+  const motion=mechanismMotion(frames,unit);
+  if(action.transform==='translate')motion.translate(action.refs,direction,value);
+  else motion.rotate(action.refs,action.pivot,direction,value);
  }
  // Keep simultaneous actions in their original application order (rightmost
  // matrix first). Do not reorder the stored actions or coupling indices.
@@ -2472,6 +2613,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return frames;
  }
  function pose(frames=motionFrames(actions)){
+  programs?.pose(frames);
   for(const [p,rest] of original){
    p.position.copy(rest.position);p.quaternion.copy(rest.quaternion);
   }
@@ -2536,13 +2678,15 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
  }
  function moved(){
-  return !!ride?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+  return !!ride?.moved||!!programs?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
  }
  function cancelDrag(){
   ride?.endDrag();
   if(!dragState)return;
+  const gesture=dragState.gesture;
   controls.enabled=restoreControls;
   dragState=null;
+  gesture?.end?.();
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
   render();
  }
@@ -2557,15 +2701,15 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  const dragRaycaster=new T.Raycaster();
  function coupledDelta(coupling,delta){
-  if(coupling?.mode==='sync-rotate')return delta/Number(coupling.ratio||1);
-  if(coupling?.mode==='rotate-translate')return delta*Number(coupling.circumference||0)/360;
+  if(coupling?.mode==='sync-rotate')return transmission.gear(delta,Number(coupling.ratio||1));
+  if(coupling?.mode==='rotate-translate')return transmission.travel(delta,Number(coupling.circumference||0));
   return 0;
  }
  function uncoupledDelta(coupling,delta){
   if(coupling?.mode==='sync-rotate')return delta*Number(coupling.ratio||1);
   if(coupling?.mode==='rotate-translate'){
    const circumference=Number(coupling.circumference||0);
-   return circumference?delta*360/circumference:0;
+   return circumference?transmission.turn(delta,circumference):0;
   }
   return 0;
  }
@@ -2605,10 +2749,6 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   dragRaycaster.setFromCamera(point,camera);
   return dragRaycaster.ray.clone();
  }
- function axisLineParam(line,origin,axis,fallback){
-  const d=axis.dot(line.direction),r=origin.clone().sub(line.origin),b=axis.dot(r),c=line.direction.dot(r),den=1-d*d;
-  return den>.0001?(d*c-b)/den:axis.dot(fallback.clone().sub(origin));
- }
  function findContinuous(hit){
   const groups=byPart.get(hit?.part)||[];
   for(const group of groups){
@@ -2618,9 +2758,17 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return null;
  }
  function dragStart(hit,e){
-  if(e.button!==0||!hit)return false;
+  if(e.button!==0||!hit||dragState||ride?.dragging)return false;
   if(ride&&!byPart.has(hit.part)&&ride.actionFor(hit.part)){
    return ride.startDrag(hit,e,ride.actionFor(hit.part),screenRay(e));
+  }
+  const special=!byPart.has(hit.part)&&programs?.actionFor(hit.part);
+  if(special){
+   if(e.shiftKey||!special.draggable)return false;
+   const gesture=special.program.startDrag(hit,e,screenRay(e));
+   if(!gesture)return false;
+   dragState={id:e.pointerId,gesture};
+   return beginDrag(special);
   }
   const found=findContinuous(hit);
   if(!found)return false;
@@ -2653,6 +2801,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    }
    dragState={id:e.pointerId,action,group,kind:'rotate',origin:pivot,axis,plane,startVec,screen,baseValue:action.current,starts:new Map(group.actions.map(a=>[a,a.current]))};
   }
+  return beginDrag(group);
+ }
+ function beginDrag(group){
   restoreControls=controls.enabled;
   controls.enabled=false;
   highlightAction(group);
@@ -2665,6 +2816,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
   if(!(e.buttons&1)){dragEnd(e);return true}
   const state=dragState,line=screenRay(e),action=state.action;
+  if(state.gesture){state.gesture.move(e,line);return true}
   let value=state.baseValue;
   if(state.kind==='translate'){
    value+= (axisLineParam(line,state.origin,state.axis,state.origin)-state.startParam)/unit;
@@ -2677,7 +2829,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    const current=point.sub(state.origin).projectOnPlane(state.axis);
    if(current.lengthSq()<1e-8)return true;
    const angle=Math.atan2(state.axis.dot(state.startVec.clone().cross(current)),state.startVec.dot(current));
-   value+=T.MathUtils.radToDeg(angle);
+   // Accumulate successive signed deltas across the ±180° seam.
+   state.startVec.copy(current).normalize();
+   value=action.current+T.MathUtils.radToDeg(angle);
   }
   if(!action.unbounded)value=Math.max(action.minValue,Math.min(action.maxValue,value));
   action.current=value;
@@ -2688,25 +2842,27 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  function dragEnd(e){
   if(ride?.dragging)return ride.endDrag(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
-  controls.enabled=restoreControls;
-  dragState=null;
-  const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
-  render();
+  cancelDrag();updatePanel();
   return true;
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  cancelDrag();
   ride?.reset();
+  programs?.reset();
   swap=null;
   for(const b of boards)b.piece=b.home;
   for(const a of actions){
    cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
   }
-  cancelDrag();
   for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
   pose();
  }
  function play(group,part){
+  if(group.program){
+   if(group.joined){clearHighlight();group.program.play?.(part)}
+   return;
+  }
   if(ride?.play(group))return;
   if(group.draggable)return;
   const list=group.actions;
@@ -2835,7 +2991,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   render();
  }
  return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
-  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p),setGroups,byPart,
+  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p)||programs?.actionFor(p),setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }
 
@@ -2989,6 +3145,9 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    return false;
   }
  }
+ // Validate built-ins with the same parser as editor imports, even when a
+ // browser has a newer local export. Keep the original exported values.
+ readFile({...format,groups:initialGroups});
  try{
   const stored=localStorage.getItem(storageKey);
   if(stored)saved=readFile(JSON.parse(stored)).groups;
@@ -3211,6 +3370,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
   const group=materializedGroup();
   if(!group.name.trim())return '请给动作组取一个名称。';
   if(!group.actions.length)return '动作组至少需要一个动作。';
+  if(group.triggerMode==='button'&&group.actions.some(a=>a.type==='continuous'))return '无级调节需要拖动零件，请允许零件触发。';
   if(group.actions.some(a=>a.type==='continuous')&&group.actions.some(a=>a.type!=='continuous'))return '无极旋转动作需要单独保存为一个动作组。';
   if(saved.some((a,i)=>i!==edited&&a.name===group.name))return '已有同名动作组，请换一个名称。';
   try{
@@ -4494,7 +4654,7 @@ async function open(){
  const floor=new T.Mesh(new T.PlaneGeometry(span.x*1.65,span.z*1.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
  const render=()=>renderer.render(scene,camera);
- const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70620","stud":0.32,"parts":4756,"overviewText":"沿河两间房、商业街、屋顶与小船","columns":[["沿河","white wood skiff"],["商业街","tiles flat fashion street"],["楼顶","sign tower sushi"]],"baseCount":1266,"baseRefs":"31 210 526-569 587-1342 1473-1481 1483-1525 1527-1531 1630-1729 1899-1905 3136-3137 3141-3180 3223-3225 3441-3442 3444 3465-3469 3600-3602 3784-3786 4039-4047 4095-4196 4446-4452 4472-4474 4489-4496 4545-4549 4552 4554-4557 4559-4566 4591 4595-4599 4601-4602 4604 4606 4614-4628 4636-4647 4649-4651 4654-4663 4665-4672 4676-4707 4710-4711 4768 4844","modules":[{"id":"skiff","name":"小船","book":1,"pages":[67,70],"step":42,"count":44,"refs":"4769-4801 4803-4805 4807-4814","parent":null,"description":"沿河面驶出，船篷和桨留在船上。","mode":"slide","offset":[0,0,17]},{"id":"white","name":"白墙房","book":1,"pages":[204,215],"step":205,"count":164,"refs":"133 1906-2004 3337-3346 4278-4279 4307 4315 4497-4500 4505-4521 4567-4590 4592-4594 4760 4831","parent":null,"description":"商业街先抬起，再移开带灰色窗檐的白墙房。","requires":["street"],"offset":[17,6,-8]},{"id":"wood","name":"木窗房","book":1,"pages":[216,223],"step":224,"count":148,"refs":"189 1532-1629 3783 4205 4207 4219 4444-4445 4453-4471 4475-4485 4501-4504 4603 4605 4607-4613","parent":null,"description":"上方平台让开后，木窗、黑瓦和室内陈设一同移出。","requires":["street"],"offset":[-1,6,16]},{"id":"street","name":"商业街","book":2,"pages":[10,128],"step":213,"count":1169,"refs":"11 17 28-29 134-163 165 188 196-209 327-374 463-525 570-586 1343-1350 1471-1472 1482 1526 2005-2472 3005-3119 3128-3135 3138-3140 3347-3362 3375-3392 3434 3437-3439 3443 3447-3448 3452-3453 3553 3603-3609 3616-3618 3641-3665 3676 3694-3710 3716 3723 3731-3772 3787-3789 3791-3792 3795-3806 4048-4054 4056-4059 4061-4067 4197-4204 4206 4208-4216 4218 4220-4240 4243-4249 4261-4264 4277 4280-4290 4293-4299 4305-4306 4308-4314 4316-4325 4337-4346 4349-4361 4364-4370 4418-4443 4486-4488 4522-4544 4558 4600 4629-4635 4648 4652-4653 4664 4673-4675 4708-4709 4761-4767 4845-4851 4859 4926-4927 4929-4931","parent":null,"description":"螃蟹餐厅、商铺和环形步道一起抬升，带动所有上层。","offset":[0,16,0]},{"id":"fashion","name":"服装店","book":2,"pages":[130,211],"step":321,"count":665,"refs":"131-132 164 300-326 375-399 451-462 1351-1360 2473-2791 3003-3004 3120-3127 3363-3374 3435-3436 3446 3450 3470-3552 3554-3572 3575-3576 3611-3614 3666-3668 3670-3675 3677-3693 3720-3722 3724-3726 3728-3730 3773 3793-3794 3807-3820 3833 3874-3905 3908-3909 3990-3995 4217 4241-4242 4250-4256 4258 4260 4265-4276 4291-4292 4326-4336 4347-4348 4550-4551 4860","parent":"street","description":"樱花枝、后方楼体和电梯井上段随服装店抬升。","extraStep":326,"offset":[0,22,0]},{"id":"flat","name":"黄墙公寓","book":3,"pages":[10,35],"step":74,"count":246,"refs":"2792-2798 2834-2960 2965-3002 3433 3440 3445 3449 3457-3464 3775-3782 3821-3832 3834-3873 3906-3907","parent":"fashion","description":"带黑瓦斜顶的公寓从服装店后侧分离。","offset":[16,8,-6]},{"id":"tiles","name":"公寓屋顶","book":3,"pages":[28,34],"step":73,"count":139,"refs":"2799-2833 2961-2964 3910-3989 4019-4038","parent":"flat","description":"两片黑瓦连同屋脊和卫星天线一起抬起。","offset":[8,10,-3]},{"id":"sushi","name":"寿司台","book":3,"pages":[38,114],"step":154,"count":629,"refs":"12-15 30 211-299 400-450 1361-1470 1730-1771 1835-1898 3181-3222 3573-3574 3619-3640 3711-3715 3717-3719 3727 3774 3996-4018 4257 4259 4300-4304 4362-4363 4371-4417 4712-4751 4852-4858 4861-4925 4928","parent":"fashion","description":"弧形屋檐、河豚灯和塔楼随寿司台移动。","extraStep":219,"offset":[-10,11,5]},{"id":"tower","name":"塔楼下层","book":3,"pages":[89,96],"step":176,"count":85,"refs":"0 1772-1834 3226-3233 3577-3578 3586-3587 3591 3593-3594 4752-4757","parent":"sushi","description":"抬起八角塔身，露出寿司台后方的安装位置。","offset":[1,10,0]},{"id":"sign","name":"招牌塔顶","book":3,"pages":[97,108],"step":208,"count":201,"refs":"190-195 3234-3336 3393-3432 3451 3454-3456 3579-3585 3588-3590 3592 3595-3599 3610 3615 3790 4068-4094 4758-4759","parent":"tower","description":"圆形招牌、弧形墙面和塔尖一同取下。","offset":[3,10,-1]}],"title":"城市","view":[0.76,0.44,1]});
+ const assembly=installDocks({model,camera,controls,renderer,render,floor},{"set":"70620","stud":0.32,"parts":4756,"overviewText":"沿河两间房、商业街、屋顶与小船","columns":[["沿河","white wood skiff"],["商业街","tiles flat fashion street"],["楼顶","sign tower sushi"]],"baseCount":1266,"baseRefs":"31 210 526-569 587-1342 1473-1481 1483-1525 1527-1531 1630-1729 1899-1905 3136-3137 3141-3180 3223-3225 3441-3442 3444 3465-3469 3600-3602 3784-3786 4039-4047 4095-4196 4446-4452 4472-4474 4489-4496 4545-4549 4552 4554-4557 4559-4566 4591 4595-4599 4601-4602 4604 4606 4614-4628 4636-4647 4649-4651 4654-4663 4665-4672 4676-4707 4710-4711 4768 4844","modules":[{"id":"skiff","name":"小船","book":1,"pages":[67,70],"step":42,"count":44,"refs":"4769-4801 4803-4805 4807-4814","parent":null,"description":"沿河面驶出，船篷和桨留在船上。","mode":"slide","offset":[0,0,17]},{"id":"white","name":"白墙房","book":1,"pages":[204,215],"step":205,"count":164,"refs":"133 1906-2004 3337-3346 4278-4279 4307 4315 4497-4500 4505-4521 4567-4590 4592-4594 4760 4831","parent":null,"description":"商业街先抬起，再移开带灰色窗檐的白墙房。","requires":["street"],"offset":[17,6,-8]},{"id":"wood","name":"木窗房","book":1,"pages":[216,223],"step":224,"count":148,"refs":"189 1532-1629 3783 4205 4207 4219 4444-4445 4453-4471 4475-4485 4501-4504 4603 4605 4607-4613","parent":null,"description":"上方平台让开后，木窗、黑瓦和室内陈设一同移出。","requires":["street"],"offset":[-1,6,16]},{"id":"street","name":"商业街","book":2,"pages":[10,128],"step":213,"count":1169,"refs":"11 17 28-29 134-163 165 188 196-209 327-374 463-525 570-586 1343-1350 1471-1472 1482 1526 2005-2472 3005-3119 3128-3135 3138-3140 3347-3362 3375-3392 3434 3437-3439 3443 3447-3448 3452-3453 3553 3603-3609 3616-3618 3641-3665 3676 3694-3710 3716 3723 3731-3772 3787-3789 3791-3792 3795-3806 4048-4054 4056-4059 4061-4067 4197-4204 4206 4208-4216 4218 4220-4240 4243-4249 4261-4264 4277 4280-4290 4293-4299 4305-4306 4308-4314 4316-4325 4337-4346 4349-4361 4364-4370 4418-4443 4486-4488 4522-4544 4558 4600 4629-4635 4648 4652-4653 4664 4673-4675 4708-4709 4761-4767 4845-4851 4859 4926-4927 4929-4931","parent":null,"description":"螃蟹餐厅、商铺和环形步道一起抬升，带动所有上层。","offset":[0,16,0]},{"id":"fashion","name":"服装店","book":2,"pages":[130,211],"step":321,"count":665,"refs":"131-132 164 300-326 375-399 451-462 1351-1360 2473-2791 3003-3004 3120-3127 3363-3374 3435-3436 3446 3450 3470-3552 3554-3572 3575-3576 3611-3614 3666-3668 3670-3675 3677-3693 3720-3722 3724-3726 3728-3730 3773 3793-3794 3807-3820 3833 3874-3905 3908-3909 3990-3995 4217 4241-4242 4250-4256 4258 4260 4265-4276 4291-4292 4326-4336 4347-4348 4550-4551 4860","parent":"street","description":"樱花枝、后方楼体和电梯井上段随服装店抬升。","extraStep":326,"offset":[0,22,0]},{"id":"flat","name":"黄墙公寓","book":3,"pages":[10,35],"step":74,"count":246,"refs":"2792-2798 2834-2960 2965-3002 3433 3440 3445 3449 3457-3464 3775-3782 3821-3832 3834-3873 3906-3907","parent":"fashion","description":"带黑瓦斜顶的公寓从服装店后侧分离。","offset":[16,8,-6]},{"id":"tiles","name":"公寓屋顶","book":3,"pages":[28,34],"step":73,"count":139,"refs":"2799-2833 2961-2964 3910-3989 4019-4038","parent":"flat","description":"两片黑瓦连同屋脊和卫星天线一起抬起。","offset":[8,10,-3]},{"id":"sushi","name":"寿司台","book":3,"pages":[38,114],"step":154,"count":629,"refs":"12-15 30 211-299 400-450 1361-1470 1730-1771 1835-1898 3181-3222 3573-3574 3619-3640 3711-3715 3717-3719 3727 3774 3996-4018 4257 4259 4300-4304 4362-4363 4371-4417 4712-4751 4852-4858 4861-4925 4928","parent":"fashion","description":"弧形屋檐、河豚灯和塔楼随寿司台移动。","extraStep":219,"offset":[-10,11,5]},{"id":"tower","name":"塔楼下层","book":3,"pages":[89,96],"step":176,"count":85,"refs":"0 1772-1834 3226-3233 3577-3578 3586-3587 3591 3593-3594 4752-4757","parent":"sushi","description":"抬起八角塔身，露出寿司台后方的安装位置。","offset":[1,10,0]},{"id":"sign","name":"招牌塔顶","book":3,"pages":[97,108],"step":208,"count":201,"refs":"190-195 3234-3336 3393-3432 3451 3454-3456 3579-3585 3588-3590 3592 3595-3599 3610 3615 3790 4068-4094 4758-4759","parent":"tower","description":"圆形招牌、弧形墙面和塔尖一同取下。","offset":[3,10,-1]}],"title":"城市","view":[0.76,0.44,1],"groups":[]});
  const exploration=installExploration({scene,camera,controls,renderer,render,assembly,
   districts:()=>[['70620',model]],unit:assembly.unit});
  function resize(){

@@ -126,11 +126,12 @@ async function load(id){
  const buff=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {scene:src}=await new GLTFLoader().parseAsync(buff,'');
  const obj=new T.Group();
- if(id==='71799'){
-  const marketParts=new Map();
-  src.traverse(m=>{if(m.isMesh)marketParts.set(Number(m.userData.ref),m)});
-  alignMarketCable(marketParts,unit);
-  marketCable(marketParts,unit,obj);
+ if(id==='71799'||setAligners[id]){
+  const pieces=new Map();
+  src.traverse(m=>{if(m.isMesh)pieces.set(Number(m.userData.ref),m)});
+  if(id==='71799')alignMarketCable(pieces,unit);
+  setAligners[id]?.(pieces,unit);
+  if(id==='71799')marketCable(pieces,unit,obj);
  }
  src.updateMatrixWorld(true);
  const refs=parent.districtStickerRefs[id],textures=await decalTextures(stickerImagesFor(id),refs);

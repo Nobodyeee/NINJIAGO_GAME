@@ -148,6 +148,9 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    return false;
   }
  }
+ // Validate built-ins with the same parser as editor imports, even when a
+ // browser has a newer local export. Keep the original exported values.
+ readFile({...format,groups:initialGroups});
  try{
   const stored=localStorage.getItem(storageKey);
   if(stored)saved=readFile(JSON.parse(stored)).groups;
@@ -370,6 +373,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
   const group=materializedGroup();
   if(!group.name.trim())return '请给动作组取一个名称。';
   if(!group.actions.length)return '动作组至少需要一个动作。';
+  if(group.triggerMode==='button'&&group.actions.some(a=>a.type==='continuous'))return '无级调节需要拖动零件，请允许零件触发。';
   if(group.actions.some(a=>a.type==='continuous')&&group.actions.some(a=>a.type!=='continuous'))return '无极旋转动作需要单独保存为一个动作组。';
   if(saved.some((a,i)=>i!==edited&&a.name===group.name))return '已有同名动作组，请换一个名称。';
   try{

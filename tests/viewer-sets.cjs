@@ -179,8 +179,9 @@ async function checkEditor(page,code){
  assert.ok((await page.textContent('#mech-list')).includes('测试'+code));
  const rotation=()=>page.evaluate(ref=>window.__docksDebug.parts.get(ref).quaternion.toArray(),info.ref);
  const before=await rotation();
- await page.locator('#mech-list button').filter({hasText:'测试'+code}).click();
- await page.waitForFunction(()=>!document.querySelector('#mech-list button').hasAttribute('aria-busy'));
+ const createdButton=page.locator('#mech-list button').filter({hasText:'测试'+code});
+ await createdButton.click();
+ await page.waitForFunction(()=>!document.querySelector('#mech-list button[aria-busy="true"]'));
  assert.ok(!same(before,await rotation()));
  await click(page,'#dock-reset');
  assert.ok(same(before,await rotation()));

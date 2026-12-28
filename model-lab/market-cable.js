@@ -35,47 +35,10 @@ function alignMarketCable(parts,unit){
  for(const id of [2216,2217,2218])parts.get(id).rotateOnWorldAxis(V(0,0,1),-Math.PI/180);
 }
 
-// A continuous strand with a reusable vertex buffer, including the eye splice.
-function marketRope(parent,unit){
- const rings=640,sides=8,xyz=new T.BufferAttribute(new Float32Array(rings*sides*3),3);
- const normals=new T.BufferAttribute(new Float32Array(rings*sides*3),3);
- const geometry=new T.BufferGeometry(),indices=[];
- for(let i=1;i<rings;i++)for(let j=0;j<sides;j++){
-  const a=(i-1)*sides+j,b=(i-1)*sides+(j+1)%sides;
-  indices.push(a,b,a+sides,b,b+sides,a+sides);
- }
- geometry.setAttribute('position',xyz);geometry.setAttribute('normal',normals);geometry.setIndex(indices);
- const line=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0x493a2b,roughness:.82,side:T.DoubleSide}));
- line.name='71799/tow-line';line.frustumCulled=false;parent.add(line);
- const path=Array.from({length:rings},()=>V()),a=V(),b=V(),axis=V(),normal=V();
- const circle=Array.from({length:sides},(_,j)=>[Math.cos(2*Math.PI*j/sides),Math.sin(2*Math.PI*j/sides)]);
- let count=0;
- function start(){count=0}
- function point(x,y,z){path[count++].set(x,y,z)}
- function finish(){
-  a.set(0,0,1);
-  for(let i=0;i<count;i++){
-   axis.subVectors(path[Math.min(i+1,count-1)],path[Math.max(i-1,0)]).normalize();
-   if(Math.abs(axis.dot(a))>.999)a.set(1,0,0);
-   b.crossVectors(axis,a).normalize();a.crossVectors(b,axis).normalize();
-   const p=path[i];
-   for(let j=0;j<sides;j++){
-    const k=i*sides+j,[x,y]=circle[j];
-    normal.copy(a).multiplyScalar(x).addScaledVector(b,y);
-    normals.setXYZ(k,normal.x,normal.y,normal.z);
-    xyz.setXYZ(k,(p.x+normal.x*.041)*unit,(p.y+normal.y*.041)*unit,(p.z+normal.z*.041)*unit);
-   }
-  }
-  geometry.setDrawRange(0,(count-1)*sides*6);
-  xyz.needsUpdate=normals.needsUpdate=true;
- }
- return {line,start,point,finish};
-}
-
 function marketCable(parts,unit,parent){
  const p=id=>parts.get(id),get=id=>p(id).position.clone().divideScalar(unit);
  const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
- const x=V(1,0,0),z=V(0,0,1),tau=Math.PI*2,rope=marketRope(parent,unit);
+ const x=V(1,0,0),z=V(0,0,1),tau=Math.PI*2,rope=makeRope(parent,unit,'71799/tow-line');
  const axis=get(4065).sub(get(4068)).normalize(),drum=get(2178),pin=get(4303);
  // The 80477 pin has a narrow shaft between the liftarm and the ball.
  pin.z+=.59;
