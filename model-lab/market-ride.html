@@ -1,0 +1,15 @@
+<section id="cable-panel" aria-label="缆车升降">
+ <div class="cable-heading"><b>缆车升降</b><output id="cable-status" for="cable-trip"></output></div>
+ <div class="mech-row">
+  <button id="cable-up">上行</button><button id="cable-pause">暂停</button><button id="cable-down">下行</button>
+ </div>
+ <input id="cable-trip" type="range" step="0.01" aria-label="缆车位置，从上站到下站">
+ <div class="mech-row">
+  <button id="cable-ramp">放下挡板</button><button data-cable-view="boarding">停靠近景</button>
+ </div>
+ <div class="mech-row" aria-label="观察缆车机关">
+  <button data-cable-view="path">全程</button><button data-cable-view="hook">挂钩</button>
+  <button data-cable-view="spool">绕绳</button><button data-cable-view="gear">齿轮</button><button data-cable-view="gate">站台</button>
+ </div>
+ <p>拖动车厢或转动手轮。到站后点车厢前挡板开合，发车前自动收起。再点当前视图返回街景。</p>
+</section>

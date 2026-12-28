@@ -119,15 +119,22 @@ let renderer,controls,exploration;
 const meshBounds=new Map();
 const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
-@CRANE_CABLE@
+@CABLES@
 async function load(id){
  const raw=atob(parent.districtBytes(id)),bytes=new Uint8Array(raw.length);
  for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
  const buff=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {scene:src}=await new GLTFLoader().parseAsync(buff,'');
+ const obj=new T.Group();
+ if(id==='71799'){
+  const marketParts=new Map();
+  src.traverse(m=>{if(m.isMesh)marketParts.set(Number(m.userData.ref),m)});
+  alignMarketCable(marketParts,unit);
+  marketCable(marketParts,unit,obj);
+ }
  src.updateMatrixWorld(true);
  const refs=parent.districtStickerRefs[id],textures=await decalTextures(stickerImagesFor(id),refs);
- const groups=new Map(),obj=new T.Group(),decorations=new T.Group(),bounds=new T.Box3(),board=new T.Box3();
+ const groups=new Map(),decorations=new T.Group(),bounds=new T.Box3(),board=new T.Box3();
  let count=0;
  const parts=[];
  hitboxes.set(id,parts);

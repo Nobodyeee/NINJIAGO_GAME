@@ -54,6 +54,10 @@ def package(code):
         assembly_panel=read('docks.html').replace('@MECHANISM_PANEL@',read('mechanisms.html'))+assembly_panel
         assembly_style+='\n'+read('mechanisms.css')
         assembly_js+='\n'+read('mechanisms.js')
+        if code=='71799':
+            assembly_js+='\n'+read('market-cable.js')+'\n'+read('market-ride.js')
+            assembly_style+='\n'+read('market-ride.css')
+            assembly_panel=assembly_panel.replace('<div id="mech-list">',read('market-ride.html')+'<div id="mech-list">')
         assembly_setup = ('installDocks({model,camera,controls,renderer,render,floor},'
                           + json.dumps(config,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c') + ')')
     sticker_images,sticker_refs=assets(code)

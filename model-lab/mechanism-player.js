@@ -1,6 +1,6 @@
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable}){
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride}){
  let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -55,6 +55,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    p.quaternion.premultiply(rotation.setFromRotationMatrix(local));
   }
   if(swap||boards.some(b=>b.piece!==b.home))placeBoards();
+  ride?.pose();
   updateCable?.();
  }
  // The authored motion describes slots in the arcade. Keep those transforms
@@ -107,9 +108,10 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
  }
  function moved(){
-  return actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+  return !!ride?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
  }
  function cancelDrag(){
+  ride?.endDrag();
   if(!dragState)return;
   controls.enabled=restoreControls;
   dragState=null;
@@ -189,6 +191,9 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragStart(hit,e){
   if(e.button!==0||!hit)return false;
+  if(ride&&!byPart.has(hit.part)&&ride.actionFor(hit.part)){
+   return ride.startDrag(hit,e,ride.actionFor(hit.part),screenRay(e));
+  }
   const found=findContinuous(hit);
   if(!found)return false;
   if(!found.action.pivot)return false;
@@ -228,6 +233,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return true;
  }
  function dragMove(e){
+  if(ride?.dragging)return ride.move(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
   if(!(e.buttons&1)){dragEnd(e);return true}
   const state=dragState,line=screenRay(e),action=state.action;
@@ -252,6 +258,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return true;
  }
  function dragEnd(e){
+  if(ride?.dragging)return ride.endDrag(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
   controls.enabled=restoreControls;
   dragState=null;
@@ -261,6 +268,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  }
  function dragCancel(){cancelDrag()}
  function reset(){
+  ride?.reset();
   swap=null;
   for(const b of boards)b.piece=b.home;
   for(const a of actions){
@@ -271,6 +279,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   pose();
  }
  function play(group,part){
+  if(ride?.play(group))return;
   if(group.draggable)return;
   const list=group.actions;
   const once=group.playbackMode==='once';
@@ -398,6 +407,6 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   render();
  }
  return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
-  get dragging(){return !!dragState},actionFor:p=>byPart.get(p)?.[0],setGroups,byPart,
+  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p),setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }

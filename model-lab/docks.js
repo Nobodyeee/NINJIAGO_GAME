@@ -45,6 +45,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   parts.set(key,o);
  });
  check(parts.size===spec.parts,'模型部件数已变化');
+ if(spec.set==='71799')alignMarketCable(parts,unit);
  // Expose a read-only inspection handle for local calibration. It is useful
  // while matching a play feature from the manual to the imported part refs.
  // The production page does not render any extra UI from this handle.
@@ -137,9 +138,17 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  let boatDragState=null;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const updateCable=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
+ const crane=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
+ const ride=spec.set==='71799'?marketRide({
+  rig:marketCable(parts,unit,room.get('station').node),parts,unit,model,camera,canvas,controls,render,
+  aim,fit,front,clearHighlight,viewport,updatePanel,visibility,still,
+  focusMode:active=>{follows=!active;animatingView=false;floor.visible=!active&&!solo},
+  canFocus:()=>!moving&&!solo&&!exploring&&!editor.active
+ }):null;
+ const updateCable=()=>{crane?.();ride?.visibility()};
 
  function place(){
+  ride?.link(!solo&&['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
   for(const j of joints){
    const f=smooth(j.at),node=j.node;
    if(j.pin){
@@ -218,7 +227,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  function direction(){
   return camera.position.clone().sub(controls.target).normalize();
  }
- const front=()=>V(...(spec.front||spec.view));
+ function front(){return V(...(spec.front||spec.view))}
  const soloAngle=j=>V(...(j.soloView||[.45,1.25,1]));
  function aim(pose){
   controls.target.copy(pose.at);camera.position.copy(pose.eye);
@@ -329,6 +338,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   updateCable?.();
  }
  function isolate(j){
+  ride?.leaveView();
   if(j)selected=j;
   solo=j;
   visibility();updatePanel();
@@ -336,6 +346,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   transition(true,solo?soloAngle(j):front());
  }
  function toggle(j){
+  ride?.leaveView();
   if(solo){isolate(j);return}
   selected=j;
   j.requested=!j.open;
@@ -375,7 +386,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable});
+ editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride});
+ ride?.bindPlayer(editor);
  if(panel){
   installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
    updatePanel,clearHighlight,updateCable,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
@@ -629,9 +641,9 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  return {resize,unit,panorama,clearHighlight,endGesture,pointerDown,pointerMove,pointerUp,
   get dragging(){return editor.dragging||!!boatDragState},
-  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||editor.byPart.size))hoverAt(point)},
+  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||editor.byPart.size))hoverAt(point)},
   tap:e=>queueTap(e,rayHit(e)),
   ready:()=>!moving&&!solo&&!editor.active&&!editor.dragging&&!boatDragState,
-  setExploring(next){endGesture();exploring=next},
-  movable:p=>editor.byPart.has(p)||!!boat&&owner.get(p)===boat};
+  setExploring(next){endGesture();ride?.leaveView();exploring=next},
+  movable:p=>editor.byPart.has(p)||ride?.has(p)||!!boat&&owner.get(p)===boat};
 }

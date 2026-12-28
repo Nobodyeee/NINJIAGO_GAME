@@ -1,0 +1,11 @@
+#cable-panel{margin:10px 0 0;padding:10px;background:#f0f5ee;border-radius:11px;border:1px solid #d8e4da}
+.cable-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+#cable-status{color:#18654f;font-size:12px;font-variant-numeric:tabular-nums}
+#mech-tools #cable-panel button{background:#fff;box-shadow:inset 0 0 0 1px #d7e3da;padding:6px 0}
+#mech-tools #cable-panel button:enabled:hover{background:#dcece1}
+#cable-panel button:disabled{opacity:.48;cursor:default}
+#mech-tools #cable-panel button[aria-pressed=true]{background:#206451;color:#fff}
+#cable-trip{display:block;width:100%;margin:8px 0;accent-color:#1f7359;cursor:pointer}
+#cable-panel p{margin:6px 0 0;font-size:11px;color:#537268;line-height:1.45}
+#cable-panel:has(#cable-trip:disabled) #cable-trip{cursor:default}
+#cable-panel:has([data-cable-view="path"]:disabled) p{display:none}

@@ -49,7 +49,7 @@ layout='\n'.join((lab/path).read_text(encoding='utf-8-sig') for path in ('layout
 builder=builder.lstrip('\ufeff').replace('@CATALOG@',encode(catalog)).replace('@LAYOUT@',layout).replace('@BUILDER@',(lab/'builder.js').read_text(encoding='utf-8-sig'))
 builder=with_exploration(builder)
 builder=builder.replace('@STICKER_SURFACE@',(lab/'sticker_surface.js').read_text(encoding='utf8'))
-builder=builder.replace('@CRANE_CABLE@',(lab/'crane-cable.js').read_text(encoding='utf8'))
+builder=builder.replace('@CABLES@','\n'.join((lab/name).read_text(encoding='utf8') for name in ('crane-cable.js','market-cable.js')))
 gallery=gallery.replace('@CARDS@',''.join(cards)).replace('@LIBRARY@',encode(imports)).replace('@PAGES@',encode(pages)).replace('@ASSEMBLY@',encode(builder))
 gallery=gallery.replace('@STICKERS@',encode(sticker_assets)).replace('@STICKER_REFS@',encode(sticker_refs))
 archive=root/'五套街景.html'
