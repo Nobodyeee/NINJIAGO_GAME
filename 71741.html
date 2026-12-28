@@ -3762,12 +3762,21 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
 // Everything below the viewer boundary is measured in studs. Keep the original
 // limb origins from the imported figure, independently of the street geometry.
 function makeWalker(unit){
- const root=new T.Group(),body=new T.Group(),arms=[],legs=[];
+ const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[];
  root.name='street-walker';root.scale.setScalar(unit);root.add(body);
- const paint=new Map();
- function material(color){
-  if(!paint.has(color))paint.set(color,new T.MeshStandardMaterial({color,roughness:.54,flatShading:true,side:T.DoubleSide}));
-  return paint.get(color);
+ head.name='walker-head';body.add(head);
+ const paint=new Map(),headPaint=new Map(),armPaint=new Map();
+ function material(color,palette=paint){
+  if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({color,roughness:.54,flatShading:true,side:T.DoubleSide}));
+  return palette.get(color);
+ }
+ function fade(palette,alpha){
+  for(const m of palette.values()){
+   if(m.opacity===alpha)continue;
+   m.visible=alpha>0;
+   m.opacity=alpha;
+   if(m.transparent!==(alpha<1)){m.transparent=alpha<1;m.needsUpdate=true}
+  }
  }
  const colors={973:0xd04b21,3818:0xe86322,3819:0xe86322,3820:0xffc225,
   '3815b':0x13293b,'3816c':0x204562,'3817c':0x204562,'3626c':0xffc225,20597:0x39231e};
@@ -3776,9 +3785,11 @@ function makeWalker(unit){
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.setIndex(indices);
-  const mesh=new T.Mesh(geo,material(colors[part]));
+  const isHead=part==='3626c'||part==='20597';
+  const isArm=part==='3818'||part==='3819'||part==='3820';
+  const mesh=new T.Mesh(geo,material(colors[part],isHead?headPaint:isArm?armPaint:paint));
   mesh.name=part;
-  let joint=body;
+  let joint=isHead?head:body;
   if(part==='3818'||part==='3819'||part==='3816c'||part==='3817c'){
    joint=new T.Group();joint.position.fromArray(pivot);body.add(joint);
    if(part.endsWith('c'))legs[part==='3816c'?0:1]=joint;
@@ -3789,15 +3800,15 @@ function makeWalker(unit){
  }
  // Small pack and a two-colour clasp keep the back readable at street scale.
  function patch(w,h,d,x,y,z,color){
-  const p=new T.Mesh(new T.BoxGeometry(w,h,d),material(color));
-  p.position.set(x,y,z);body.add(p);
+  const p=new T.Mesh(new T.BoxGeometry(w,h,d),material(color,headPaint));
+  p.position.set(x,y,z);head.add(p);
  }
  patch(1.24,1.16,.44,0,2.83,-.71,0x134b4a);
  patch(1.29,.43,.52,0,3.17,-.73,0x17716a);
  patch(.25,.36,.07,0,2.99,-1,0xfabd49);
  for(const x of [-.22,.22]){
-  const eye=new T.Mesh(new T.SphereGeometry(.061,10,7),material(0x291c18));
-  eye.position.set(x,4.23,.605);body.add(eye);
+  const eye=new T.Mesh(new T.SphereGeometry(.061,10,7),material(0x291c18,headPaint));
+  eye.position.set(x,4.23,.605);head.add(eye);
  }
  const shade=document.createElement('canvas');shade.width=shade.height=64;
  const ctx=shade.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);
@@ -3806,9 +3817,29 @@ function makeWalker(unit){
  const shadow=new T.Mesh(new T.PlaneGeometry(3.5,2.6),new T.MeshBasicMaterial({
   map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;root.add(shadow);
- return {root,pose(stride,air){
+ return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset){
+  // The eyes and hair must clear the lens before it passes through the head.
+  // The hands use their own yellow material so they stay visible.
+  const smooth=T.MathUtils.smoothstep;
+  const headAlpha=smooth(distance,2.2,4.7);
+  head.visible=headAlpha>0;
+  fade(headPaint,headAlpha);
+  // The collar has a stud which reaches eye height. Restore the chest
+  // only once the camera has cleared its front edge. Arms stay in motion.
+  fade(paint,Math.max(smooth(distance,1.55,3.8),smooth(faceOffset,.32,.5)));
+  fade(armPaint,Math.max(smooth(distance,1.3,2.8),1-smooth(distance,.05,.85)));
   legs[0].rotation.x=stride;legs[1].rotation.x=-stride;
-  arms[0].rotation.x=-stride*.85+(air?-.4:.48);arms[1].rotation.x=stride*.85+(air?-.4:.48);
+  // Raise the same hinged arms into the lower field of view. Lower them
+  // again when looking down to leave the torso and the walking legs clear.
+  const down=smooth(-pitch,.08,1.2);
+  const lift=close*(1-down);
+  const narrow=1-smooth(aspect,.55,1.3);
+  const angle=T.MathUtils.lerp(air?-.4:.48,(air?-.55:-.398)+down-.1*narrow*(1-down),close);
+  for(let i=0;i<2;i++){
+   const side=i===0?1:-1;
+   arms[i].rotation.set(angle-side*stride*(.85-.51*lift),
+    side*lift*T.MathUtils.clamp(.76-.35*aspect,-.06,.58),0,'YXZ');
+  }
   body.position.y=.12*Math.abs(stride);shadow.visible=!air;
  }};
 }
@@ -3928,7 +3959,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  ready=assembly?.ready,panorama=assembly?.panorama}){
  const canvas=renderer.domElement,status=$('#explore-status');
  const enter=$('#explore-enter'),pick=$('#explore-pick'),view=$('#explore-view'),fly=$('#explore-fly');
- const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V();
+ const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V(),forward=V();
  const stick=new T.Vector2(),pad=$('#explore-stick'),up=$('#explore-up'),down=$('#explore-down');
  const eyeHeight=4.2,height=5.1,radius=.78,step=1.41,gravity=32;
  const clamp=T.MathUtils.clamp;
@@ -3940,7 +3971,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  };
  let walker,street,home,saved,active=false,picking=false,first=false,flying=false;
  let yaw=0,pitch=0,boom=10,vertical=0,grounded=true,phase=0,stride=0,turn=null;
- let eyeBase=0;
+ let eyeBase=0,viewProgress=0,tight=false;
  let raf=0,last=0,toast=0,stickId=null,startPointer=null,dirty=true;
  let look='free';
  const dragOffset=new T.Vector2();
@@ -4009,7 +4040,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function rotateView(dx,dy,scale){
   if(!dx&&!dy)return;
-  yaw+=dx*scale;pitch=clamp(pitch-dy*scale,-1.23,1.35);dirty=true;
+  yaw+=dx*scale;pitch=clamp(pitch-dy*scale,-1.35,1.35);dirty=true;
  }
  function floorAt(x,z,low,high){
   let y=-Infinity;
@@ -4063,41 +4094,56 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   up.textContent=flying?'上升':'跳跃';down.hidden=!flying;
   dirty=true;
  }
- function project(){
-  // Move the eye only, leaving the actor and its heading untouched by V.
+ function project(dt=0,snap=false){
+  // Compute both ends from the live pose, even when turning or walking
+  // during the switch. Keep wall clearance independent of the blend.
   eye.copy(feet);eye.y=eyeBase+eyeHeight;
-  const tilt=first?pitch:pitch-.21;
-  heading.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt));
-  back.copy(heading).negate();
-  // Keep the centre ray clear of the walker's head. Trace the actual
-  // over-the-shoulder camera path so the offset cannot clip through a wall.
-  if(!first){
-   right.set(Math.cos(yaw),0,Math.sin(yaw));
-   back.addScaledVector(right,Math.min(.23,camera.aspect*.25)).normalize();
+  forward.set(Math.sin(yaw),0,-Math.cos(yaw));
+  right.set(Math.cos(yaw),0,Math.sin(yaw));
+  back.copy(forward).multiplyScalar(-Math.cos(pitch-.21));
+  back.y=-Math.sin(pitch-.21);
+  back.addScaledVector(right,Math.min(.23,camera.aspect*.25)).normalize();
+  const room=first&&viewProgress===1?boom:street.cameraRoom(eye,back,boom);
+  // Use separate entry and exit thresholds so a wall never holds the
+  // camera halfway through the player or makes it flicker at an edge.
+  tight=room<(tight?5.8:5.1);
+  const target=first||tight?1:0;
+  const smooth=T.MathUtils.smoothstep;
+  if(snap)viewProgress=target;
+  else if(viewProgress!==target){
+   // A second tap reverses from the current pose, including mid-stride.
+   const step=Math.min(dt,.08)/(tight&&!first ? .23 : .48);
+   viewProgress=target?Math.min(1,viewProgress+step):Math.max(0,viewProgress-step);
   }
-  let pull=first?0:street.cameraRoom(eye,back,boom);
-  // In very tight corners the head would fill the frame. Look from the
-  // eyes until the camera can clear the figure again.
-  if(pull<5.8)pull=0;
-  if(!first&&!pull)heading.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
-  walker.root.visible=pull>0;
+  // Interpolate over the available space, not the part behind the wall.
+  const close=smooth(viewProgress,0,1);
+  const pull=room*(1-close);
+  const tilt=pitch-.21*(1-close);
+  heading.copy(forward).multiplyScalar(Math.cos(tilt));heading.y=Math.sin(tilt);
+  const fov=61+13*close;
+  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   walker.root.position.copy(feet).multiplyScalar(unit);
   walker.root.rotation.y=Math.PI-yaw;
-  walker.pose(stride,!grounded||flying);
-  camera.position.copy(eye).addScaledVector(back,pull).multiplyScalar(unit);
+  // Look out from the face instead of the centre of the neck stud.
+  // On steps keep the eyes above the shoulders while the follow camera eases.
+  eye.y+=close*(Math.max(0,feet.y-eyeBase)+.055*Math.abs(stride));
+  const face=(.5+.23*smooth(-pitch,.1,1.15))*close;
+  walker.pose(stride,!grounded||flying,close,pitch,camera.aspect,pull,face+pull*back.dot(forward));
+  camera.position.copy(eye).addScaledVector(back,pull).addScaledVector(forward,face).multiplyScalar(unit);
   camera.lookAt(eye.copy(camera.position).add(heading));
   camera.updateMatrixWorld();
-  render();dirty=false;
+  render();dirty=viewProgress!==target;
   if(locked())assembly?.aimAt(aimPoint());
  }
- function resize(){
-  camera.clearViewOffset();camera.fov=first?74:61;camera.near=.025*unit;
-  camera.updateProjectionMatrix();project();
+ function resize(snap=false){
+  camera.clearViewOffset();camera.near=.025*unit;
+  camera.updateProjectionMatrix();project(0,snap);
  }
  function reset(){
+  tight=false;viewProgress=first?1:0;
   feet.copy(home.spot);eyeBase=feet.y;yaw=home.yaw;pitch=0;boom=10;
   flying=false;grounded=true;vertical=stride=phase=0;
-  release();refresh();resize();
+  release();refresh();resize(true);
  }
  function begin(point,input=point){
   if(!ready()){note('请等当前操作完成后再进入探索。');return}
@@ -4138,7 +4184,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(assembly)assembly.resize();else render();
  }
  function switchView(){
-  first=!first;refresh();resize();
+  first=!first;refresh();
  }
  function toggleFly(){
   if(flying&&!clear(feet.x,feet.y,feet.z)){
@@ -4192,7 +4238,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   const forward=held('KeyW')-held('KeyS')-stick.y,side=held('KeyD')-held('KeyA')+stick.x;
   const lift=flying?held('Space')-held('KeyC'):0;
   const turnX=held('ArrowRight')-held('ArrowLeft'),turnY=held('ArrowUp')-held('ArrowDown');
-  if(turnX||turnY){yaw+=turnX*dt*1.95;pitch=clamp(pitch+turnY*dt*1.5,-1.23,1.35);dirty=true}
+  if(turnX||turnY){yaw+=turnX*dt*1.95;pitch=clamp(pitch+turnY*dt*1.5,-1.35,1.35);dirty=true}
   const speed=(flying?11:6.5)*(held('ShiftLeft')||held('ShiftRight')?2:1);
   const dist=speed*dt/Math.max(1,Math.hypot(forward,side,lift));
   const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*dist;
@@ -4226,7 +4272,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
    eyeBase=!grounded||Math.abs(gap)<.01?feet.y:feet.y-clamp(gap,-.8,.8)*Math.exp(-16*dt);
    dirty=true;
   }
-  if(dirty)project();
+  if(dirty)project(dt);
   raf=requestAnimationFrame(frame);
  }
  function release(){

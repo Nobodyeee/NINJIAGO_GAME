@@ -6,12 +6,39 @@ const errors=[];
 const snapshot=page=>page.evaluate(()=>{
  const {camera,model,spec}=window.__docksDebug;
  const walker=model.parent.getObjectByName('street-walker');
- return {feet:walker?.position.toArray().map(n=>n/spec.stud),visible:walker?.visible,
+ const pieces=[];
+ walker?.traverseVisible(o=>{if(o.isMesh&&o.material.visible&&o.material.opacity===1)pieces.push(o.name)});
+ return {feet:walker?.position.toArray().map(n=>n/spec.stud),visible:walker?.visible,pieces,fov:camera.fov,
   eye:camera.position.toArray().map(n=>n/spec.stud),angle:camera.quaternion.toArray(),
   view:document.body.dataset.exploring,travel:document.body.dataset.travel,
   rooms:document.body.dataset.dockOpen,offset:camera.view?.enabled};
 });
 const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+async function waitView(page,first){
+ await page.waitForFunction(fov=>window.__docksDebug.camera.fov===fov,first?74:61,{timeout:18000});
+}
+async function recordSwitch(page,first){
+ // Sample on animation frames, so even a slow software renderer has to
+ // display intermediate camera positions and fields of view.
+ await page.evaluate(()=>{
+  const {camera}=window.__docksDebug;
+  window.framesSeen=[];
+  window.sampleView=()=>{
+   window.framesSeen.push([camera.fov,...camera.position.toArray()]);
+   window.viewFrame=requestAnimationFrame(window.sampleView);
+  };
+  window.sampleView();
+ });
+ await page.keyboard.press('v');
+ await waitView(page,first);
+ const frames=await page.evaluate(()=>{
+  cancelAnimationFrame(window.viewFrame);
+  return [...window.framesSeen,[window.__docksDebug.camera.fov,...window.__docksDebug.camera.position.toArray()]];
+ });
+ assert.ok(new Set(frames.map(f=>f[0])).size>=5,'interpolate FOV');
+ assert.ok(new Set(frames.map(f=>f.slice(1).join(','))).size>=5,'interpolate camera travel');
+ assert.ok(frames.slice(1).every(([fov],i)=>first?fov>=frames[i][0]:fov<=frames[i][0]));
+}
 async function checkLock(scope,expected){
  const aim=scope.locator('#explore-aim');
  await aim.waitFor({state:expected?'visible':'hidden',timeout:8000});
@@ -50,20 +77,49 @@ async function testSet(ctx,code){
   assert.ok(head<-.1&&head>-.7,code+' character should be clear of the centre reticle');
   assert.equal(third.offset,false);
   assert.equal(third.travel,'walk');
-  await page.keyboard.press('v');
+  await recordSwitch(page,true);
   const first=await snapshot(page);
   assert.equal(first.view,'first');
-  assert.equal(first.visible,false);
+  assert.equal(first.visible,true);
+  assert.ok(['973','3818','3819','3816c','3817c'].every(id=>first.pieces.includes(id)));
+  assert.equal(first.pieces.filter(id=>id==='3820').length,2);
+  assert.ok(!first.pieces.includes('3626c')&&!first.pieces.includes('20597'));
+  assert.ok(third.pieces.includes('3626c')&&third.pieces.includes('20597'));
   assert.deepEqual(first.feet,third.feet);
-  assert.ok(distance(first.eye,first.feet.map((v,i)=>i===1?v+4.2:v))<1e-5);
+  assert.ok(Math.abs(first.eye[1]-first.feet[1]-4.2)<1e-5);
+  assert.ok(Math.abs(Math.hypot(first.eye[0]-first.feet[0],first.eye[2]-first.feet[2])-.5)<1e-5);
+  if(code==='70657'){
+   const hands=await page.evaluate(()=>{
+    const {camera,model}=window.__docksDebug;
+    const visible=[];
+    model.parent.getObjectByName('street-walker').traverseVisible(o=>{
+     if(o.name!=='3820')return;
+     const pos=o.geometry.attributes.position,p=o.position.clone();
+     let count=0;
+     for(let i=0;i<pos.count;i++){
+      p.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).project(camera);
+      if(Math.abs(p.x)<1&&Math.abs(p.z)<1&&p.y<0&&p.y>-1)count++;
+     }
+     visible.push(count);
+    });
+    return visible;
+   });
+   assert.ok(hands.length===2&&hands.every(n=>n>10),'both hands in the lower field of view');
+  }
   await page.keyboard.down('w');
   await page.waitForFunction(start=>{
    const {model,spec}=window.__docksDebug;
    const xyz=model.parent.getObjectByName('street-walker').position.toArray();
-   return Math.hypot(...xyz.map((v,i)=>v/spec.stud-start[i]))>.45;
+   const walker=model.parent.getObjectByName('street-walker');
+   const a=walker.getObjectByName('3818').parent.rotation.x;
+   const b=walker.getObjectByName('3819').parent.rotation.x;
+   return Math.hypot(...xyz.map((v,i)=>v/spec.stud-start[i]))>.25&&Math.abs(a-b)>.02&&
+    Math.abs(walker.getObjectByName('3816c').parent.rotation.x)>.02;
   },first.feet,{timeout:18000});
   await page.keyboard.up('w');
-  await page.keyboard.press('v');
+  await page.keyboard.press('r');
+  await recordSwitch(page,false);
+  assert.ok(distance((await snapshot(page)).eye,third.eye)<1e-5);
   assert.equal((await snapshot(page)).rooms,'');
   await page.keyboard.press('r');
   assert.deepEqual((await snapshot(page)).feet,third.feet);
@@ -80,6 +136,7 @@ async function testSet(ctx,code){
    assert.equal((await snapshot(page)).view,'first');
    await checkLock(page,false);
    await page.click('#explore-view');
+   await waitView(page,false);
    await middle(page,true);
    assert.deepEqual((await snapshot(page)).angle,free.angle);
    await page.mouse.move(300,200);
@@ -97,6 +154,7 @@ async function testSet(ctx,code){
    await page.keyboard.up('Space');
    await page.keyboard.press('r');
    await page.keyboard.press('v');
+   await waitView(page,true);
    // Aim straight at the chicken. Pointer lock freezes the DOM coordinates
    // at the toolbar, so a hit here proves we use the centre ray.
    const rotation=()=>page.evaluate(()=>[3357,3366].map(id=>window.__docksDebug.parts.get(id).quaternion.toArray()));
@@ -202,6 +260,11 @@ async function touch(browser){
   await settle(page);
   assert.ok(distance((await snapshot(page)).angle,start.angle)>.03);
   await page.tap('#explore-home');
+  await page.tap('#explore-view');
+  await waitView(page,true);
+  assert.equal((await snapshot(page)).pieces.filter(id=>id==='3820').length,2);
+  await page.tap('#explore-view');
+  await waitView(page,false);
   const stick=await page.locator('#explore-stick').boundingBox();
   await contact('touchStart',stick.x+52,stick.y+23);
   await page.waitForFunction(f=>{
