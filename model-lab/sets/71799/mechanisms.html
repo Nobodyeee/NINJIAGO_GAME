@@ -1,0 +1,40 @@
+<section id="lift71799" aria-label="上站小升降台">
+ <div><b>上站小升降台</b><output id="lift71799-state" for="lift71799-angle">0° · 0.000 格</output></div>
+ <div class="mech-row">
+  <button id="lift71799-up" disabled>升起</button><button id="lift71799-stop" disabled>暂停</button><button id="lift71799-down" disabled>降下</button>
+ </div>
+ <input id="lift71799-angle" type="range" min="0" max="80" step="0.1" value="0" disabled aria-label="小升降台曲柄角度">
+ <p id="lift71799-note">点击手轮或台面可升降，拖动可调节高度，松手即停。双击全景复原。</p>
+</section>
+<section id="guide71799" aria-label="博格长导轨升降台">
+ <div><b>博格长导轨升降台</b><output id="guide71799-state">一楼</output></div>
+ <button id="guide71799-toggle" disabled>上升 / 下降</button>
+ <p id="guide71799-note">点击一次完成往返：限位打开、平台通过、限位支承。不能悬停。</p>
+</section>
+<section id="door71799" aria-label="博格侧玻璃门">
+ <div><b>博格侧玻璃门</b><output id="door71799-state">0°</output></div>
+ <button id="door71799-toggle" disabled>开门</button>
+ <p id="door71799-note">点击玻璃门或把手向店内开关，拖动可调节开度。</p>
+</section>
+<section id="flush71799" aria-label="屋顶卫生间冲水">
+ <div><b>屋顶卫生间</b><output id="flush71799-state">已装填 · 2 枚</output></div>
+ <div class="mech-row">
+  <button id="flush71799-door" disabled>开门</button>
+  <output id="flush71799-angle">门开度 0°</output>
+ </div>
+ <div class="mech-row">
+  <button id="flush71799-push" disabled>冲水</button>
+  <button id="flush71799-load" disabled>重新装填</button>
+  <button id="flush71799-view" aria-pressed="false" aria-controls="flush71799-screen" disabled>内部视图</button>
+ </div>
+ <canvas id="flush71799-screen" aria-label="冲水翻板与圆片滑道跟随视图" hidden></canvas>
+ <p id="flush71799-note">单击门或把手开合 90°，按住慢转或左右拖动，松手即停。开门后点击白色踏板冲水，长按可保持翻板打开。内部视图可跟随圆片到河面。</p>
+</section>
+<section id="boat71799" aria-label="河道载货船">
+ <div><b>河道载货船</b><output id="boat71799-state" for="boat71799-route">原位</output></div>
+ <div class="mech-row">
+  <button id="boat71799-out" disabled>驶向桥边</button><button id="boat71799-stop" disabled>暂停</button><button id="boat71799-back" disabled>返航</button>
+ </div>
+ <input id="boat71799-route" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="载货船航程">
+ <p>单击船身或货物启停，靠桥后再点返航。沿航线拖动小船，松手即停。</p>
+</section>

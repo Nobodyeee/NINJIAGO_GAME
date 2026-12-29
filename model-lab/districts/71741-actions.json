@@ -1,0 +1,33 @@
+{
+  "set": "71741",
+  "version": 3,
+  "space": "assembled-studs",
+  "parts": 5612,
+  "groups": [
+    {
+      "name": "茶室红门",
+      "triggerMode": "both",
+      "playbackMode": "alternate",
+      "actions": [
+        {
+          "label": "茶室红门",
+          "refs": [1412, 1413],
+          "pivot": [14.7797791, 13.7, -9.479765],
+          "b": null,
+          "direction": "y",
+          "type": "toggle",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 0,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [0, 1, 0]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+#lift71799{margin:10px 0 0;padding:10px;background:#f1f6fb;border:1px solid #d2e1ed;border-radius:11px;color:#21465e}
+#lift71799>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#lift71799 output{font-size:11px;font-variant-numeric:tabular-nums}
+#lift71799 #lift71799-angle{display:block;accent-color:#226086;width:100%;margin:8px 0}
+#mech-tools #lift71799 button{background:white;box-shadow:inset 0 0 0 1px #cfdeea;padding:6px 0}
+#mech-tools #lift71799 button:enabled:hover{background:#dfebf5}
+#lift71799 button:disabled{opacity:.5}
+#lift71799 #lift71799-note{font-size:11px;line-height:1.45;margin:0;color:#496478}
+
+#guide71799{margin:10px 0 0;padding:10px;background:#f5f3fb;border:1px solid #d8d2ed;border-radius:11px;color:#443a63}
+#guide71799>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#guide71799 output{font-size:11px;font-variant-numeric:tabular-nums}
+#mech-tools #guide71799 button{background:white;box-shadow:inset 0 0 0 1px #d8d2ed;padding:6px 0;width:100%}
+#mech-tools #guide71799 button:enabled:hover{background:#ebe7f6}
+#guide71799 button:disabled{opacity:.5}
+#guide71799 #guide71799-note{font-size:11px;line-height:1.45;margin:8px 0 0;color:#655b7b}
+#door71799{margin:10px 0 0;padding:10px;background:#f3f7f3;border:1px solid #cfe0cf;border-radius:11px;color:#31563a}
+#door71799>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#door71799 output{font-size:11px;font-variant-numeric:tabular-nums}
+#mech-tools #door71799 button{background:white;box-shadow:inset 0 0 0 1px #cfe0cf;padding:6px 0;width:100%}
+#mech-tools #door71799 button:enabled:hover{background:#e6f1e6}
+#door71799 button:disabled{opacity:.5}
+#door71799 #door71799-note{font-size:11px;line-height:1.45;margin:8px 0 0;color:#58725b}
+
+#flush71799{margin:10px 0 0;padding:10px;background:#eff8f8;border:1px solid #c3dfdf;border-radius:11px;color:#20545a}
+#flush71799>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#flush71799 output{font-size:11px}
+#mech-tools #flush71799 button{background:white;box-shadow:inset 0 0 0 1px #bddbdc;padding:6px 0}
+#mech-tools #flush71799 button:enabled:hover{background:#d8eeee}
+#mech-tools #flush71799 button[aria-pressed=true]{background:#176368;color:white}
+#flush71799 button:disabled{opacity:.5}
+#flush71799-screen{width:100%;height:auto;aspect-ratio:1.35;margin-top:8px;border-radius:7px;background:linear-gradient(#c2dade,#e3efef);touch-action:pan-y}
+#flush71799-screen[hidden]{display:none}
+#flush71799 #flush71799-note{font-size:11px;line-height:1.45;margin:8px 0 0;color:#46656b}
+
+#boat71799{margin:10px 0 0;padding:10px;background:#f2f7fa;border:1px solid #cddee8;border-radius:11px;color:#244e64}
+#boat71799>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#boat71799 output{font-size:11px;font-variant-numeric:tabular-nums}
+#mech-tools #boat71799 button{background:white;box-shadow:inset 0 0 0 1px #c6dae5;padding:6px 0}
+#mech-tools #boat71799 button:enabled:hover{background:#e2eff6}
+#boat71799 button:disabled{opacity:.5}
+#boat71799 #boat71799-route{display:block;accent-color:#226086;width:100%;margin:8px 0}
+#boat71799 p{font-size:11px;line-height:1.45;margin:0;color:#496478}

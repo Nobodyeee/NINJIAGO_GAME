@@ -1,0 +1,56 @@
+<section id="s71837-platform" aria-label="水面螺杆平台">
+ <div><b>水面螺杆平台</b><output id="s71837-status" for="s71837-travel"></output></div>
+ <div id="s71837-phase"></div>
+ <input type="range" id="s71837-travel" step="0.001" value="0" aria-label="下层相对装配原位的行程（格）">
+ <div class="mech-row">
+  <button id="s71837-home">回厂</button><button id="s71837-dock">靠站</button><button id="s71837-pause">暂停</button><button id="s71837-out">外送</button>
+ </div>
+ <p id="s71837-hint">回厂时上层先停，下层继续收回展开楼梯。外送时顺序相反。可拖平台边缘或手轮，每圈 4 格。</p>
+</section>
+<section id="s71837-hoist" aria-label="零件库吊链">
+ <div><b>零件库吊链</b><output id="s71837-hoist-status" for="s71837-hoist-travel"></output></div>
+ <div id="s71837-hoist-phase"></div>
+ <input type="range" id="s71837-hoist-travel" step="0.01" value="0" aria-label="吊钩收回高度（格）">
+ <div class="mech-row">
+  <button id="s71837-hoist-home">放钩</button><button id="s71837-hoist-pause">暂停</button><button id="s71837-hoist-out">收钩</button>
+ </div>
+ <p id="s71837-hoist-hint">拖动吊链手轮可卷放吊链。范围 0–12 格，收回滑架前建议先把吊钩提到 6 格以上。</p>
+</section>
+<section id="s71837-crane" aria-label="零件库吊车滑架">
+ <div><b>零件库吊车滑架</b><output id="s71837-crane-status" for="s71837-crane-travel"></output></div>
+ <div id="s71837-crane-phase"></div>
+ <input type="range" id="s71837-crane-travel" step="0.1" value="0" aria-label="吊车曲柄角度（度）">
+ <div class="mech-row">
+  <button id="s71837-crane-home">收回</button><button id="s71837-crane-pause">暂停</button><button id="s71837-crane-out">伸出</button>
+ </div>
+ <p id="s71837-crane-hint">拖动短柄或滑架可联动曲柄连杆。范围 0–90°，滑架约回收 4.832 格。</p>
+</section>
+<section id="s71837-crane-c" aria-label="屋顶吊机">
+ <div class="mech-row"><b>屋顶吊机</b><button id="s71837-c-pause">暂停</button></div>
+ <label for="s71837-c1-turn">回转方位 <output id="s71837-c1-status"></output></label>
+ <input id="s71837-c1-turn" type="range" min="0" max="360" step=".1" value="0">
+ <div class="mech-row"><button id="s71837-c1-home">正向归位</button><button id="s71837-c1-out">转一圈</button></div>
+ <label for="s71837-c2-luff">变幅曲柄 <output id="s71837-c2-status"></output></label>
+ <input id="s71837-c2-luff" type="range" min="0" max="150" step=".1" value="0">
+ <div class="mech-row"><button id="s71837-c2-home">原位</button><button id="s71837-c2-top">最高</button><button id="s71837-c2-out">最低</button></div>
+ <label for="s71837-c3-rope">放绳量 <output id="s71837-c3-status"></output></label>
+ <input id="s71837-c3-rope" type="range" min="0" max="12" step=".01" value="0">
+ <div class="mech-row"><button id="s71837-c3-home">收绳</button><button id="s71837-c3-out">放绳</button></div>
+ <p id="s71837-crane-c-hint">拖机身回转，竖拖吊臂或吊钩调高度。变幅曲柄转过约 32° 后，吊臂由升转降。</p>
+</section>
+<section id="s71837-armor" aria-label="机甲护甲总成装配">
+ <div><b>机甲护甲总成装配</b><output id="s71837-armor-status"></output></div>
+ <p>高亮标记表示可装配总成。点击总成任一零件，整组平滑装到机甲。未装齐前，点击机甲上的任一组内零件可整组拆回。来源位与目标位只显示一处，模块拆分时保持当前位置。全部 13 组装齐后锁定，点击“全部复原”可重置。</p>
+</section>
+<section id="s71837-guard" aria-label="机甲前护架">
+ <div><b>机甲前护架</b><output id="s71837-guard-status" for="s71837-guard-angle">0.0°</output></div>
+ <input id="s71837-guard-angle" type="range" min="-60" max="0" step="0.1" value="0" aria-label="机甲前护架翻转角度">
+ <div class="mech-row"><button id="s71837-guard-home">复位</button><button id="s71837-guard-open">翻开</button></div>
+ <p>点击或沿铰链拖动前护架。仅在机甲与平台连接时可操作，最大翻开 60°。</p>
+</section>
+<section id="s71837-shutter" aria-label="蓝色卷帘">
+ <div><b>蓝色卷帘</b><output id="s71837-shutter-status"></output></div>
+ <input id="s71837-shutter-travel" type="range" min="0" step=".01" value="0" aria-label="卷帘手轮转角（度）">
+ <div class="mech-row"><button id="s71837-shutter-home">放下</button><button id="s71837-shutter-pause">暂停</button><button id="s71837-shutter-open">卷起</button></div>
+ <p id="s71837-shutter-hint">转动手轮或上下拖动蓝帘。门片从顶部逐节卷上卷筒，反转手轮可放下。</p>
+</section>
