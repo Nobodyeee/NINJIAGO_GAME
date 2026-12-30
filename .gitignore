@@ -5,3 +5,12 @@ model-lab/stickers/*/views/
 *.zip
 .DS_Store
 Thumbs.db
+
+# Optional standalone exports for local tests
+/70620.html
+/70657.html
+/71741.html
+/71799.html
+/71837.html
+/figures.html
+/五套贴纸-逐号核对.html

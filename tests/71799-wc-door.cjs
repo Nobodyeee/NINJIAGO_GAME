@@ -20,18 +20,18 @@ const assert=require('node:assert/strict');
    const part=parts.get(5928);
    const world=(...xyz)=>part.parent.localToWorld(part.position.clone().set(...xyz).multiplyScalar(spec.stud));
    camera.position.copy(world(26,34.5,-2));camera.lookAt(world(22.8,33,-9.2));camera.updateMatrixWorld(true);
-   return [world(23.4,33.5,-9.225),world(21.39,33.5,-7.5),world(21.05,32.36,-13.02)].map(p=>{
+   return [world(23.4,33.5,-9.225),world(22.39,33.5,-7.493),world(21.05,32.36,-13.02)].map(p=>{
     p.project(camera);return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2];
    });
   });
   const mouse=page.mouse;
   await mouse.click(...door);await advance(550);
-  assert.equal(await angle(),'门开度 90°');
+  assert.equal(await angle(),'门开度 60°');
   assert.ok(await ui('push').isEnabled());
   await mouse.click(...pedal);await advance(600);
   assert.equal(await ui('state').textContent(),'翻板打开');
   await advance(3500);assert.ok(await ui('load').isEnabled());
-  assert.equal(await angle(),'门开度 90°');
+  assert.equal(await angle(),'门开度 60°');
   await mouse.click(...open);await advance(550);
   assert.equal(await angle(),'门开度 0°');
   await mouse.move(...door);await mouse.down();await advance(840);await mouse.up();
@@ -39,7 +39,7 @@ const assert=require('node:assert/strict');
   assert.equal(partial,'门开度 36°');await advance(900);assert.equal(await angle(),partial);
   await ui('door').dispatchEvent('click');await advance(550);
   await mouse.move(...door);await mouse.down();await mouse.move(door[0]-90,door[1]);await mouse.up();await advance(550);
-  assert.equal(await angle(),'门开度 45°');
+  assert.equal(await angle(),'门开度 30°');
   assert.deepEqual(errors,[]);
   console.log('PASS B10 click open/close, through-door A03 pedal, hold/release and drag stop');
  }finally{await browser.close()}

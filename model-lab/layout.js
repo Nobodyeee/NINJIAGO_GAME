@@ -1,4 +1,11 @@
 // Coordinates are integer studs at the upper-left corner in plan view.
+const defaultLayout=[
+ {"id":"70657","x":48,"z":0,"r":0},
+ {"id":"71741","x":0,"z":0,"r":2},
+ {"id":"70620","x":96,"z":0,"r":3},
+ {"id":"71837","x":96,"z":32,"r":0},
+ {"id":"71799","x":32,"z":32,"r":0}
+];
 function box(p){
  const [w,d]=catalog[p.id].size;
  return {...p,w:p.r%2?d:w,d:p.r%2?w:d};
@@ -32,10 +39,6 @@ function snap(p,anchor,side,end){
  const x=horizontal?(side==='E'?a.x+a.w:a.x-b.w):a.x+(end?a.w-b.w:0);
  const z=horizontal?a.z+(end?a.d-b.d:0):(side==='S'?a.z+a.d:a.z-b.d);
  return {id:p.id,r:p.r,x,z};
-}
-function row(ids){
- let x=0;
- return ids.map(id=>{let p={id,x,z:0,r:0};x+=box(p).w;return p});
 }
 function normalize(arr){
  const x=Math.min(...arr.map(p=>p.x)),z=Math.min(...arr.map(p=>p.z));

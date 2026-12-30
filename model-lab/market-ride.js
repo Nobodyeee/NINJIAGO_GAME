@@ -1,16 +1,20 @@
 // Built-in linkage outside the editable JSON library. User-authored groups on
 // the same part still get first pick. One signed rail distance drives all poses.
 function marketRide({rig,parts,unit,camera,canvas,controls,model,render,aim,fit,front,clearHighlight,
-                     viewport,updatePanel,visibility,focusMode,canFocus,still}){
+                     viewport,updatePanel,visibility,focusMode,canFocus,still,sharedScene=false,ui=document}){
  const {up,down,axis,car,main,drive}=rig;
- const menu=$('#cable-panel'),slider=$('#cable-trip'),output=$('#cable-status'),pause=$('#cable-pause');
- const higher=$('#cable-up'),lower=$('#cable-down'),views=menu.querySelectorAll('[data-cable-view]');
- const rampButton=$('#cable-ramp'),rampParts=new Set(rig.ramp.map(id=>parts.get(id))),help=menu.querySelector('p');
+ const menu=ui.querySelector('#cable-panel'),slider=ui.querySelector('#cable-trip'),output=ui.querySelector('#cable-status'),pause=ui.querySelector('#cable-pause');
+ const higher=ui.querySelector('#cable-up'),lower=ui.querySelector('#cable-down'),views=menu.querySelectorAll('[data-cable-view]');
+ const rampButton=ui.querySelector('#cable-ramp'),rampParts=new Set(rig.ramp.map(id=>parts.get(id))),help=menu.querySelector('p');
+ if(sharedScene){
+  for(const button of views)button.remove();
+  help.textContent='拖动车厢或手轮，到站后点前挡板开合。关好挡板后点车厢换站。';
+ }
  const defaultHelp=help.textContent;
  const rampGroup={name:'车厢前挡板',builtin:true,actions:[{refs:rig.ramp}]};
  const bound=new Map(),gates=new Set(rig.gate.map(id=>parts.get(id)));
  function bind(name,refs,mode){
-  const group={name,draggable:true,mode,actions:[{refs}],builtin:true};
+  const group={name,draggable:true,mode,clickTravel:mode==='ride',actions:[{refs}],builtin:true};
   for(const ref of refs)bound.set(parts.get(ref),group);
  }
  bind('缆车升降',[...car,2177],'ride');
@@ -45,7 +49,7 @@ function marketRide({rig,parts,unit,camera,canvas,controls,model,render,aim,fit,
   }
   previous=distance;
   player.pose();panelState();render();
-  $('#dock-reset').disabled=!distance&&!run&&!view&&!player.moved()&&!document.body.dataset.dockOpen;
+  if(!sharedScene)$('#dock-reset').disabled=!distance&&!run&&!view&&!player.moved()&&!document.body.dataset.dockOpen;
  };
  function stop(){
   if(run)cancelAnimationFrame(run.frame);
@@ -130,22 +134,25 @@ function marketRide({rig,parts,unit,camera,canvas,controls,model,render,aim,fit,
  function leaveView(){if(view)review('')}
  function endDrag(e){
   if(!drag||e&&e.pointerId!=null&&drag.id!==e.pointerId)return false;
+  const clicked=!drag.moved,mode=drag.mode;
   controls.enabled=drag.enabled;canvas.style.cursor='';
   drag=null;
-  if(distance<up+.005||distance>down-.005)choose(distance<0?up:down);
+  if(clicked&&mode==='ride'&&atStation()&&!opening&&!fold)go(distance===up?down:up);
+  else if(distance<up+.005||distance>down-.005)choose(distance<0?up:down);
   return true;
  }
  function startDrag(hit,e,group,ray){
-  if(!joined||!group?.builtin||group===rampGroup||drag||e.shiftKey||fold||opening)return false;
+  if(!joined||!group?.builtin||group===rampGroup||drag||e.shiftKey||fold||opening||run)return false;
   stop();
   const id=Number(hit.part.userData.ref),screen=camera.clone();
   screen.updateMatrixWorld();
-  const wheel=group.mode==='wheel',axisZ=V(0,0,1);
+  const wheel=group.mode==='wheel',axisZ=V(0,0,1).transformDirection(model.matrixWorld);
+  const rail=axis.clone().transformDirection(model.matrixWorld);
   const origin=wheel?parts.get(id).getWorldPosition(V()):hit.point.clone();
   const vector=hit.point.clone().sub(origin).projectOnPlane(axisZ);
   const plane=new T.Plane().setFromNormalAndCoplanarPoint(axisZ,hit.point);
-  const edgeOn=wheel&&(Math.abs(ray.direction.z)<.12||vector.length()<.12*unit);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,enabled:controls.enabled,start:distance,wheel,origin,plane,vector,
+  const edgeOn=wheel&&(Math.abs(ray.direction.dot(axisZ))<.12||vector.length()<.12*unit);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,enabled:controls.enabled,start:distance,wheel,mode:group.mode,origin,plane,vector,rail,axisZ,moved:false,
    ratio:main.includes(id)?-20/12:1,edgeOn,screen};
   controls.enabled=false;canvas.style.cursor='grabbing';
   return true;
@@ -153,25 +160,28 @@ function marketRide({rig,parts,unit,camera,canvas,controls,model,render,aim,fit,
  function move(e){
   if(!drag||e.pointerId!=null&&e.pointerId!==drag.id)return false;
   if(!(e.buttons&1))return endDrag(e);
-  const d=drag,rect=canvas.getBoundingClientRect();
+  const d=drag;
+  if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return true;
+  const rect=canvas.getBoundingClientRect();
   const ray=new T.Raycaster();
   ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},d.screen);
   if(!d.wheel){
    // Solve the closest point to the pointer ray, not a fixed pixels/stud scale.
-   const along=axisLineParam(ray.ray,d.origin,axis);
-   if(Math.abs(d.start+along/unit-distance)>1e-6)choose(d.start+along/unit);
+   const along=axisLineParam(ray.ray,d.origin,d.rail);
+   d.moved=true;
+   if(Math.abs(d.start+along/unit-distance)>1e-6)choose(d.start+along/unit)
   }else{
    let radians=(e.clientX-d.x)*.035;
    if(!d.edgeOn){
     const at=ray.ray.intersectPlane(d.plane,V());
     if(!at)return true;
-    const v=at.sub(d.origin);v.z=0;
+    const v=at.sub(d.origin).projectOnPlane(d.axisZ);
     if(v.lengthSq()<.0001)return true;
-    radians=Math.atan2(d.vector.x*v.y-d.vector.y*v.x,d.vector.dot(v));
+    radians=Math.atan2(d.axisZ.dot(d.vector.clone().cross(v)),d.vector.dot(v));
     d.vector.copy(v);
    }
    d.x=e.clientX;
-   if(Math.abs(radians)>1e-7)choose(rig.fromAngle(distance,radians*d.ratio));
+   if(Math.abs(radians)>1e-7){d.moved=true;choose(rig.fromAngle(distance,radians*d.ratio))}
   }
   return true;
  }

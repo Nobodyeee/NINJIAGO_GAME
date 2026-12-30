@@ -1,8 +1,8 @@
 {
   "set":"70657",
   "overview":372,
-  "overviewText":"5 间房 · 3 座屋顶 · 1 片侧斜顶 · 1 艘船",
-  "columns":[["左楼","antenna tea maps"],["中屋","eaves flap home"],["右楼","balloon arcade dojo"]],
+  "overviewText":"5 间房 · 3 座屋顶 · 1 艘船",
+  "columns":[["左楼","antenna tea maps"],["中屋","eaves home"],["右楼","balloon arcade dojo"]],
   "wide":"boat",
   "front":[0.29,0.39,1],
   "stud":0.32,
@@ -27,14 +27,9 @@
       "parent":"tea","offset":[-7,9,0],"description":"天线和黑瓦顶一起抬起，露出茶室。"
     },
     {
-      "id":"home","name":"住宅","pages":[207,231],"step":290,"count":248,
-      "refs":"391-403 2333-2511 2874-2875 2944-2947 2949-2950 3351-3353 3371-3414 3705",
-      "parent":null,"offset":[0,11,14],"description":"圆窗、床铺和铰链底座随住宅移开。"
-    },
-    {
-      "id":"flap","name":"侧斜顶","pages":[233,235],"step":297,"count":31,
-      "refs":"3428-3458",
-      "parent":"home","pivot":[6.5,11.9,-6],"hingeRef":3444,"mode":"hinge","requires":["home"],"soloView":[1,0.55,0.35],"description":"先移出住宅避开楼梯，再沿三组铰链翻起。"
+      "id":"home","name":"住宅","pages":[207,235],"step":297,"count":279,
+      "refs":"391-403 2333-2511 2874-2875 2944-2947 2949-2950 3351-3353 3371-3414 3428-3458 3705",
+      "parent":null,"offset":[0,11,14],"description":"圆窗、床铺和可翻动的侧斜顶随住宅移开。"
     },
     {
       "id":"eaves","name":"翘檐顶","pages":[236,243],"step":316,"count":106,

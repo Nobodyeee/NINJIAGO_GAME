@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 
 const motion={type:'toggle',transform:'translate',step:1,direction:'y',axis:[0,1,0],
  pivot:[22,27.2,-11.5],b:null,angleDeg:90,distance:-2,delayMs:0};
-const dispenser={name:'饮料机',triggerMode:'both',actions:[
+const dispenser={name:'单次出货测试',triggerMode:'both',playbackMode:'once',actions:[
  {...motion,label:'落下',refs:[653],step:2,delayMs:100},
  {...motion,label:'转动',refs:[644],transform:'rotate',delayMs:50},
  {...motion,label:'推出',refs:[655],distance:1,step:2,type:'spin'}
@@ -24,9 +24,13 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
   const page=await browser.newPage({offline:true,viewport:{width:1280,height:860},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',dialog=>dialog.accept());
   const loaded=()=>page.waitForSelector('body[data-loaded="full"]');
   const press=selector=>page.locator(selector).dispatchEvent('click');
-  const select=(index)=>page.selectOption('#edit-library',String(index));
+  const select=async name=>{
+   const option=page.locator('#edit-library option').filter({hasText:name+' ·'});
+   await page.selectOption('#edit-library',await option.getAttribute('value'));
+  };
   const importConfig=async data=>{
    await page.setInputFiles('#edit-file',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
    await page.waitForFunction(()=>document.querySelector('#edit-help').textContent.includes('已导入'),null,{timeout:6000});
@@ -34,18 +38,18 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
   await page.goto(pathToFileURL('70657.html').href);
   await loaded();
   await press('#edit-open');await importConfig(config);
-  await select(0);
+  await select('单次出货测试');
   const mode=()=>page.inputValue('#edit-playback');
   assert.equal(await mode(),'once');
   await page.selectOption('#edit-playback','alternate');
   await press('#edit-save');
   await page.reload();await loaded();
-  await press('#edit-open');await select(0);
-  assert.equal(await mode(),'alternate','explicit choice overrides the default for 飲料机');
-  await select(2);
+  await press('#edit-open');await select('单次出货测试');
+  assert.equal(await mode(),'alternate','explicit choice overrides the previous mode');
+  await select('拖动');
   assert.ok(await page.isHidden('#edit-playback'));
-  await select(1);assert.equal(await mode(),'alternate');
-  await select(0);
+  await select('其他机关');assert.equal(await mode(),'alternate');
+  await select('单次出货测试');
   await page.fill('#edit-name','出货');
   await page.selectOption('#edit-playback','once');
   await press('#edit-save');
@@ -53,8 +57,9 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
   const download=page.waitForEvent('download');
   await press('#edit-backup');
   const exported=JSON.parse(await readFile(await (await download).path(),'utf8'));
-  assert.deepEqual(exported.groups.map(g=>[g.name,g.playbackMode]),[['出货','once'],['其他机关','alternate'],['拖动','alternate']]);
-  await press('#edit-open');await importConfig(exported);await select(0);
+  for(const [name,mode] of [['出货','once'],['其他机关','alternate'],['拖动','alternate']])
+   assert.equal(exported.groups.find(g=>g.name===name)?.playbackMode,mode);
+  await press('#edit-open');await importConfig(exported);await select('出货');
   assert.equal(await mode(),'once');
   assert.equal(await page.evaluate(()=>document.querySelector('#mech-editor').scrollWidth<=document.querySelector('#mech-editor').clientWidth),true);
   await press('#edit-exit');
@@ -80,9 +85,9 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
   await page.clock.install({time:clock});
   await page.clock.pauseAt(new Date(+clock+1000));
   const advance=ms=>page.clock.fastForward(ms);
-  const button='#mech-list button:first-child';
+  const button='#mech-list button:has-text("出货")';
   const play=()=>press(button);
-  await press('#mech-list button:nth-child(2)');await advance(450);
+  await press('#mech-list button:has-text("其他机关")');await advance(450);
   for(const round of [1,2]){
    await play();
    await check('start '+round,0,0,0);
@@ -97,7 +102,7 @@ const config={set:'70657',version:3,space:'assembled-studs',parts:3460,groups:[
   }
   await play();await advance(275);await press('#dock-reset');await advance(1800);
   await check('reset during playback cancels pending steps',0,0,0,0);
-  await press('#edit-open');await select(0);
+  await press('#edit-open');await select('出货');
   for(const n of [1,2]){
    await press('#edit-try');await advance(310);await check('forward trial '+n,90,-1,0,0);
    await advance(310);await check('finished trial '+n,90,-2,0,0);

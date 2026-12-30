@@ -1,0 +1,156 @@
+{
+  "set": "71837",
+  "version": 3,
+  "space": "assembled-studs",
+  "parts": 3232,
+  "groups": [
+    {
+      "name": "工坊底层门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "工坊底层门",
+          "refs": [
+            589,
+            590
+          ],
+          "pivot": [
+            -2.775,
+            9.2,
+            -8.4
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "公寓外框门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "公寓外框门",
+          "refs": [
+            1721,
+            1722
+          ],
+          "pivot": [
+            -11.4,
+            25.6,
+            7.775
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 65,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 65,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "模型店侧门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "模型店侧门",
+          "refs": [
+            2280,
+            2281
+          ],
+          "pivot": [
+            4.61,
+            35.6,
+            -6.225
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "魔法店侧门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "魔法店侧门",
+          "refs": [
+            2663,
+            2664
+          ],
+          "pivot": [
+            -6.225,
+            35.6,
+            6.61
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

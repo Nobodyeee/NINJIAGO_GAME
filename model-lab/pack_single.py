@@ -96,7 +96,8 @@ def aligners(codes, sets=SETS):
     return 'const setAligners={'+','.join(entries)+'};'
 
 
-def package(code, *, output=HOME, sets=SETS, actions_dir=DEST):
+def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
+    """Render directly from project inputs, keeping intermediate HTML in memory."""
     if code=='70620':
         info=dict(title='城市',english='CITY',footprint=[32,32],view=[.76,.44,1])
         glb=LAB/'70620.glb'
@@ -129,14 +130,13 @@ def package(code, *, output=HOME, sets=SETS, actions_dir=DEST):
         if code in ('70657','71837'):
             assembly_js+='\n'+read('crane-cable.js')
         assembly_style=read('docks.css')
-        assembly_panel='<div id="dock-label" hidden></div>'
-        assembly_panel=read('docks.html').replace('@MECHANISM_PANEL@',read('mechanisms.html'))+assembly_panel
-        assembly_style+='\n'+read('mechanisms.css')
-        assembly_js+='\n'+read('mechanisms.js')
+        assembly_panel=read('docks.html')
+        # Some programs update status and slider values even in model-only
+        # playback. Bind those to an inert template outside the live controls.
+        bindings=''
         if code=='71799':
             assembly_js+='\n'+read('market-cable.js')+'\n'+read('market-ride.js')
-            assembly_style+='\n'+read('market-ride.css')
-            assembly_panel=assembly_panel.replace('<div id="mech-list">',read('market-ride.html')+'<div id="mech-list">')
+            bindings=read('market-ride.html')
         folder=sets/code
         def optional(ext):
             path=folder/('mechanisms.'+ext)
@@ -144,11 +144,12 @@ def package(code, *, output=HOME, sets=SETS, actions_dir=DEST):
         script=optional('js')
         if script:
             assembly_js+='\nconst setProgram=(function(){\n'+script+'\nreturn installSetMechanisms;})();'
-            assembly_style+='\n'+optional('css')
-            assembly_panel=assembly_panel.replace('<div id="mech-list">',optional('html')+'<div id="mech-list">')
+            bindings+=optional('html')
+        if bindings:
+            assembly_panel+='<template id="program-bindings">'+bindings+'</template>'
         assembly_setup = ('installDocks({model,camera,controls,renderer,render,floor},'
                           + json.dumps(config,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c') + ')')
-    sticker_images,sticker_refs=assets(code)
+    sticker_images,sticker_refs=assets(code) if stickers is None else stickers
     tokens=dict(TITLE=info['title'],CODE=code,ENGLISH=info['english'],
                 ROSTER=json.dumps(info.get('roster',[]),ensure_ascii=False),CREDITS=html.escape(read('three/LICENSE')+'\n'+read(attribution)),
                 IMPORTS=json.dumps(dict(imports=imports)),MODEL=base64.b64encode(gzip.compress(data,6,mtime=0)).decode(),
@@ -160,7 +161,13 @@ def package(code, *, output=HOME, sets=SETS, actions_dir=DEST):
     for k,v in tokens.items():doc=doc.replace('@'+k+'@',v)
     if code=='70620':
         doc=doc.replace('幻影忍者城市城市','幻影忍者城市')
-    (output/(code+'.html')).write_text(doc,encoding='utf8')
+    return doc
+
+
+def package(code, *, output=HOME, sets=SETS, actions_dir=DEST):
+    """Write an optional standalone page for development and single-set tests."""
+    doc=render_page(code,sets=sets,actions_dir=actions_dir)
+    (output/(code+'.html')).write_text(doc,encoding='utf8',newline='\n')
 
 
 if __name__ == '__main__':

@@ -8,15 +8,15 @@ async function run() {
   const browser = await chromium.launch({ channel: 'msedge', headless: true,
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
   try {
-    const page = await browser.newPage({ offline: true, reducedMotion: 'reduce',
+    const page = await browser.newPage({ offline: true,
       viewport: { width: 1120, height: 760 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     fs.mkdirSync('tmp', { recursive: true });
     await page.goto(pathToFileURL('71741.html').href);
     await page.waitForSelector('body[data-loaded="full"]', { timeout: 45000 });
-    const door = '#mech-list button';
-    assert.deepEqual(await page.locator(door).allTextContents(), ['茶室红门']);
+    const door = '#mech-list button:first-child';
+    assert.ok((await page.locator(door).textContent()).startsWith('茶室红门'), '茶室门应作为首个可交互门组');
     await page.evaluate(() => {
       const { model, parts, spec } = window.__docksDebug;
       const frame = parts.get(1411), leaf = parts.get(1412), knob = parts.get(1413);

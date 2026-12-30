@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>幻影忍者城市 · 五套街景</title>
+<title>场景搭建 · 幻影忍者城市</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#153e38;background:#f6f6ee;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1660px;margin:auto;padding:7vh 4vw}
 header{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid #becdc0;padding:0 0 3vh;margin-bottom:4vh;gap:12px}
@@ -20,9 +20,11 @@ section div{font-size:clamp(12px,1vw,15px);color:#47615a;font-variant-numeric:ta
 section p{font-size:12px;margin:12px 0 0;color:#1f6556}
 span{float:right;font-size:.75em;font-weight:400}
 footer{margin:3vh 0 0;font-size:13px;color:#536c65}
+#startup{position:fixed;inset:0;display:grid;place-items:center;color:#41615c}
 #stage{position:fixed;inset:0;background:#eef4ef}
 #stage a{position:absolute;top:0;left:0;color:#194f46;text-decoration:none;padding:10px 18px;font-size:14px;font-weight:600}
 #stage a:hover{text-decoration:underline}
+#stage.scene #back{display:none}#stage.scene iframe{margin:0;height:100%}
 iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:0}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:5vh}header{display:block}header p{margin-top:14px;font-size:14px}}
 @media(max-width:630px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}main{padding:4vh 4vw}header{margin-bottom:20px}small{font-size:10px;letter-spacing:.04em}section div{font-size:11px}section p{margin:5px 0 0}h2{margin:4px 0 6px}.card section{padding:10px}}
@@ -35,12 +37,13 @@ iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:
 @media(max-width:1000px){.actions{margin-top:16px}}
 @media(max-width:630px){.actions a{font-size:13px;padding:9px 10px}.actions{gap:6px}}
 </style>
-<main>
-<header><div><small>NINJAGO CITY　 /　 01 — 05</small><h1>幻影忍者城市</h1></div><nav class="actions"><a href="#figures">人仔展示区 · 79</a><a class="assemble" href="#builder">自定义拼接　→</a></nav></header>
+<div id="startup" role="status">正在载入街景…</div>
+<main hidden>
+<header><div><small>NINJAGO CITY　 /　 01 — 05</small><h1>单套预览</h1></div><nav class="actions"><a class="assemble" href="#builder">返回场景搭建　→</a></nav></header>
 <div class="grid">@CARDS@</div>
-<footer>点击一套街景或自定义拼接，再点「自由探索」进入人仔视角。按 V 切换第一、第三人称。</footer>
+<footer>点击房间可单独拆装，点击或拖动机关可直接操作。也可以用「全部展开」和「全部复原」查看整套结构。</footer>
 </main>
-<div id="stage" hidden><a id="back" href="#">←　返回五套模型</a></div>
+<div id="stage" hidden><a id="back" href="#sets">←　单套预览</a></div>
 <script>
 const library=@LIBRARY@;
 const pages=@PAGES@;
@@ -50,14 +53,19 @@ window.districtStickerRefs=@STICKER_REFS@;
 window.districtBytes=code=>pages[code].match(/<script id="data"[^>]*>([A-Za-z0-9+/=]+)/)[1];
 const stage=document.querySelector('#stage'),main=document.querySelector('main');
 function route(){
- const code=location.hash.slice(1);
- const show=code==='builder'||Object.hasOwn(pages,code);
+ const target=location.hash.slice(1);
+ const code=target==='sets'||Object.hasOwn(pages,target)?target:'builder';
+ stage.classList.toggle('scene',code==='builder');
+ const back=document.querySelector('#back');
+ back.href=code==='figures'?'#builder':'#sets';
+ back.textContent=code==='figures'?'←　场景搭建':'←　单套预览';
+ const show=code!=='sets';
  stage.querySelector('iframe')?.remove();
  main.hidden=show;stage.hidden=!show;
- if(!show){document.title='幻影忍者城市 · 五套街景';return}
+ if(!show){document.title='单套预览 · 幻影忍者城市';return}
  const frame=document.createElement('iframe');
  if(code==='builder'){
-  frame.title=document.title='街景拼接 · 幻影忍者城市';
+  frame.title=document.title='场景搭建 · 幻影忍者城市';
   frame.srcdoc=builder.replace('@LIB@',()=>library);
  }else{
   frame.title=document.title=(code==='figures'?'人仔展示区':code)+' · 幻影忍者城市';
@@ -65,6 +73,7 @@ function route(){
  }
  stage.append(frame)
 }
+document.querySelector('#startup').remove();
 window.addEventListener('hashchange',route);
 route()
 </script>

@@ -116,6 +116,7 @@ function installCashMachine({register,parts,room,unit,makeRope,axisLineParam,sti
   startDrag(hit,event,ray){
    if(frame||waiting||stored===notes.length)return null;
    const origin=hit.point,axis=origin.clone().set(1,0,0);
+   if(hit.part?.parent)axis.transformDirection(hit.part.parent.matrixWorld);
    const start=axisLineParam(ray,origin,axis);
    let moved=false;
    return {
@@ -421,7 +422,7 @@ function installCrabGrill({register,parts,unit,room,makeRope,still,refresh}){
 }
 
 // Book 2, steps 204–212. The red 16-tooth gear turns freely on pin 147.
-function installCityElevator({register,parts,unit,refresh,transmission,axisLineParam}){
+function installCityElevator({register,parts,unit,refresh,transmission,axisLineParam,still}){
  const car=Array.from({length:23},(_,i)=>134+i);
  const gear=parts.get(156).position;
  const pivot=[gear.x/unit,gear.y/unit,gear.z/unit];
@@ -429,28 +430,60 @@ function installCityElevator({register,parts,unit,refresh,transmission,axisLineP
  // The underside of 150 rests on the lower stop. At the top the standing
  // plates are level with the roof deck and the pinion is still on rack 1364.
  const bottom=y(1696)+.5-(y(150)-1.6),top=y(407)-y(143);
+ // Both 92589 gratings are horizontal. Their origins sit half a plate
+ // below the walking surface. Match the top of the car's 15573 plates.
+ const landing=ref=>y(ref)+.2-y(143);
+ const floors=[bottom,landing(4447),landing(4294),top];
  const perTurn=16*.4; // ten pitches per four-stud rack
- let lift=0;
+ let lift=0,direction=1,run=0;
+ function set(value){
+  lift=Math.max(bottom,Math.min(top,value));
+  refresh();
+ }
+ function stop(){if(run)cancelAnimationFrame(run);run=0}
+ function travel(to){
+  if(run)return;
+  const from=lift,start=performance.now(),duration=still?.matches?0:Math.max(240,Math.abs(to-from)*520);
+  function tick(now){
+   const t=duration?T.MathUtils.clamp((now-start)/duration,0,1):1;
+   set(t===1?to:from+(to-from)*t*t*(3-2*t));
+   run=t<1?requestAnimationFrame(tick):0;
+  }
+  tick(start);
+ }
+ function nextFloor(){
+  if(run)return;
+  const eps=1e-4;
+  if(lift>=top-eps)direction=-1;
+  else if(lift<=bottom+eps)direction=1;
+  const candidates=direction>0?floors.filter(v=>v>lift+eps):floors.filter(v=>v<lift-eps);
+  if(!candidates.length){direction*=-1;return nextFloor()}
+  const target=direction>0?Math.min(...candidates):Math.max(...candidates);
+  travel(target);
+ }
  register({
-  name:'垂直电梯',refs:car,modules:['street','fashion','sushi'],
-  get moved(){return Math.abs(lift)>1e-9},
+  name:'垂直电梯',refs:car,modules:['street','fashion','sushi'],clickAction:true,
+  get moved(){return Math.abs(lift)>1e-9||!!run},
   pose(motion){
    motion.translate(car,[0,1,0],lift);
    // The fixed rack touches the +X side, so upward travel turns about -Z.
    motion.rotate([156],pivot,[0,0,1],transmission.turn(-lift,perTurn));
   },
+  play:nextFloor,
   startDrag(hit,event,ray){
+   if(run)return null;
    const origin=hit.point,up=origin.clone().set(0,1,0);
    const base=lift,start=axisLineParam(ray,origin,up);
+   let dragged=false;
    return {move(next,line){
     const delta=(axisLineParam(line,origin,up)-start)/unit;
+    if(!dragged&&Math.abs(delta)<.04)return;
+    dragged=true;
     const value=Math.max(bottom,Math.min(top,base+delta));
-    if(value===lift)return;
-    lift=value;
-    refresh();
-   }};
+    if(value!==lift){direction=value>lift?1:-1;set(value)}
+   },end(){if(!dragged)nextFloor()}};
   },
-  reset(){lift=0}
+  reset(){stop();lift=0;direction=1}
  });
 }
 

@@ -1,8 +1,9 @@
-"""Combine the five standalone viewers while sharing the embedded JS libraries."""
+"""Build the offline gallery from source without writing standalone pages."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from sticker_assets import assets
 from player_asset import with_exploration
-from pack_single import aligners
+from pack_single import aligners, action_groups, render_page
 from PIL import Image, ImageOps
 import json, re, io, base64, sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -17,8 +18,12 @@ imports=None
 pages={}
 catalog={}
 cards=[]
+sticker_assets={}
+sticker_refs={}
 for i,code in enumerate(codes):
-    doc=(root/(code+'.html')).read_text(encoding='utf8')
+    stickers=assets(code)
+    sticker_assets[code],sticker_refs[code]=stickers
+    doc=render_page(code,stickers=stickers)
     js=re.search(r'<script type="importmap">(.*?)</script>',doc).group(1)
     if imports is None:imports=js
     assert imports==js
@@ -36,12 +41,7 @@ for i,code in enumerate(codes):
 def encode(data):
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 
-sticker_assets={}
-sticker_refs={}
-for code in codes:
-    sticker_assets[code],sticker_refs[code]=assets(code)
-
-fig=(root/'figures.html').read_text(encoding='utf8')
+fig=render_page('figures')
 assert imports in fig
 pages['figures']=fig.replace(imports,'@SHARED_IMPORTS@')
 gallery=(lab/'gallery.html').read_text(encoding='utf8')
@@ -50,14 +50,46 @@ layout='\n'.join((lab/path).read_text(encoding='utf-8-sig') for path in ('layout
 builder=builder.lstrip('\ufeff').replace('@CATALOG@',encode(catalog)).replace('@LAYOUT@',layout).replace('@BUILDER@',(lab/'builder.js').read_text(encoding='utf-8-sig'))
 builder=with_exploration(builder)
 builder=builder.replace('@STICKER_SURFACE@',(lab/'sticker_surface.js').read_text(encoding='utf8'))
-builder=builder.replace('@CABLES@',aligners(codes)+'\n'+'\n'.join((lab/name).read_text(encoding='utf8') for name in ('rope.js','crane-cable.js','market-cable.js')))
+# The builder uses the same checked groups and program implementations as the
+# single-set pages. Programs use the same inert bindings for model-only playback.
+def read(path):
+    return (lab/path).read_text(encoding='utf-8-sig')
+
+specs={}
+programs=[]
+bindings=[]
+for code in codes:
+    spec=json.loads(read('districts/'+code+'-modules.json'))
+    glb=lab/('' if code=='70620' else 'districts')/(code+'.glb')
+    spec['groups']=action_groups(lab/'districts'/(code+'-actions.json'),spec,glb.read_bytes())
+    specs[code]=spec
+    base=Path('sets')/code
+    def optional(ext):
+        path=base/('mechanisms.'+ext)
+        return read(path) if (lab/path).is_file() else ''
+    script=optional('js')
+    if script:
+        programs.append(encode(code)+':(function(){\n'+script+'\nreturn installSetMechanisms;})()')
+    if code=='71799':
+        bindings.append(read('market-ride.html'))
+    bindings.append(optional('html'))
+
+runtime=[aligners(codes), 'const setSpecs='+encode(specs)+';', 'const setPrograms={'+','.join(programs)+'};']
+runtime.extend(read(name+'.js') for name in ('rope','crane-cable','market-cable','mechanics','market-ride',
+                                             'mechanism-player','builder-mechanisms'))
+builder=builder.replace('@MECHANISMS@','\n'.join(runtime))
+builder=builder.replace('@PROGRAM_BINDINGS@',''.join(bindings))
 gallery=gallery.replace('@CARDS@',''.join(cards)).replace('@LIBRARY@',encode(imports)).replace('@PAGES@',encode(pages)).replace('@ASSEMBLY@',encode(builder))
 gallery=gallery.replace('@STICKERS@',encode(sticker_assets)).replace('@STICKER_REFS@',encode(sticker_refs))
 archive=root/'五套街景.html'
-archive.write_text(gallery,encoding='utf8',newline='\n')
+# Replace the finished file in one step, even while the previous HTML is open.
+with TemporaryDirectory(dir=root) as folder:
+    output=Path(folder)/archive.name
+    output.write_text(gallery,encoding='utf8',newline='\n')
+    output.replace(archive)
 if '--zip' in sys.argv:
     with ZipFile(root/'五套街景-独立网页.zip','w',compression=ZIP_DEFLATED) as out:
-        for code,title in zip(codes,names):
-            out.write(root/(code+'.html'),code+'-'+title+'.html')
-        out.write(root/'figures.html','人仔展示区.html')
+        for code,title in [*zip(codes,names), ('figures','人仔展示区')]:
+            name=title if code=='figures' else code+'-'+title
+            out.writestr(name+'.html',pages[code].replace('@SHARED_IMPORTS@',imports))
 print(archive,archive.stat().st_size)

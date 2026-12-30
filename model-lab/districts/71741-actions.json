@@ -11,11 +11,18 @@
       "actions": [
         {
           "label": "茶室红门",
-          "refs": [1412, 1413],
-          "pivot": [14.7797791, 13.7, -9.479765],
+          "refs": [
+            1412,
+            1413
+          ],
+          "pivot": [
+            14.7797791,
+            13.7,
+            -9.479765
+          ],
           "b": null,
           "direction": "y",
-          "type": "toggle",
+          "type": "continuous",
           "transform": "rotate",
           "angleDeg": -90,
           "distance": 0,
@@ -25,7 +32,382 @@
           "coupling": null,
           "step": 1,
           "delayMs": 0,
-          "axis": [0, 1, 0]
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "tapToggleDrag": true
+    },
+    {
+      "name": "底层店屋侧门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "底层店屋侧门",
+          "refs": [
+            995,
+            996
+          ],
+          "pivot": [
+            16.225,
+            9.2,
+            -9.4
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "面馆正面红门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "面馆正面红门",
+          "refs": [
+            2740,
+            2741
+          ],
+          "pivot": [
+            4.61,
+            27.2,
+            11.775
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "临河小店门1",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "临河小店门1",
+          "refs": [
+            1149,
+            1150
+          ],
+          "pivot": [
+            -3.225,
+            9.2,
+            10.6
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "临河小店门2",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "临河小店门2",
+          "refs": [
+            1205,
+            1206
+          ],
+          "pivot": [
+            -2.6,
+            9.2,
+            12.225
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "冰淇淋店门1",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "冰淇淋店门1",
+          "refs": [
+            2228,
+            2229
+          ],
+          "pivot": [
+            19.775,
+            27.2,
+            -4.39
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "冰淇淋店门2",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "冰淇淋店门2",
+          "refs": [
+            2247,
+            2248
+          ],
+          "pivot": [
+            12.225,
+            27.2,
+            -14.61
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -68,
+          "distance": 4,
+          "minValue": -68,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "博物馆正门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "博物馆正门",
+          "refs": [
+            2970,
+            2971
+          ],
+          "pivot": [
+            13.185,
+            38.4,
+            -14.594
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "博物馆侧门1",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "博物馆侧门1",
+          "refs": [
+            3524,
+            3527
+          ],
+          "pivot": [
+            -7.264,
+            38.0,
+            5.416
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 80,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 80,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "博物馆侧门2",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "博物馆侧门2",
+          "refs": [
+            3529,
+            3532
+          ],
+          "pivot": [
+            -1.814,
+            38.0,
+            7.616
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 30,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 30,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "底层店屋地面翻盖",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "地面翻盖",
+          "refs": [
+            992,
+            993
+          ],
+          "pivot": [
+            15.499856,
+            1.925,
+            -8.99969
+          ],
+          "b": null,
+          "direction": "z",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -70,
+          "distance": 4,
+          "minValue": -70,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            0,
+            1
+          ]
         }
       ]
     }

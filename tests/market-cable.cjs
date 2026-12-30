@@ -107,6 +107,16 @@ async function check(browser,gallery){
  const drag=async(start,end)=>{
   await page.mouse.move(...start);await page.mouse.down();await page.mouse.move(...end,{steps:3});await page.mouse.up();
  };
+ await page.mouse.click(...await pixel(4174));await step(9000);
+ assert.equal(await at(),up,'a parked cabin click departs the lower station');
+ await page.mouse.click(...await pixel(4174));await step(9000);
+ assert.equal(await at(),down,'a parked cabin click departs the upper station');
+ await click('#cable-ramp');await step(700);
+ const parked=await at();
+ await page.mouse.click(...await pixel(4174));await step(9000);
+ assert.equal(await at(),parked,'an open boarding ramp blocks departure');
+ await click('#cable-ramp');await step(700);
+ console.log('PASS cabin click departs in either direction only with its ramp closed');
  const verifyRamp=(s,closed)=>{
   assert.deepEqual(s.deck,home.deck);
   s.pivots.forEach((a,i)=>a.forEach((x,k)=>near(x,closed.pivots[i][k],.0001)));

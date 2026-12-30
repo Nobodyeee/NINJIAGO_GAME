@@ -6,6 +6,16 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
  const el=id=>document.getElementById('edit-'+id);
  const storageKey='docks.'+set+'.action-groups.v3';
  const format={set,version:3,space:'assembled-studs',parts:parts.size};
+ function superseded(group){
+  const a=group.actions[0];
+  if(set==='70657')return group.name==='饮料机'&&a.refs.includes(0)&&group.actions.some(d=>d.refs.includes(124));
+  if(set==='71799')return /^B09 歌厅入口[左右]扇$/.test(group.name)&&group.actions.length===1;
+  if(set==='71741'&&a.refs.length===1&&group.actions.length===1){
+   const base=initialGroups.find(g=>g.name===group.name)?.actions[0];
+   return base?.refs.length===2&&base.refs[0]===a.refs[0]&&Math.abs(a.angleDeg)===90;
+  }
+  return false;
+ }
  const title=panel.querySelector('summary b'),count=$('#dock-count');
  const maxPolar=controls.maxPolarAngle;
  const stage=$('#mech-editor'),library=el('library'),result=$('#mech-result');
@@ -23,16 +33,26 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
   menu.replaceChildren();
   el('backup').hidden=!saved.length;
   library.replaceChildren(new Option('＋ 新建动作组','-1'));
+  for(const group of player.menuPrograms){
+   const button=group.button=document.createElement('button');
+   button.textContent=group.program.menuLabel;
+   button.title=group.name;
+   button.onpointerenter=()=>highlightAction(group);
+   button.onpointerleave=()=>clearActionHighlight();
+   button.onclick=()=>play(group);
+   menu.append(button);
+  }
   for(const group of groups){
    const {index}=group;
    const button=group.button=document.createElement('button');
    const once=group.playbackMode==='once';
    button.textContent=group.name+(group.draggable?' ↔':once?' ▶':group.actions.some(a=>a.type==='spin')?' ↻':'');
-   button.title=group.name+' · '+group.actions.length+' 个动作'+(group.draggable?' · 按住绑定零件拖动':once?' · 单次正放':'');
+   button.title=group.name+' · '+group.actions.length+' 个动作'+(group.draggable?' · 按住绑定零件拖动':once?' · 每次单击从头正放':'');
    button.onpointerenter=()=>highlightAction(group);
    button.onpointerleave=()=>clearActionHighlight();
    button.onclick=()=>{
-    if(group.draggable)tell(result,'按住绑定零件并拖动，松开鼠标后停止。');
+    if(group.tapToggleDrag)play(group);
+    else if(group.draggable)tell(result,'按住绑定零件并拖动，松开鼠标后停止。');
     else play(group);
    };
    menu.append(button);
@@ -130,7 +150,12 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    const name=d.name.trim();
    const playbackMode=d.playbackMode??'alternate';
    require(['alternate','once'].includes(playbackMode),'动作组播放方式无效。');
-   return {name,triggerMode,playbackMode,actions};
+   const initialOpen=d.initialOpen===true;
+   const tapToggleOpenValue=Number.isFinite(d.tapToggleOpenValue)?Number(d.tapToggleOpenValue):undefined;
+   const tapToggleClosedValue=Number.isFinite(d.tapToggleClosedValue)?Number(d.tapToggleClosedValue):undefined;
+   return {name,triggerMode,playbackMode,initialOpen,tapToggleDrag:d.tapToggleDrag===true,
+    ...(tapToggleOpenValue!==undefined?{tapToggleOpenValue}:{}),
+    ...(tapToggleClosedValue!==undefined?{tapToggleClosedValue}:{}),actions};
   }
   const groups=Array.isArray(data.groups)?data.groups.map(d=>parseGroup(d,false)):[];
   const names=new Set();
@@ -153,7 +178,26 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
  readFile({...format,groups:initialGroups});
  try{
   const stored=localStorage.getItem(storageKey);
-  if(stored)saved=readFile(JSON.parse(stored)).groups;
+  if(stored){
+   const data=JSON.parse(stored),local=readFile(data).groups.filter(g=>!superseded(g));
+   const defaults=new Map(initialGroups.map(group=>[group.name,group]));
+   const savedByName=new Map(local.map(group=>[group.name,group]));
+   const rawByName=new Map((data.groups||[]).map(group=>[group.name,group]));
+   saved=initialGroups.map(base=>{
+    const localGroup=savedByName.get(base.name);
+    if(!localGroup)return base;
+    const merged={...base,...localGroup},raw=rawByName.get(base.name)||{};
+    // Keep authored runtime defaults that predate the newer door gesture fields.
+    for(const key of ['initialOpen','tapToggleDrag','tapToggleOpenValue','tapToggleClosedValue']){
+     if(raw[key]===undefined){
+      if(base[key]===undefined)delete merged[key];
+      else merged[key]=base[key];
+     }
+    }
+    return merged;
+   });
+   saved.push(...local.filter(group=>!defaults.has(group.name)));
+  }
  }catch{tell(result,'无法读取本地机关。可在编辑器中导入 JSON。',true)}
  rebuild();
 
@@ -705,6 +749,7 @@ function installMechanismEditor({model,camera,parts,owner,unit,panel,render,cont
    const merged=saved.slice();
    let replacements=0;
    for(const item of groups){
+    if(superseded(item))continue;
     const i=merged.findIndex(a=>a.name===item.name);
     if(i===-1)merged.push(item);
     else{if(JSON.stringify(merged[i])!==JSON.stringify(item))replacements++;merged[i]=item}

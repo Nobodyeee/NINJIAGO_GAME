@@ -15,9 +15,9 @@ if __name__ == '__main__':
         sticker_crop.build(code)
         sticker_mapping.build(code)
     subprocess.run(['node', ROOT/'check_stickers.mjs'], check=True)
-    for scene in [*FOLDERS, 'figures']:
-        package(scene)
     if '--views' in sys.argv:
+        for scene in [*FOLDERS, 'figures']:
+            package(scene)
         subprocess.run(['node', ROOT/'sticker_views.cjs'],check=True)
     sticker_review.build()
     subprocess.run([sys.executable, ROOT/'gallery.py',*(['--zip'] if '--zip' in sys.argv else [])],check=True)

@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s),ids=Object.keys(catalog),unit=.32;
 const byId=id=>locate(layout,id);
-const history=[],storage='ninjago.districts.layout.v1';
+const history=[],storage='ninjago.districts.layout.v3';
 const canvas=$('#scene'),guide=$('#guide'),floating=$('#float'),tray=$('#rack');
-let layout=row(ids),selected,mode='home',ready=false,drag=null,storedAngle=0;
+let layout=defaultLayout,selected,ready=false,drag=null,storedAngle=0;
 try{
  const last=JSON.parse(localStorage.getItem(storage));
  if(last&&!check(last))layout=normalize(last);
@@ -27,6 +27,7 @@ function outline(p,style=''){
 }
 function drawSelection(){
  if(drag?.moving)return;
+ if(drag){guide.replaceChildren();return}
  const p=byId(selected);
  guide.innerHTML=p?outline(p,'selected'):'';
 }
@@ -41,7 +42,6 @@ function refresh(){
  $('#selected').textContent=catalog[selected].name+'　'+(item?'朝向 '+item.r*90+'°':'待添加 · '+storedAngle*90+'°');
  $('#undo').disabled=!history.length;
  $('#remove').disabled=!item||layout.length<=1;
- $('#focus').disabled=!item;
  const rects=layout.map(box);
  $('#sizes').textContent=Math.max(...rects.map(p=>p.x+p.w))+' × '+Math.max(...rects.map(p=>p.z+p.d))+' 格';
  $('#summary').textContent=layout.length+' 套 · '+layout.reduce((s,p)=>s+catalog[p.id].parts,0).toLocaleString('en-US')+' 个部件';
@@ -51,6 +51,7 @@ function select(id){
  selected=id;refresh();drawSelection();
 }
 function commit(arr,id=selected,remember=true){
+ if(preview)return;
  const problem=check(arr);
  if(problem){note(problem,'bad');return}
  const next=normalize(arr);
@@ -64,7 +65,7 @@ function commit(arr,id=selected,remember=true){
  selected=byId(id)?id:layout.at(-1).id;
  storedAngle=0;
  refresh();
- place(layout);fit(mode);
+ place(layout);fit();
 }
 function remove(id){
  if(!byId(id)||layout.length<2)return;
@@ -93,7 +94,6 @@ function undo(){
 }
 $('#rotate').onclick=rotate;
 $('#remove').onclick=()=>remove(selected);
-$('#all').onclick=()=>{if(!ready||drag)return;mode='home';commit(row(ids));note(help)};
 $('#undo').onclick=undo;
 $('#save').onclick=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,layout},null,2)],{type:'application/json'}));
@@ -119,63 +119,66 @@ let renderer,controls,exploration;
 const meshBounds=new Map();
 const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
-@CABLES@
+@MECHANISMS@
 async function load(id){
  const raw=atob(parent.districtBytes(id)),bytes=new Uint8Array(raw.length);
  for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
  const buff=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {scene:src}=await new GLTFLoader().parseAsync(buff,'');
  const obj=new T.Group();
- if(id==='71799'||setAligners[id]){
-  const pieces=new Map();
-  src.traverse(m=>{if(m.isMesh)pieces.set(Number(m.userData.ref),m)});
-  if(id==='71799')alignMarketCable(pieces,unit);
-  setAligners[id]?.(pieces,unit);
-  if(id==='71799')marketCable(pieces,unit,obj);
- }
+ const parts=new Map();
+ src.traverse(m=>{if(m.isMesh)parts.set(Number(m.userData.ref),m)});
+ if(parts.size!==catalog[id].parts)throw Error('Unexpected part count '+id);
+ if(id==='71799')alignMarketCable(parts,unit);
+ setAligners[id]?.(parts,unit);
  src.updateMatrixWorld(true);
  const refs=parent.districtStickerRefs[id],textures=await decalTextures(stickerImagesFor(id),refs);
- const groups=new Map(),decorations=new T.Group(),bounds=new T.Box3(),board=new T.Box3();
- let count=0;
- const parts=[];
- hitboxes.set(id,parts);
- src.traverse(m=>{
-  if(!m.isMesh)return;
-  count++;
+ const bounds=new T.Box3(),board=new T.Box3(),boxes=[];
+ hitboxes.set(id,boxes);
+ for(const m of parts.values()){
   if(m.material.transparent){m.material.depthWrite=false;m.material.opacity=m.material.name==='Trans_Clear'?.23:.5}
-  const key=m.geometry.uuid+'_'+m.material.uuid;
-  if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push(m);
   const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
-  bounds.union(bb);parts.push(bb);
+  bounds.union(bb);boxes.push(bb);
   if(['3811','3857'].includes(String(m.userData.part))||/^(3811|3857)_/.test(m.name))board.union(bb);
-  for(const plane of stickerPlanes(m,textures,id,refs)){
-   plane.applyMatrix4(m.matrixWorld);
-   decorations.add(plane);
-  }
- });
- if(count!==catalog[id].parts)throw Error('Unexpected part count '+id);
- const size=board.getSize(new T.Vector3()),center=board.getCenter(new T.Vector3());
+ }
+ const size=board.getSize(V()),center=board.getCenter(V());
  if(board.isEmpty()||center.length()>.0001||Math.abs(size.x/unit-catalog[id].size[0])>.001||Math.abs(size.z/unit-catalog[id].size[1])>.001)throw Error('Baseplate mismatch '+id);
- for(const batch of groups.values()){
-  const first=batch[0],mesh=new T.InstancedMesh(first.geometry,first.material,batch.length);
-  mesh.userData.parts=batch.map(m=>({id:m.name,...m.userData}));
-  batch.forEach((m,k)=>mesh.setMatrixAt(k,m.matrixWorld));
-  mesh.instanceMatrix.needsUpdate=true;
-  obj.add(mesh);
+ const {levels,layerOf}=prepareStreet(id,obj,parts);
+ let stickers=0;
+ for(const m of parts.values()){
+  const layer=layerOf(m),bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrix);
+  layer.box.union(bb);
+  const moving=mobileParts.has(m);
+  for(const plane of stickerPlanes(m,textures,id,refs)){
+   if(moving)m.add(plane);
+   else {plane.applyMatrix4(m.matrix);layer.node.add(plane)}
+   stickers++;
+  }
+  if(moving)continue;
+  // Keep the original objects for precise occlusion tests and crane clearance.
+  // Only the batched copies are drawn, grouped by vertical travel.
+  layer.fixed.add(m);m.matrixAutoUpdate=false;
+  layer.solids.push({part:m,box:bb});
+  const key=m.geometry.uuid+'_'+m.material.uuid;
+  if(!layer.batches.has(key))layer.batches.set(key,[]);
+  layer.batches.get(key).push(m);
  }
- document.body.dataset.stickers=Number(document.body.dataset.stickers||0)+decorations.children.length;
- if(id==='70657'||id==='71837'){
-  const refs=new Map();
-  src.traverse(m=>{if(m.isMesh)refs.set(Number(m.userData.ref),m)});
-  craneCable(id,refs,unit,obj);
+ for(const layer of levels){
+  for(const batch of layer.batches.values()){
+   const first=batch[0],mesh=new T.InstancedMesh(first.geometry,first.material,batch.length);
+   mesh.userData.parts=batch.map(m=>({id:m.name,...m.userData}));
+   batch.forEach((m,k)=>mesh.setMatrixAt(k,m.matrix));
+   mesh.instanceMatrix.needsUpdate=true;
+   layer.node.add(mesh);
+  }
+  layer.batches.clear();
  }
- obj.add(decorations);
+ document.body.dataset.stickers=Number(document.body.dataset.stickers||0)+stickers;
  obj.name=id;obj.visible=false;models.set(id,obj);meshBounds.set(id,bounds);scene.add(obj);
 }
 function render(){
  renderer.render(scene,camera);
- if(!exploration?.active)drawSelection();
+ if(!preview)drawSelection();
 }
 function place(items,skip){
  for(const o of models.values())o.visible=false;
@@ -188,15 +191,16 @@ function place(items,skip){
   o.updateMatrixWorld();
  }
 }
-function fit(next){
+function fit(){
  if(!ready)return;
- mode=next==='focus'&&!models.get(selected).visible?'home':next;
  const bounds=new T.Box3();
- for(const [id,o] of models)if(o.visible&&(mode!=='focus'||id===selected)){
-  bounds.union(meshBounds.get(id).clone().applyMatrix4(o.matrixWorld));
+ for(const [id,o] of models)if(o.visible){
+  if(spread){
+   for(const layer of streets.get(id).levels)bounds.union(layer.box.clone().applyMatrix4(layer.node.matrixWorld));
+  }else bounds.union(meshBounds.get(id).clone().applyMatrix4(o.matrixWorld));
  }
  const target=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
- const dir=mode==='top'?new T.Vector3(0,1,.0001):new T.Vector3(.18,.54,1);
+ const dir=new T.Vector3(.18,.54,1);
  dir.normalize();
  const right=new T.Vector3().crossVectors(camera.up,dir).normalize(),up=new T.Vector3().crossVectors(dir,right);
  const tangent=Math.tan(camera.fov*Math.PI/360);
@@ -206,14 +210,15 @@ function fit(next){
   distance=Math.max(distance,v.dot(dir)+Math.max(Math.abs(v.dot(right))/(camera.aspect*(innerWidth<640?.88:.80)),Math.abs(v.dot(up))*.99/(canvas.clientHeight<440?.64:.79))/tangent);
  }
  controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance);
- controls.update();
- for(const b of document.querySelectorAll('#tools button'))b.classList.toggle('active',b.id===mode);
- render();
+ if(!controls.update())render();
 }
 // Test individual part bounds in each model's own coordinates to avoid picking empty sky.
-function pick(e){
+function setRay(e){
  const rect=canvas.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height),camera);
+}
+function pick(e){
+ setRay(e);
  const hit=new T.Vector3();
  let distance=Infinity,result=null;
  for(const p of layout){
@@ -228,7 +233,7 @@ function pick(e){
  return result;
 }
 function start(e,fromTray){
- if(exploration?.active||exploration?.picking||!ready||!e.isPrimary||e.button!==0||drag)return;
+ if(preview||exploration?.active||exploration?.picking||!ready||!e.isPrimary||e.button!==0||drag)return;
  const id=fromTray?e.currentTarget.dataset.id:pick(e);
  if(!id)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -248,6 +253,7 @@ function start(e,fromTray){
  }
  controls.enabled=false;
  drag={id,part,options,offset,origin,base,screen,fromTray,cur,pointer:e.pointerId,node:e.currentTarget,moving:false};
+ guide.replaceChildren();
  drag.node.setPointerCapture(e.pointerId);
 }
 function beginMove(d){
@@ -348,7 +354,7 @@ window.addEventListener('pointercancel',e=>finish(e,true),true);
 window.addEventListener('lostpointercapture',e=>finish(e,true),true);
 window.addEventListener('blur',()=>finish(null,true));
 window.addEventListener('keydown',e=>{
- if(exploration?.active||exploration?.picking)return;
+ if(preview||exploration?.active||exploration?.picking)return;
  if(e.key==='Escape'){finish(null,true);return}
  if(!ready||e.repeat||drag)return;
  if(e.key.toLowerCase()==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
@@ -359,6 +365,7 @@ async function boot(){
  renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));
  controls=new OrbitControls(camera,renderer.domElement);
+ controls.zoomToCursor=true;
  controls.mouseButtons.LEFT=null;
  controls.mouseButtons.MIDDLE=T.MOUSE.ROTATE;
  controls.maxPolarAngle=Math.PI*.475;controls.minDistance=1;controls.maxDistance=900;
@@ -371,7 +378,7 @@ async function boot(){
  }
  exploration=installExploration({scene,camera,controls,renderer,render,unit,
   districts:()=>[byId(selected),...layout.filter(p=>p.id!==selected)].filter(Boolean).map(p=>[p.id,models.get(p.id)]),
-  ready:()=>ready&&!drag,panorama:()=>fit('home')});
+  assembly:previewControls(resize)});
  let hadWalker=false;
  function resize(){
   const {clientWidth:w,clientHeight:h}=$('main');
@@ -380,13 +387,13 @@ async function boot(){
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   if(exploration.active)exploration.resize();
   else if(hadWalker)render();
-  else if(ready)fit(mode);
+  else if(ready)fit();
   hadWalker=exploration.active;
  }
  controls.addEventListener('change',render);
- for(const b of document.querySelectorAll('#tools button'))b.onclick=()=>fit(b.id);
  new ResizeObserver(resize).observe($('main'));
- resize();ready=true;place(layout);refresh();fit(mode);note(help);
+ resize();ready=true;place(layout);refresh();fit();note(help);
+ window.__builderDebug={streets,camera,controls,propHit};
  $('#loading').textContent='';document.body.dataset.loaded='full';
 }
 boot().catch(e=>{console.error(e);$('#loading').textContent='拼接视图加载失败，请在支持 WebGL 2 的浏览器中打开。'});

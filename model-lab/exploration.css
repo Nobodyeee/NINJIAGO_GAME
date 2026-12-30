@@ -13,10 +13,10 @@
 #explore-aim{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #102f2eb3,0 1px 5px #0006;pointer-events:none;z-index:7}
 body[data-look-locked] #explore-aim{display:block}
 body[data-look-locked] canvas{cursor:none!important}
-#explore-touch,#explore-status[hidden],#explore-touch [hidden],#explore-ui:has(button:disabled),body:has(#dock-panel.editing) #explore-ui,body[data-dock-solo]:not([data-dock-solo=""]) #explore-ui,
+#explore-touch,#explore-status[hidden],#explore-touch [hidden],#explore-ui:has(button:disabled),
 body:not([data-exploring]) :is(#explore-help,#explore-view,#explore-crouch,#explore-fly,#explore-home,#explore-exit),
 body[data-travel="fly"] #explore-crouch,
-body[data-exploring] :is(#explore-enter,#explore-pick,#gestures,#dock-panel,#dock-back),
+body[data-exploring] :is(#explore-enter,#explore-pick,#gestures,#dock-panel),
 body[data-picking-start] #explore-enter{display:none}
 body[data-picking-start] canvas{cursor:crosshair!important}
 body[data-exploring] canvas:focus,body[data-picking-start] canvas:focus{outline:none}

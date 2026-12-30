@@ -58,7 +58,7 @@ function installPrograms(install,context,ride){
    const part=parts.get(ref);
    check(part&&!reserved.has(ref)&&!owned.has(ref)&&!ride?.has(part),name+' 零件缺失或已被占用 #'+ref);
   }
-  const group={name,program,draggable:!!program.startDrag,actions:[{refs}],joined:true,allowed,modules};
+  const group={name,program,clickAction:!!program.clickAction,draggable:!!program.startDrag,actions:[{refs}],joined:true,allowed,modules};
   for(const ref of triggers)check(allowed.has(ref),name+' 触发件未列入 refs #'+ref);
   for(const ref of refs)owned.add(ref);
   for(const ref of triggers)bound.set(parts.get(ref),group);
@@ -67,6 +67,7 @@ function installPrograms(install,context,ride){
  }
  install({...context,register,transmission,axisLineParam,makeRope});
  return {
+  menu:programs.filter(g=>g.program.menuLabel),
   actionFor(part){
    const group=bound.get(part);
    return group?.joined?group:null;
@@ -78,11 +79,11 @@ function installPrograms(install,context,ride){
   },
   reset(){for(const g of programs)g.program.reset?.()},
   visibility(){for(const g of programs)g.program.visibility?.(g.joined)},
-  sync(solo,player){
+  sync(solo,player,connected){
    let changed=false;
    for(const g of programs){
     if(!g.modules.length)continue;
-    const joined=!solo&&g.modules.every(id=>!room.get(id).open&&!room.get(id).at);
+    const joined=connected?connected(g):!solo&&g.modules.every(id=>!room.get(id).open&&!room.get(id).at);
     if(g.joined===joined)continue;
     g.joined=joined;changed=true;
     if(!joined){

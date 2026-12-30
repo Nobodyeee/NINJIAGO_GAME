@@ -1,5 +1,6 @@
 // 71799, book 1, steps 305–307, 316–317, 341 and 362.
 function installSetMechanisms(ctx){
+ const root=ctx.ui||document;
  const {parts,unit,register,refresh,ready,still,axisLineParam}=ctx;
  const pos=id=>parts.get(id).position.clone().divideScalar(unit);
  const input=[1965,1966,1684,1685,1686,1687],output=[1681,1682,1683,1688,1689];
@@ -25,7 +26,7 @@ function installSetMechanisms(ctx){
   }
   return (lo+hi)/2;
  }
- const ui=name=>document.getElementById('lift71799-'+name);
+ const ui=name=>root.getElementById('lift71799-'+name);
  const sliderUI=ui('angle'),status=ui('state'),note=ui('note');
  const up=ui('up'),down=ui('down'),stop=ui('stop'),initialNote=note.textContent;
  let at=0,frame=0,destination=limit,joined=true;
@@ -123,7 +124,7 @@ function installSetMechanisms(ctx){
  panel();
  // A02: Borg shop vertical guide platform with a physical limit arm.
  // The elevator cannot hover. A click always completes the full travel.
- const guideUI=name=>document.getElementById('guide71799-'+name);
+ const guideUI=name=>root.getElementById('guide71799-'+name);
  const guideToggleUI=guideUI('toggle'),guideStatus=guideUI('state'),guideNote=guideUI('note');
  const guidePieces=Array.from({length:15},(_,i)=>2181+i),guideLimit=9.6;
  const guideArm=2046,guidePivot=pos(2047),guideOpen=60,guideLift=9.95;
@@ -180,9 +181,9 @@ function installSetMechanisms(ctx){
  guidePanel();
 
  // Book 3, step 903. Swing into the shop, away from the lift.
- const doorButton=document.getElementById('door71799-toggle');
- const doorStatus=document.getElementById('door71799-state');
- const doorNote=document.getElementById('door71799-note'),doorHint=doorNote.textContent;
+ const doorButton=root.getElementById('door71799-toggle');
+ const doorStatus=root.getElementById('door71799-state');
+ const doorNote=root.getElementById('door71799-note'),doorHint=doorNote.textContent;
  const doorRefs=[4840,4841],doorPivot=pos(4840).toArray(),doorLimit=-90;
  let doorAt=0,doorFrame=0,doorDestination=0,doorJoined=true;
  function doorPanel(){
@@ -257,28 +258,29 @@ function installSetMechanisms(ctx){
 
 // Book 3, step 1108. The hinge is the origin of 60616a. The handle
 // and the door sticker follow the leaf, while frame 5927 stays fixed.
-function installWashroomDoor({register,refresh,ready,still,canvas},pos){
+function installWashroomDoor({ui:root=document,register,refresh,ready,still,canvas},pos){
+ const limit=60; // The lower corner reaches railing 5790 at about 64 degrees.
  const refs=[5928,5929],pivot=pos(5928).toArray();
- const button=document.getElementById('flush71799-door');
- const status=document.getElementById('flush71799-angle');
+ const button=root.getElementById('flush71799-door');
+ const status=root.getElementById('flush71799-angle');
  let angle=0,target=0,frame=0,joined=true;
  function panel(){
   button.disabled=!joined;
-  button.textContent=target===90?'关门':'开门';
+  button.textContent=target===limit?'关门':'开门';
   status.textContent=joined?'门开度 '+Math.round(angle)+'°':'门已分离';
  }
  function stop(){
   cancelAnimationFrame(frame);frame=0;
  }
  function set(value){
-  angle=T.MathUtils.clamp(value,0,90);
-  if(angle===0||angle===90)target=angle;
+  angle=T.MathUtils.clamp(value,0,limit);
+  if(angle===0||angle===limit)target=angle;
   panel();refresh();
  }
  function toggle(){
   if(!joined||!ready())return;
   stop();
-  const from=angle,to=target===90?0:90,start=performance.now();
+  const from=angle,to=target===limit?0:limit,start=performance.now();
   target=to;
   const duration=still.matches?0:Math.abs(to-from)*5;
   function tick(now){
@@ -299,7 +301,7 @@ function installWashroomDoor({register,refresh,ready,still,canvas},pos){
   startDrag(hit,e){
    if(!joined||!ready())return null;
    stop();
-   const from=angle,to=target===90?0:90,begin=performance.now()+240;
+   const from=angle,to=target===limit?0:limit,begin=performance.now()+240;
    let held=false,dragged=false,lastX=e.clientX;
    // A stationary hold drives the door slowly until release. A horizontal
    // drag works even when looking straight through the doorway.
@@ -317,8 +319,8 @@ function installWashroomDoor({register,refresh,ready,still,canvas},pos){
      if(!joined||(!dragged&&Math.abs(dx)<4))return;
      stop();dragged=true;lastX=next.clientX;
      if(!dx)return;
-     target=dx>0?90:0;
-     set(angle+dx*90/Math.min(180,canvas.clientWidth*.4));
+     target=dx>0?limit:0;
+     set(angle+dx*limit/Math.min(180,canvas.clientWidth*.4));
     },
     end(){
      stop();
@@ -401,8 +403,9 @@ function flushDisc(ms,index){
 }
 
 function installMarketFlush(ctx,pos){
+ const root=ctx.ui||document;
  const {parts,unit,register,refresh,ready,still}=ctx;
- const get=id=>document.getElementById('flush71799-'+id);
+ const get=id=>root.getElementById('flush71799-'+id);
  const push=get('push'),load=get('load'),view=get('view'),screen=get('screen');
  const state=get('state'),note=get('note'),hint=note.textContent;
  const lever=[5866,5867,5868,5870,5871,5872,5873],flap=[5813,5816,5817],discs=[5904,5905];
@@ -549,11 +552,11 @@ function flushPreview(canvas,parts,unit,moving,smooth){
 
 // Book 2, steps 658–666. The 41-piece produce boat is mounted on
 // jumper 226. A guided excursion keeps both ends inside the narrow basin.
-function installMarketBoat({parts,register,unit,ready,refresh,still,camera,canvas},pos){
+function installMarketBoat({ui:root=document,parts,register,unit,ready,refresh,still,camera,canvas},pos){
  const refs=Array.from({length:41},(_,i)=>3599+i);
  const home=pos(3599),travel=V(-3.1,home.y,2.04).sub(home);
  const bridgeAngle=T.MathUtils.radToDeg(Math.atan2(5,12));
- const ui=id=>document.getElementById('boat71799-'+id);
+ const ui=id=>root.getElementById('boat71799-'+id);
  const out=ui('out'),stop=ui('stop'),back=ui('back'),state=ui('state'),slider=ui('route');
  let at=0,destination=1,frame=0,joined=true;
  function panel(){

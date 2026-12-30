@@ -8,28 +8,8 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  const base={id:'base',node:new T.Group(),pieces:[]};
  const joints=spec.modules;
  const check=(ok,why)=>{if(!ok)throw new Error(spec.set+' · '+why)};
- if(panel){
-  const plan=panel.querySelector('.dock-plan');
-  panel.setAttribute('aria-label',spec.title+'模块拆装');
-  panel.classList.toggle('large',joints.length>10);
-  $('#dock-back').textContent='← 返回'+spec.title;
-  function addButton(parent,id){
-   const button=document.createElement('button');
-   button.dataset.joint=id;parent.append(button);
-  }
-  for(const [title,keys] of spec.columns){
-   const col=document.createElement('div'),heading=document.createElement('span');
-   heading.textContent=title;col.append(heading);
-   for(const key of keys.split(' '))addButton(col,key);
-   plan.append(col);
-  }
-  if(spec.wide){
-   const row=document.createElement('div');
-   plan.after(row);addButton(row,spec.wide);
-  }
-  panel.open=!compact.matches;
- }
- const source=j=>(j.book?'第 '+j.book+' 册 · ':'')+j.pages.join('–')+' 页 · 步骤 '+j.step+(j.extraStep?' / '+j.extraStep:'');
+ panel.setAttribute('aria-label',spec.title+'模块拆装');
+ const ui=$('#program-bindings')?.content||document;
  function* refs(value){
   for(const span of value.split(' ')){
    const [a,b=a]=span.split('-').map(Number);
@@ -56,8 +36,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  window.__docksDebug={model,camera,renderer,parts,spec};
  for(const j of joints){
   j.node=new T.Group();j.node.name=spec.set+'/'+j.id;
-  j.button=panel?.querySelector('[data-joint="'+j.id+'"]');
-  check((!panel||j.button)&&!room.has(j.id),'面板分组异常 '+j.id);
+  check(!room.has(j.id),'模块编号重复 '+j.id);
   j.pieces=[];j.at=0;j.open=false;j.requested=false;
   j.requires??=[];
   room.set(j.id,j);
@@ -69,12 +48,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   check(j.pieces.length===j.count,'数量不匹配 '+j.name);
   if(j.pivot){
    j.pin=V(...j.pivot).multiplyScalar(unit);
-   if(j.hingeRef!=null){
-    const bearing=parts.get(j.hingeRef);
-    check(bearing?.userData.part==='6134','侧斜顶铰链已变化');
-    const axis=V(0,1,0).applyQuaternion(bearing.quaternion);
-    j.angle=-Math.atan2(axis.y,axis.x);
-   }else j.angle=T.MathUtils.degToRad(j.angleDeg);
+   j.angle=T.MathUtils.degToRad(j.angleDeg);
   }else{
    j.delta=V(...j.offset).multiplyScalar(unit);
   }
@@ -124,10 +98,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   return result;
  }
  for(const j of joints)j.clearance=prerequisites(j);
- let selected=null,solo=null,hot=null,mechanismHot=null,hoverPoint=null,down=null,frame=0;
+ let hot=null,mechanismHot=null,hoverPoint=null,down=null,frame=0;
  let follows=true,moving=false,animatingView=false,turning=false,firstView=true;
- let editor=null,exploring=false;
- const boat=room.get('boat');
+ let player=null,exploring=false;
+ const boat=room.get('boat')?.freePlacement?room.get('boat'):null;
  if(boat){
   boat.freeOffset=V();
   boat.freeAngle=0;
@@ -145,23 +119,22 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  const crane=typeof craneCable==='function'?craneCable(spec.set,parts,unit):null;
  const ride=spec.set==='71799'?marketRide({
   rig:marketCable(parts,unit,room.get('station').node),parts,unit,model,camera,canvas,controls,render,
-  aim,fit,front,clearHighlight,viewport,updatePanel,visibility,still,
-  focusMode:active=>{follows=!active;animatingView=false;floor.visible=!active&&!solo},
-  canFocus:()=>!moving&&!solo&&!exploring&&!editor.active
+  ui,clearHighlight,updatePanel,still,
+  canFocus:()=>false
  }):null;
  if(ride)for(const g of spec.groups)for(const a of g.actions)for(const ref of a.refs){
   check(!ride.has(parts.get(ref)),g.name+' 与缆车共用零件 #'+ref);
  }
  const programs=typeof setProgram==='function'?installPrograms(setProgram,{
-  spec,parts,unit,room,owner,model,camera,canvas,controls,still,check,clearHighlight,
-  refresh(){editor.pose();updatePanel();render()},
-  ready:()=>!!editor&&!moving&&!editor.active
+  spec,parts,unit,room,owner,model,camera,canvas,controls,still,check,clearHighlight,ui,
+  refresh(){player.pose();updatePanel();render()},
+  ready:()=>!!player&&!moving
  },ride):null;
  const updateCable=()=>{crane?.();ride?.visibility();programs?.visibility()};
 
  function place(){
-  ride?.link(!solo&&['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
-  programs?.sync(solo,editor);
+  ride?.link(['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
+  programs?.sync(false,player);
   for(const j of joints){
    const f=smooth(j.at),node=j.node;
    if(j.pin){
@@ -177,7 +150,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    if(j===boat&&j.rotationPivot)j.rotationPivot.rotation.y=j.freeAngle||0;
    if(j.guide){
     const line=j.guide,attr=line.geometry.attributes.position;
-    line.visible=!solo&&f>.02;
+    line.visible=f>.02;
     if(line.visible){
      attr.setXYZ(1,attr.getX(0)+node.position.x,attr.getY(0)+node.position.y,attr.getZ(0)+node.position.z);
      attr.needsUpdate=true;
@@ -190,19 +163,17 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
 
  // Fit the projected part bounds, including the balloon and the overhanging
- // signs. The panel occupies its own screen margin without changing ray picking.
+ // signs. The two buttons no longer need a reserved side column.
  function viewport(){
-  const side=panel?.open&&(!compact.matches||(editor?.active&&innerWidth>=650))?panel.getBoundingClientRect().right+12:0;
-  const top=panel&&compact.matches&&innerHeight>530?52:0;
-  camera.setViewOffset(innerWidth,innerHeight,-side/2,-top/2,innerWidth,innerHeight);
-  return {side,top};
+  const top=compact.matches&&innerHeight>530?52:0;
+  camera.setViewOffset(innerWidth,innerHeight,0,-top/2,innerWidth,innerHeight);
  }
  function fit(direction){
-  const {side,top}=viewport();
+  viewport();
   const z=direction.normalize(),x=V(0,1,0).cross(z).normalize(),y=z.clone().cross(x);
   const tangent=Math.tan(camera.fov*Math.PI/360);
-  const dx=tangent*camera.aspect*(1-side/innerWidth)*.91;
-  const heightFill=solo ? .72 : !panel ? (innerHeight<530 ? .75 : .84) : compact.matches ? (innerHeight<530 ? .65 : .71) : .81;
+  const dx=tangent*camera.aspect*.91;
+  const heightFill=compact.matches?(innerHeight<530?.73:.78):.84;
   const dy=tangent*heightFill;
   let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,front=-Infinity,back=Infinity;
   const p=V();
@@ -226,22 +197,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   const at=x.multiplyScalar((l+r)/2).addScaledVector(y,(t+b)/2).addScaledVector(z,mid);
   return {at,eye:at.clone().addScaledVector(z,distance-mid)};
  }
- function focusPieces(pieces){
-  const bounds=new T.Box3();
-  for(const p of pieces)bounds.expandByObject(p);
-  if(bounds.isEmpty())return;
-  const {side}=viewport(),at=bounds.getCenter(V());
-  const half=Math.tan(camera.fov*Math.PI/360)*Math.min(1,camera.aspect*(1-side/innerWidth));
-  const distance=bounds.getSize(V()).length()*.72/half;
-  follows=false;animatingView=false;
-  aim({at,eye:at.clone().addScaledVector(direction(),Math.max(1.25,distance))});
-  render();
- }
  function direction(){
   return camera.position.clone().sub(controls.target).normalize();
  }
  function front(){return V(...(spec.front||spec.view))}
- const soloAngle=j=>V(...(j.soloView||[.45,1.25,1]));
  function aim(pose){
   controls.target.copy(pose.at);camera.position.copy(pose.eye);
   // All callers render once after updating both the camera and the joints.
@@ -250,11 +209,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  }
  function panorama(){
   cancelAnimationFrame(frame);frame=0;moving=false;
-  selected=solo=null;
   for(const j of joints){j.requested=j.open=false;j.at=0}
   if(boat){boat.freeOffset.set(0,0,0);boat.freeAngle=0}
   boatDragState=null;
-  editor?.reset();
+  player?.reset();
   visibility();place();updatePanel();
   clearHighlight();animatingView=false;follows=true;
   model.updateMatrixWorld(true);
@@ -320,94 +278,50 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
 
  function updatePanel(){
   document.body.dataset.dockOpen=joints.filter(j=>j.open).map(j=>j.id).join(',');
-  document.body.dataset.dockSolo=solo?.id||'';
-  if(!panel)return;
   const n=joints.filter(j=>j.open).length;
-  $('#dock-count').textContent=solo?'单独查看':n+' / '+joints.length;
-  $('#dock-open').disabled=!solo&&n===joints.length;
+  $('#dock-open').disabled=n===joints.length;
   const placed=boat&&(boat.freeAngle!==0||boat.freeOffset.lengthSq()>0);
-  $('#dock-reset').disabled=!solo&&!n&&!placed&&!editor?.moved();
-  $('#dock-back').hidden=!solo;
-  $('#dock-solo').hidden=!selected;
-  $('#dock-solo').textContent=solo?'返回'+spec.title:'单独查看';
-  for(const j of joints){
-   j.button.setAttribute('aria-pressed',String(solo?j===selected:j.open));
-   j.button.classList.toggle('active',j===selected);
-   j.button.title=j.name+' · '+j.count+' 件 · '+source(j);
-   j.button.classList.toggle('linked',!solo&&j.open&&!j.requested);
-  }
-  const j=selected;
-  $('#dock-name').textContent=j?j.name+(solo?'':j.open?(j.pin?' · 已翻开':j.mode==='slide'?' · 已移出':' · 已拆开'):' · 在位'):'整座'+spec.title;
-  $('#dock-source').textContent=j?j.count+' 件 · '+source(j):spec.overviewText;
-  $('#dock-description').textContent=solo?'点其他名称切换部位，按 Esc 返回。':j?j.description:'上层会随下层移动。挡住出口的结构会自动让开，再次点击即可装回。';
-  $('.dock-hint').textContent=editor?.billboardHint()||(solo?'单独查看时保留原有拆装进度。':'左键点模型或下方名称即可拆装。');
+  $('#dock-reset').disabled=!n&&!placed&&!player?.moved();
  }
  function visibility(){
   for(const j of sections){
-   j.shown=!solo||j===solo;
-   for(const p of j.pieces)p.visible=j.shown;
+   j.shown=true;
+   for(const p of j.pieces)p.visible=true;
   }
-  floor.visible=!solo;
+  floor.visible=true;
   updateCable?.();
  }
- function isolate(j){
-  ride?.leaveView();
-  if(j)selected=j;
-  solo=j;
-  visibility();updatePanel();
-  if(panel&&compact.matches)panel.open=false;
-  transition(true,solo?soloAngle(j):front());
- }
  function toggle(j){
-  ride?.leaveView();
-  if(solo){isolate(j);return}
-  selected=j;
   j.requested=!j.open;
   // Closing a support also reseats rooms that need it out of the way.
   if(!j.requested)for(const k of joints)if(k.clearance.has(j))k.requested=false;
   for(const k of joints)k.open=k.requested||joints.some(q=>q.requested&&q.clearance.has(k));
   updatePanel();
-  if(panel&&compact.matches)panel.open=false;
   transition();
  }
  function all(open){
-  selected=solo=null;
   for(const j of joints)j.requested=j.open=open;
   if(boat){boat.freeOffset.set(0,0,0);boat.freeAngle=0}
   boatDragState=null;
-  editor?.reset();
+  player?.reset();
   visibility();updatePanel();
-  if(panel&&compact.matches)panel.open=false;
   transition(true,front());
  }
- if(panel){
-  $('#dock-open').onclick=()=>all(true);
-  $('#dock-reset').onclick=()=>all(false);
-  $('#dock-solo').onclick=()=>isolate(solo?null:selected);
-  $('#dock-back').onclick=()=>isolate(null);
- }
+ $('#dock-open').onclick=()=>all(true);
+ $('#dock-reset').onclick=()=>all(false);
  window.addEventListener('keydown',e=>{
   if(exploring||e.key!=='Escape')return;
-  cancelTap();
-  if(editor.active){editor.escape();return}
-  if(solo)isolate(null);
-  else if(compact.matches&&panel?.open)panel.open=false;
-  else all(false);
+  cancelTap();all(false);
  });
 
  // The decal is a child of its brick. Include both in picking, with fixed
  // piers and walls occluding anything behind them. Never tint a shared material.
  const ray=new T.Raycaster(),pointer=new T.Vector2(),box=new T.Box3();
  const tinted=new Map(),originals=new Map();
- editor=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride,programs});
- ride?.bindPlayer(editor);
- if(panel){
-  installMechanismEditor({model,camera,parts,owner,unit,panel,render,controls,focusPieces,visibility,resize,
-   updatePanel,clearHighlight,updateCable,ready:()=>!moving,set:spec.set,title:spec.title,initialGroups:spec.groups},editor);
- }else{
-  check(spec.groups.every(g=>g.actions.every(a=>a.refs.every(k=>parts.has(k)))),'机关零件编号异常');
-  editor.setGroups(spec.groups);
- }
+ player=installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard:spec.billboard,updateCable,ride,programs});
+ ride?.bindPlayer(player);
+ check(spec.groups.every(g=>g.actions.every(a=>a.refs.every(k=>parts.has(k)))),'机关零件编号异常');
+ player.setGroups(spec.groups);
  function rayHit(e){
   const r=canvas.getBoundingClientRect();
   pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
@@ -426,7 +340,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     // Door panels and frames can occupy the same screen pixels. Prefer a
     // bound mechanism part when it is in the same depth band as the visible
     // surface, so an enclosing room does not steal the highlight.
-    if(!editor.active&&editor.actionFor(p)&&h.distance<mechanismNearest){
+    if(player.actionFor(p)&&h.distance<mechanismNearest){
      mechanismNearest=h.distance;mechanismHit=candidate;
     }
    }
@@ -444,13 +358,11 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  function highlight(j){
   if(j===hot)return;
   if(hot){
-   hot.button?.classList.remove('hovered');
    for(const [p,m] of originals)p.material=m;
    originals.clear();
   }
   hot=j;
   if(j){
-   j.button?.classList.add('hovered');
    for(const p of j.pieces){
     const m=p.material;
     if(!m.emissive)continue;
@@ -470,17 +382,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  function clearHighlight(){
   cancelAnimationFrame(hoverPoint);hoverPoint=null;
   label.hidden=true;canvas.style.cursor='';
-  mechanismHot=null;editor?.clearActionHighlight();
-  highlight(null);if(editor?.active)editor.blur();
+  mechanismHot=null;player?.clearActionHighlight();
+  highlight(null);
  }
- if(panel)for(const j of joints){
-  j.button.textContent=j.name;
-  j.button.onclick=()=>toggle(j);
-  j.button.onpointerenter=e=>{if(!solo&&!moving&&e.pointerType==='mouse')highlight(j)};
-  j.button.onpointerleave=clearHighlight;
- }
- // Only the model's click-to-play gestures need to wait for a second click.
- // Editing and dragging must still respond on the first pointer event.
+ // Reserve double-click for restoring the entire scene.
  let pendingTap=null;
  function cancelTap(){
   clearTimeout(pendingTap?.timer);
@@ -489,22 +394,21 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
  function commitTap(){
   const tap=pendingTap;
   cancelTap();
-  if(!tap||editor.active||(exploring&&!tap.action))return;
-  if(tap.action)editor.play(tap.action,tap.part);
-  else if(compact.matches&&panel?.open)panel.open=false;
-  else if(!solo&&tap.joint)toggle(tap.joint);
+  if(!tap||(exploring&&!tap.action))return;
+  if(tap.action)player.play(tap.action,tap.part);
+  else if(tap.joint)toggle(tap.joint);
  }
  function queueTap(e,hit){
-  const action=hit&&editor.actionFor(hit.part);
+  const action=hit&&player.actionFor(hit.part);
   if(exploring&&!action)return;
   const joint=hit&&hit.section!==base?hit.section:null;
-  if(!action&&!joint&&!panel?.open)return;
+  if(!action&&!joint)return;
   if(action?.billboard&&action.actions.some(a=>a.frame))return;
   pendingTap={action,joint,part:hit?.part,x:e.clientX,y:e.clientY,timer:setTimeout(commitTap,330)};
  }
- panel?.addEventListener('pointerdown',cancelTap,true);
+ panel.addEventListener('pointerdown',cancelTap,true);
  canvas.addEventListener('dblclick',e=>{
-  if(exploring||e.button!==0||editor.active||editor.dragging||boatDragState)return;
+  if(exploring||e.button!==0||player.dragging||boatDragState)return;
   e.preventDefault();
   cancelTap();panorama();
  });
@@ -514,19 +418,16 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    if(e.button===0&&Math.hypot(pendingTap.x-e.clientX,pendingTap.y-e.clientY)<=6)cancelTap();
    else commitTap();
   }
-  if(editor?.active&&e.pointerType==='mouse'&&e.button===0){
-   editor.pointerDown(e);
-  }
-  if(!editor.active&&e.button===0&&!moving){
+  if(e.button===0&&!moving){
    const hit=rayHit(e);
    if(hit){
     clearHighlight();
-    if(editor?.dragStart(hit,e)){
-     mechanismHot=editor.actionFor(hit.part);
+    if(player?.dragStart(hit,e)){
+     mechanismHot=player.actionFor(hit.part);
      if(!document.pointerLockElement&&canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
      down=null;e.preventDefault();return;
     }
-    if(e.pointerType==='mouse'&&boat&&hit.section===boat&&!editor.actionFor(hit.part)){
+    if(e.pointerType==='mouse'&&boat&&hit.section===boat&&!player.actionFor(hit.part)){
      const plane=new T.Plane(V(0,1,0),-hit.point.y);
      boatDragState={id:e.pointerId,plane,start:hit.point.clone(),origin:boat.freeOffset.clone(),moved:false};
     }
@@ -537,8 +438,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   down=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
  }
  function pointerMove(e){
-  if(!editor?.active&&editor?.dragMove(e))return;
-  if(editor?.active&&e.pointerType==='mouse'&&editor.pointerMove(e))return;
+  if(player?.dragMove(e))return;
   if(boatDragState&&boatDragState.id===e.pointerId&&e.buttons){
    if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=5)return;
    down=null;boatDragState.moved=true;canvas.style.cursor='grabbing';
@@ -550,24 +450,20 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    return;
   }
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;
-  if(e.buttons||e.pointerType!=='mouse'||moving||(solo&&!editor))return;
+  if(e.buttons||e.pointerType!=='mouse'||moving)return;
   hoverAt(e);
  }
  function hoverAt(e){
   cancelAnimationFrame(hoverPoint);
   hoverPoint=requestAnimationFrame(()=>{
    const h=rayHit(e);
-   if(editor?.active){
-    canvas.style.cursor=editor.picking?'crosshair':h?'pointer':'';
-    showLabel(e,editor.hover(h));return;
-   }
-   const action=h&&editor?.actionFor(h.part);
+   const action=h&&player?.actionFor(h.part);
    if(action?.billboard&&action.actions.some(a=>a.frame)){
     clearHighlight();
     return;
    }
-   const adLabel=action&&editor.adLabel(action,h.part);
-   const j=h&&!action&&!solo&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
+   const adLabel=action&&player.adLabel(action,h.part);
+   const j=h&&!action&&h.section!==base&&(!exploring||h.section===boat)?h.section:null;
    if(action){
     // Clear the module tint before applying the mechanism tint. Both layers
     // can contain the same mesh, and restoring the module material afterward
@@ -576,15 +472,15 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
     if(hadModuleHighlight)highlight(null);
     const target=adLabel?h.part:action;
     if(hadModuleHighlight||target!==mechanismHot){
-     mechanismHot=target;editor.highlightAction(action,adLabel?h.part:null);
+     mechanismHot=target;player.highlightAction(action,adLabel?h.part:null);
     }
    }else{
-    if(mechanismHot!==null){mechanismHot=null;editor?.clearActionHighlight()}
+    if(mechanismHot!==null){mechanismHot=null;player?.clearActionHighlight()}
     highlight(j);
    }
    canvas.style.cursor=action?.draggable||boat&&j===boat?'grab':action||j?'pointer':'';
    if(adLabel){showLabel(e,adLabel);return}
-   showLabel(e,action? action.name+' · '+(action.draggable?'按住拖动':action.playbackMode==='once'?'点击播放':action.open?'合上':'点击操作'):
+   showLabel(e,action? action.name+' · '+(action.tapToggleDrag?'单击开关 · 按住拖动':action.clickTravel?'停靠且挡板关闭时单击换站 · 按住拖动':action.clickAction?'单击逐层移动 · 按住拖动':action.draggable?'按住拖动':action.playbackMode==='once'?'点击正放':action.open?'合上':'点击操作'):
     boat&&j===boat?'乌篷船 · 拖动摆放，按住船身滚轮转向':
     j?j.name+' · '+(j.pin?(j.open?'合上':'翻开'):j.open?'装回':j.mode==='slide'?'移出':'拆开'):'');
   });
@@ -598,11 +494,10 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   place();updatePanel();render();e.preventDefault();e.stopImmediatePropagation();
  },{capture:true,passive:false});
  function pointerUp(e){
-  if(!editor?.active&&editor?.dragEnd(e)){
+  if(player?.dragEnd(e)){
    if(canvas.releasePointerCapture&&canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
    down=null;return;
   }
-  if(editor?.active&&e.pointerType==='mouse'&&editor.pointerUp(e)){down=null;return;}
   if(boatDragState&&boatDragState.id===e.pointerId){
    const moved=boatDragState.moved;
    boatDragState=null;canvas.style.cursor='';
@@ -611,52 +506,45 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   const tap=down;down=null;turning=false;
   if(!tap||tap.id!==e.pointerId||e.button!==0||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5)return;
   const hit=rayHit(e);
-  if(editor?.active){editor.pick(hit,e);return}
-  if(!exploring&&panel&&e.shiftKey){
-   if(hit)showLabel(e,'零件 #'+hit.part.userData.ref+' · '+hit.part.userData.part+' · '+(hit.section===base?'固定部分':hit.section.name));
-   return;
-  }
   queueTap(e,hit);
  }
  canvas.addEventListener('pointerup',pointerUp);
- canvas.addEventListener('pointerleave',()=>{if(!boatDragState&&!editor?.dragging)clearHighlight()});
+ canvas.addEventListener('pointerleave',()=>{if(!boatDragState&&!player?.dragging)clearHighlight()});
  canvas.addEventListener('pointercancel',e=>{
-  if(!editor?.active)editor?.dragCancel();
+  player?.dragCancel();
   if(canvas.releasePointerCapture&&canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
   cancelTap();boatDragState=null;down=null;turning=false;clearHighlight();
  });
  // Some embedded browsers deliver mouse events without PointerEvent metadata.
  // Keep a small fallback so continuous mechanisms still follow a held left button.
  canvas.addEventListener('mousedown',e=>{
-  if(editor?.active||e.button!==0||boatDragState||moving||editor?.dragging)return;
+  if(e.button!==0||boatDragState||moving||player?.dragging)return;
   const hit=rayHit(e);
-  if(hit&&editor?.dragStart(hit,e)){
-   mechanismHot=editor.actionFor(hit.part);down=null;e.preventDefault();
+  if(hit&&player?.dragStart(hit,e)){
+   mechanismHot=player.actionFor(hit.part);down=null;e.preventDefault();
   }
  },true);
  canvas.addEventListener('mousemove',e=>{
-  if(editor?.dragging&&editor.dragMove(e)){e.preventDefault();return}
+  if(player?.dragging&&player.dragMove(e)){e.preventDefault();return}
  },true);
  canvas.addEventListener('mouseup',e=>{
-  if(editor?.dragEnd(e)){down=null;e.preventDefault()}
+  if(player?.dragEnd(e)){down=null;e.preventDefault()}
  },true);
  controls.addEventListener('start',()=>{
   clearHighlight();animatingView=false;
   if(boatDragState)return;
   if(!turning&&!down)follows=false;
  });
- panel?.addEventListener('toggle',()=>{if(!compact.matches||editor?.active)resize()});
- if(panel)compact.addEventListener('change',()=>{if(!exploring){panel.open=!compact.matches;resize()}});
  visibility();place();updatePanel();document.body.dataset.dockPose='ready';
  function endGesture(){
   cancelTap();down=boatDragState=null;turning=false;
-  editor.dragCancel();clearHighlight();
+  player.dragCancel();clearHighlight();
  }
  return {resize,unit,panorama,clearHighlight,endGesture,pointerDown,pointerMove,pointerUp,
-  get dragging(){return editor.dragging||!!boatDragState},
-  aimAt(point){if(!down&&!editor.dragging&&!boatDragState&&(boat||ride||programs||editor.byPart.size))hoverAt(point)},
+  get dragging(){return player.dragging||!!boatDragState},
+  aimAt(point){if(!down&&!player.dragging&&!boatDragState&&(boat||ride||programs||player.byPart.size))hoverAt(point)},
   tap:e=>queueTap(e,rayHit(e)),
-  ready:()=>!moving&&!solo&&!editor.active&&!editor.dragging&&!boatDragState,
+  ready:()=>!moving&&!player.dragging&&!boatDragState,
   setExploring(next){endGesture();ride?.leaveView();exploring=next},
-  movable:p=>editor.byPart.has(p)||ride?.has(p)||programs?.has(p)||!!boat&&owner.get(p)===boat};
+  movable:p=>player.byPart.has(p)||ride?.has(p)||programs?.has(p)||!!boat&&owner.get(p)===boat};
 }

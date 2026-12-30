@@ -1,7 +1,7 @@
 // Shared by the standalone model and the action group editor.
 // Pivots are stored in studs in the assembled model.
-function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride,programs}){
- let actions=[],runtimeGroups=[],dragState=null,restoreControls=true;
+function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,clearHighlight,billboard,updateCable,ride,programs,hoverOnly=false}){
+ let actions=[],runtimeGroups=[],dragState=null,pendingTapDrag=null,restoreControls=true;
  const byPart=new Map();
  const axes={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
  const original=new Map(),parentAtRest=new Map();
@@ -99,10 +99,20 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return display.piece!==display.home?'已换上新广告，可在游戏厅左侧查看。':'';
  }
  function moved(){
-  return !!ride?.moved||!!programs?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||boards.some(b=>b.piece!==b.home);
+  return !!ride?.moved||!!programs?.moved||actions.some(a=>a.frame||a.current!==0)||!!dragState||!!pendingTapDrag||boards.some(b=>b.piece!==b.home);
+ }
+ function tapTarget(group,action,opening){
+  const override=opening?group.tapToggleOpenValue:group.tapToggleClosedValue;
+  return Number.isFinite(override)?Number(override):opening?amount(action):0;
  }
  function cancelDrag(){
   ride?.endDrag();
+  if(pendingTapDrag){
+   controls.enabled=pendingTapDrag.enabled;
+   pendingTapDrag=null;
+   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
+   render();
+  }
   if(!dragState)return;
   const gesture=dragState.gesture;
   controls.enabled=restoreControls;
@@ -178,7 +188,8 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }
   return null;
  }
- function dragStart(hit,e){
+ function dragStart(hit,e,forceDrag=false){
+  if(pendingTapDrag)return true;
   if(e.button!==0||!hit||dragState||ride?.dragging)return false;
   if(ride&&!byPart.has(hit.part)&&ride.actionFor(hit.part)){
    return ride.startDrag(hit,e,ride.actionFor(hit.part),screenRay(e));
@@ -193,6 +204,13 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   }
   const found=findContinuous(hit);
   if(!found)return false;
+  if(found.group.tapToggleDrag&&!forceDrag){
+   const event={button:e.button,pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY};
+   pendingTapDrag={id:e.pointerId,hit,event,group:found.group,enabled:controls.enabled};
+   controls.enabled=false;
+   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='grab';
+   return true;
+  }
   if(!found.action.pivot)return false;
   if(!directionOf(found.action))return false;
   model.updateMatrixWorld(true);
@@ -227,12 +245,22 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  function beginDrag(group){
   restoreControls=controls.enabled;
   controls.enabled=false;
-  highlightAction(group);
+  if(!hoverOnly)highlightAction(group);
   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='grabbing';
   render();
   return true;
  }
  function dragMove(e){
+  if(pendingTapDrag){
+   const pending=pendingTapDrag;
+   if(e.pointerId!=null&&pending.id!=null&&e.pointerId!==pending.id)return false;
+   if(!(e.buttons&1))return dragEnd(e);
+   if(Math.hypot(e.clientX-pending.event.clientX,e.clientY-pending.event.clientY)<=5)return true;
+   pendingTapDrag=null;
+   controls.enabled=pending.enabled;
+   if(!dragStart(pending.hit,pending.event,true))return false;
+   return dragMove(e);
+  }
   if(ride?.dragging)return ride.move(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
   if(!(e.buttons&1)){dragEnd(e);return true}
@@ -261,9 +289,26 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   return true;
  }
  function dragEnd(e){
+  if(pendingTapDrag){
+   const pending=pendingTapDrag;
+   if(e?.pointerId!=null&&pending.id!=null&&e.pointerId!==pending.id)return false;
+   pendingTapDrag=null;controls.enabled=pending.enabled;
+   const canvas=document.querySelector('canvas');if(canvas)canvas.style.cursor='';
+   play(pending.group,pending.hit.part);
+   updatePanel();render();
+   return true;
+  }
   if(ride?.dragging)return ride.endDrag(e);
   if(!dragState||(e.pointerId!=null&&dragState.id!==e.pointerId))return false;
-  cancelDrag();updatePanel();
+  const group=dragState.group;
+  cancelDrag();
+  if(group?.tapToggleDrag){
+   const driver=group.actions.find(a=>!a.coupling)||group.actions[0];
+   const closed=Number.isFinite(group.tapToggleClosedValue)?group.tapToggleClosedValue:0;
+   const opened=Number.isFinite(group.tapToggleOpenValue)?group.tapToggleOpenValue:amount(driver);
+   if(opened!==closed)group.open=Math.abs((driver.current-closed)/(opened-closed))>=.5;
+  }
+  updatePanel();
   return true;
  }
  function dragCancel(){cancelDrag()}
@@ -274,10 +319,36 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   swap=null;
   for(const b of boards)b.piece=b.home;
   for(const a of actions){
-   cancelAnimationFrame(a.frame);a.frame=0;a.current=0;
+   cancelAnimationFrame(a.frame);a.frame=0;
+   a.current=a.group?.initialOpen&&a.group?.tapToggleDrag?tapTarget(a.group,a,true):0;
   }
-  for(const g of runtimeGroups){g.open=false;g.button?.removeAttribute('aria-busy')}
+  for(const g of runtimeGroups){g.open=!!g.initialOpen;g.button?.removeAttribute('aria-busy')}
   pose();
+ }
+ function toggleTapDragGroup(group){
+  const closing=!!group.open;
+  const openAt=a=>tapTarget(group,a,true);
+  const closedAt=a=>tapTarget(group,a,false);
+  for(const a of group.actions)cancelAnimationFrame(a.frame);
+  const start=new Map(group.actions.map(a=>[a,a.current]));
+  const end=new Map(group.actions.map(a=>[a,closing?closedAt(a):openAt(a)]));
+  const span=Math.max(0,...group.actions.map(a=>Math.abs(end.get(a)-start.get(a))));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration=reduced?0:Math.max(180,Math.min(520,span*5));
+  const begin=performance.now();
+  clearHighlight();
+  function tick(now){
+   const t=duration?T.MathUtils.clamp((now-begin)/duration,0,1):1;
+   const u=t*t*(3-2*t);
+   for(const a of group.actions)a.current=start.get(a)+(end.get(a)-start.get(a))*u;
+   pose();render();
+   const next=t<1?requestAnimationFrame(tick):0;
+   for(const a of group.actions)a.frame=next;
+   if(!next){group.open=!closing;updatePanel()}
+  }
+  const first=requestAnimationFrame(tick);
+  for(const a of group.actions)a.frame=first;
+  updatePanel();
  }
  function play(group,part){
   if(group.program){
@@ -285,6 +356,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
    return;
   }
   if(ride?.play(group))return;
+  if(group.tapToggleDrag){toggleTapDragGroup(group);return}
   if(group.draggable)return;
   const list=group.actions;
   const once=group.playbackMode==='once';
@@ -355,14 +427,20 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
  function setGroups(saved){
   reset();byPart.clear();actions=[];
   runtimeGroups=saved.map((item,index)=>{
-   const group={...item,open:false,index,actions:[]};
+   const group={...item,open:!!item.initialOpen,index,actions:[]};
+   group.tapToggleDrag=item.tapToggleDrag===true||(/门|窗|卷帘/.test(item.name)&&item.actions.every(a=>a.type==='continuous'));
    for(const [order,itemAction] of item.actions.entries()){
-    const a={...itemAction,group,order,current:0,frame:0};
+    const a={...itemAction,group,order,current:group.initialOpen&&group.tapToggleDrag?tapTarget(group,itemAction,true):0,frame:0};
     group.actions.push(a);
     for(const ref of a.refs){
      const p=parts.get(ref);if(!p||group.triggerMode==='button')continue;
      if(!byPart.has(p))byPart.set(p,[]);
-     if(!byPart.get(p).includes(group))byPart.get(p).push(group);
+     // A smaller control mounted on a moving carrier keeps its own hit target.
+     const targets=byPart.get(p);
+     if(!targets.includes(group)){
+      const carrier=targets.findIndex(g=>g.actions.some(a=>a.refs.length>itemAction.refs.length&&itemAction.refs.every(id=>a.refs.includes(id))));
+      targets.splice(carrier<0?targets.length:carrier,0,group);
+     }
     }
    }
    actions.push(...poseOrder(group.actions));
@@ -389,8 +467,11 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   if(!tints.has(id)){
    const copy=mat.clone();
    copy.emissive.setHex(0x6ee7c2);
-   copy.color.lerp(copy.emissive,.58);copy.emissiveIntensity=.34;
-   copy.opacity=1;copy.transparent=false;copy.depthWrite=true;
+   // The layout viewer only tints the surface. In particular, glass keeps
+   // its transparency, depth settings and the original print above it.
+   copy.color.lerp(copy.emissive,hoverOnly?.12:.58);
+   copy.emissiveIntensity=hoverOnly?.035:.34;
+   if(!hoverOnly){copy.opacity=1;copy.transparent=false;copy.depthWrite=true}
    tints.set(id,copy);
   }
   p.material=tints.get(id);
@@ -411,7 +492,7 @@ function installMechanisms({model,camera,parts,unit,render,controls,updatePanel,
   for(const p of hotPieces)shade(p,'mechanism');
   render();
  }
- return {play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
-  get dragging(){return !!dragState||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p)||programs?.actionFor(p),setGroups,byPart,
+ return {menuPrograms:programs?.menu||[],play,dragStart,dragMove,dragEnd,dragCancel,reset,moved,adLabel,billboardHint,highlightAction,clearActionHighlight,
+  get dragging(){return !!dragState||!!pendingTapDrag||!!ride?.dragging},actionFor:p=>byPart.get(p)?.[0]||ride?.actionFor(p)||programs?.actionFor(p),setGroups,byPart,
   directionOf,poseOrder,amount,appendMotion,pose,restToWorldFor,shade};
 }

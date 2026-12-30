@@ -25,7 +25,7 @@ function installSetMechanisms(ctx){
   if(id===1905||id===1907)pivot.add(V(0,.72965,.0034).applyQuaternion(part.quaternion));
   return {refs,pivot:pivot.toArray()};
  });
- const control=id=>document.getElementById('s71837-'+id);
+ const control=id=>(ctx.ui||document).getElementById('s71837-'+id);
  // II p252–256: the 45 loose refs form 13 visible armor components.
  // A click on any member moves that full assembly between its source and
  // fitted refs. The source and fitted copy are mutually exclusive visually.
@@ -172,7 +172,7 @@ function installSetMechanisms(ctx){
  let distance=0,run=null;
  const group=ctx.register({
   name:'水面螺杆平台',modules,refs:[...shafts.flatMap(s=>s.refs),...platformRefs],
-  triggers:[...rim,hub,...edge],
+  triggers:[...rim,hub,...edge,...guardRefs],
   get moved(){return distance!==0||!!run},
   pose(motion){
    const degrees=transmission.turn(distance,lead);
@@ -183,20 +183,21 @@ function installSetMechanisms(ctx){
    if(guardAngle)motion.rotate(guardRefs,guardPivot.toArray(),guardAxis,guardAngle);
   },
   play(part){if(armorMoving)return;const ref=Number(part?.userData?.ref);if(guardRefs.includes(ref)){guardSet(guardAngle===-60?0:-60);return}if(armorByTarget.has(ref)){armorClickTarget(ref);return}go((run?run.to===limit:distance===limit)?inside:limit)},
-  startDrag(hit,event,ray){if(guardRefs.includes(Number(hit.part.userData.ref)))return guardStartDrag(hit,ray);return startDrag(hit,event,ray)},
+  startDrag(hit,event,ray){if(guardRefs.includes(Number(hit.part.userData.ref)))return guardStartDrag(hit,event,ray);return startDrag(hit,event,ray)},
   reset(){stop();distance=0;guardAngle=0;display();guardDisplay()},
-  link:display
+  link(){display();guardDisplay()}
  });
  function guardDisplay(){
   if(!guardSlider)return;
   const ok=group.joined;guardSlider.disabled=!ok;guardSlider.value=guardAngle;
+  control('guard-home').disabled=control('guard-open').disabled=!ok;
   guardStatus.textContent=ok?guardAngle.toFixed(1)+'°':'已脱开';
  }
  function guardSet(value){
   if(!group.joined||!ctx.ready())return;
   guardAngle=T.MathUtils.clamp(Number(value),-60,0);guardDisplay();ctx.refresh();
  }
- function guardStartDrag(hit,ray){
+ function guardStartDrag(hit,event,ray){
   if(!group.joined||!ctx.ready())return null;
   stop();display();
   const carrierTravel=Math.max(dock,distance),pivot=guardPivot.clone().add(axis.clone().multiplyScalar(carrierTravel)).multiplyScalar(unit);
@@ -206,12 +207,15 @@ function installSetMechanisms(ctx){
   const initial=first.sub(worldPivot).projectOnPlane(along);
   if(initial.length()<unit*.03)return null;
   const start=guardAngle;
-  return {move(_event,nextRay){
+  let dragged=false;
+  return {move(next,nextRay){
+   if(!dragged&&Math.hypot(next.clientX-event.clientX,next.clientY-event.clientY)<5)return;
+   dragged=true;
    const point=nextRay.ray.intersectPlane(plane,V());if(!point)return;
    const radial=point.sub(worldPivot).projectOnPlane(along);if(radial.length()<unit*.03)return;
    const delta=T.MathUtils.radToDeg(Math.atan2(along.dot(V().crossVectors(initial,radial)),initial.dot(radial)));
    guardSet(start+delta);
-  }};
+  },end(){if(!dragged)guardSet(start===-60?0:-60)}};
  }
  function display(){
   const ok=group.joined;
@@ -683,7 +687,7 @@ function installRoofCrane(ctx,control){
   control('c1-status').textContent=yaw.toFixed(1)+'°';
   control('c2-status').textContent=state.beta.toFixed(1)+'° · 仰角 '+(elevation-pose.tilt).toFixed(1)+'°';
   control('c3-status').textContent=state.rope.toFixed(2)+' 格';
-  for(const el of document.querySelectorAll('#s71837-crane-c button'))el.disabled=!group.joined;
+  for(const el of (ctx.ui||document).querySelectorAll('#s71837-crane-c button'))el.disabled=!group.joined;
   pause.disabled=!run;
   hint.textContent=group.joined?(warning||usage):'装回步道、模型店顶和吊机并退出单独查看后可操作。';
  }
@@ -918,21 +922,24 @@ function installRollerShutter(ctx,control){
  function startDrag(hit,event,ray){
   if(!group.joined||!ctx.ready())return null;
   stop();display();
+  let dragged=false;
   const along=Z.clone().transformDirection(model.matrixWorld);
   const hub=hit.part.getWorldPosition(V());
   const prev=hit.point.clone().sub(hub).projectOnPlane(along);
   if(Number(hit.part.userData.ref)!==875||Math.abs(ray.direction.dot(along))<.12||prev.length()<unit*.12){
    let y=event.clientY;
-   return {move(e){const dy=y-e.clientY;y=e.clientY;set(angle+dy*limit/180)}};
+   return {move(e){const dy=y-e.clientY;y=e.clientY;if(Math.abs(dy)>.5)dragged=true;set(angle+dy*limit/180)},end(){if(!dragged)go(angle===limit?0:limit)}};
   }
   const plane=new T.Plane().setFromNormalAndCoplanarPoint(along,hit.point);
   return {move(e,r){
    const p=r.intersectPlane(plane,V());if(!p)return;
    const next=p.sub(hub).projectOnPlane(along);
    if(next.length()<unit*.1)return;
-   set(angle+deg(Math.atan2(along.dot(V().crossVectors(prev,next)),prev.dot(next))));
+   const delta=deg(Math.atan2(along.dot(V().crossVectors(prev,next)),prev.dot(next)));
+   if(Math.abs(delta)>.2)dragged=true;
+   set(angle+delta);
    prev.copy(next);
-  }};
+  },end(){if(!dragged)go(angle===limit?0:limit)}};
  }
  input.max=limit;input.oninput=()=>{if(!ctx.ready()){display();return}stop();set(input.valueAsNumber)};
  home.onclick=()=>go(0);open.onclick=()=>go(limit);

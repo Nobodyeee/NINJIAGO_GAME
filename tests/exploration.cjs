@@ -295,6 +295,8 @@ async function gallery(ctx){
  await frame.locator('body[data-loaded="full"]').waitFor({timeout:75000});
  await frame.locator('#rotate').click();
  const layout=await frame.locator('#selected').textContent();
+ await frame.locator('#preview').click();
+ await frame.locator('#split').click();
  await frame.locator('#explore-enter').click({timeout:60000});
  await checkLock(frame,true);
  await middle(page,false,frame);
@@ -306,6 +308,9 @@ async function gallery(ctx){
  await page.keyboard.press('Escape');
  await checkLock(frame,false);
  assert.equal(await frame.locator('#selected').textContent(),layout);
+ assert.equal(await frame.locator('body').getAttribute('data-spread'),'closed');
+ assert.ok(!await frame.locator('#rotate').isVisible());
+ await frame.locator('#build').click();
  assert.ok(await frame.locator('#rotate').isVisible());
  await page.close();
  console.log('PASS index, gallery, exploration in rotated custom layout and restore');

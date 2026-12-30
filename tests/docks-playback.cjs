@@ -98,32 +98,29 @@ const assert=require('node:assert/strict');
   await page.mouse.wheel(0,95);await advance(40);await page.mouse.up();
   const boat=await page.evaluate(()=>{
    const b=window.__docksDebug.spec.modules.find(j=>j.id==='boat');
-   return [b.freeOffset.length(),b.freeAngle];
+   return [b.node.position.length(),b.node.rotation.y];
   });
-  assert.ok(boat[0]>0&&boat[1]>0,JSON.stringify(boat));
+  assert.deepEqual(boat,[0,0]);
   assert.equal(await open(),'');
-  assert.ok(dist(home,await camera())<1e-5);
-  console.log('PASS boat drag and wheel steer without zoom or detachment');
+  console.log('PASS boat stays in its berth while dragging and zooming');
   await reset();
-  // Turn to the back of the arcade, then test both runs of the real machine.
   await page.mouse.move(410,350);await page.mouse.down({button:'middle'});
   await page.mouse.move(805,350,{steps:3});await page.mouse.up({button:'middle'});
   const initial=await matrix(124);
-  const poses=[];
-  for(let i=0;i<2;i++){
-   const dispenser=await locate('饮料机');
-   await single(dispenser);
-   await advance(225);const mid=await matrix(124);
-   assert.ok(dist(mid,initial)>.03);
-   await advance(3150);const end=await matrix(124);
-   assert.ok(dist(mid,end)>.1);
-   poses.push([mid,end]);
+  const cans=[124,51,999];
+  const outlet=[];
+  for(const ref of cans){
+   const dispenser=await locate('饮料机',[644,0,645,665,643,646]);
+   await single(dispenser);await advance(2000);
+   outlet.push((await matrix(ref)).slice(12,15));
   }
-  assert.deepEqual(poses[0],poses[1]);
+  assert.ok(dist(outlet[0],initial.slice(12,15))>.1);
+  assert.ok(outlet.every(pos=>dist(pos,outlet[0])<.001));
+  assert.ok(dist((await matrix(124)).slice(12,15),outlet[0])>.1);
   await page.mouse.dblclick(40,30);await advance(500);
   assert.ok(dist(home,await camera())<1e-5);
   assert.ok(dist(initial,await matrix(124))<1e-6);
-  console.log('PASS real seven-step dispenser replays forward, panorama resets final pose');
+  console.log('PASS three distinct cans, same outlet and panorama reset');
   await reset();
   assert.ok(dist(initial,await matrix(124))<1e-6);
   await single(await locate('茶室'));

@@ -1,6 +1,7 @@
 function installSetMechanisms(ctx){
  installHoist(ctx);
  installGacha(ctx);
+ installDrinkMachine(ctx);
 }
 
 // 70657, steps 218–220. The existing JSON actions still drive the winch,
@@ -146,4 +147,85 @@ function installGacha({spec,parts,unit,register,refresh,ready}){
  }
  register({name:'扭蛋机彩珠',refs:gems,triggers:[],pose,visibility:follow,reset,
   get moved(){return !!drive}});
+}
+
+// Three real can/lid pairs share one chute. Once a can is taken it stays
+// on the pavement, and only the remaining stack advances by one pitch.
+function installDrinkMachine({register,parts,unit,still,refresh}){
+ const cans=[[124,123],[51,50],[999,998]];
+ const body=[0,576,...Array.from({length:39},(_,i)=>632+i),859,860,865,866,867,873,874,875,876,877];
+ const at=ref=>parts.get(ref).position.clone().divideScalar(unit);
+ const pitch=at(50).y-at(123).y;
+ const centers=cans.map(([,lid])=>{const p=at(lid);p.y-=pitch/2;return p.toArray()});
+ const trayY=at(576).y+.5,streetY=at(577).y+.2+pitch/2;
+ const x=[1,0,0],y=[0,1,0],z=[0,0,1];
+ const ease=t=>t*t*(3-2*t);
+ const phase=(v,a,b)=>ease(Math.max(0,Math.min(1,(v-a)/(b-a))));
+ let taken=0,feed=0,carry=0,waiting=false,frame=0;
+ function animate(ms,draw,finish){
+  const start=performance.now();
+  function tick(now){
+   const t=still?.matches?1:Math.min(1,Math.max(0,(now-start)/ms));
+   draw(t);
+   frame=t<1?requestAnimationFrame(tick):0;
+   if(t===1){finish();labels()}
+   refresh();
+  }
+  tick(start);
+ }
+ function dispense(){
+  if(frame||waiting||taken===cans.length)return;
+  animate(1350,t=>{feed=t},()=>{waiting=true});
+ }
+ function collect(again){
+  if(frame||!waiting)return;
+  animate(520,t=>{carry=t},()=>{
+   taken++;waiting=false;feed=carry=0;
+   if(again)dispense();
+  });
+ }
+ function reset(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=taken=feed=carry=0;waiting=false;labels();
+ }
+ function operate(){
+  if(frame)return;
+  if(waiting)collect(true);
+  else if(taken===cans.length){reset();refresh()}
+  else dispense();
+ }
+ const machine=register({
+  name:'饮料机',menuLabel:'饮料机 ▶',refs:body,play:operate,reset,
+  get moved(){return !!(frame||taken||feed)},
+  pose(motion){
+   const pull=phase(feed,0,.16),push=phase(feed,.18,.36),back=phase(feed,.46,.64);
+   motion.translate([0],z,-.52*pull+1.04*push-.52*back);
+  }
+ });
+ const drinks=cans.map((refs,i)=>register({
+  name:'饮料',refs,
+  play(){if(waiting&&i===taken)collect(false);else operate()},
+  pose(motion){
+   const pivot=centers[i];
+   if(i>taken){motion.translate(refs,y,-pitch*(taken+phase(feed,.41,.62)));return}
+   const t=i<taken?1:feed,c=i<taken?1:carry;
+   const lower=phase(t,.07,.24),push=phase(t,.21,.37),drop=phase(t,.36,.68);
+   const tip=phase(t,.45,.68),roll=phase(t,.66,1),clear=phase(c,0,.36),stand=phase(c,.3,.85);
+   const height=centers[0][1]-.65*lower;
+   const level=height+(trayY-height)*drop+(streetY-trayY)*stand+.8*Math.sin(Math.PI*c);
+   motion.translate(refs,x,(i-1)*1.18*phase(c,.38,.88));
+   motion.translate(refs,y,level-pivot[1]);
+   motion.translate(refs,z,.92*push-.86*drop-2.02*roll-1.7*clear-.46*stand);
+   // Roll about the can's long axis, then stand it up beyond the opening.
+   motion.rotate(refs,pivot,z,90*(tip-stand));
+   motion.rotate(refs,pivot,y,240*roll+120*stand);
+  }
+ }));
+ function labels(){
+  const left=cans.length-taken-Number(waiting);
+  machine.name=left?'饮料机 · 余 '+left+' 罐':waiting?'饮料机 · 收取最后一罐':'饮料机 · 点击补货';
+  if(machine.button)machine.button.title=machine.name;
+  drinks.forEach((g,i)=>{g.name=waiting&&i===taken?'收取饮料':machine.name});
+ }
+ labels();
 }

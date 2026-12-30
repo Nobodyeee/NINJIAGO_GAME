@@ -1,0 +1,270 @@
+{
+  "set": "70620",
+  "version": 3,
+  "space": "assembled-studs",
+  "parts": 4756,
+  "groups": [
+    {
+      "name": "白墙房门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "白墙房门",
+          "refs": [
+            4671,
+            4672
+          ],
+          "pivot": [
+            1.24,
+            9.2,
+            -12.64
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "商业街门1",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "商业街门1",
+          "refs": [
+            3791,
+            3792
+          ],
+          "pivot": [
+            11.24,
+            25.2,
+            -7.41
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "商业街门2",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "商业街门2",
+          "refs": [
+            3452,
+            3453
+          ],
+          "pivot": [
+            9.21,
+            27.2,
+            11.45
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "服装店门1",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "服装店门1",
+          "refs": [
+            3548,
+            3549
+          ],
+          "pivot": [
+            5.41,
+            37.2,
+            -1.76
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "服装店门2",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "服装店门2",
+          "refs": [
+            3692,
+            3693
+          ],
+          "pivot": [
+            -1.76,
+            37.2,
+            4.59
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "公寓门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "公寓门",
+          "refs": [
+            3831,
+            3832
+          ],
+          "pivot": [
+            6.64,
+            45.2,
+            -6.24
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "塔楼下层推拉门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "塔楼下层推拉门",
+          "refs": [
+            0
+          ],
+          "pivot": [
+            3.199844,
+            49.562482,
+            5.208459
+          ],
+          "b": [
+            4.199844,
+            49.562482,
+            4.208459
+          ],
+          "direction": "ab",
+          "type": "continuous",
+          "transform": "translate",
+          "angleDeg": 90,
+          "distance": 2.85,
+          "minValue": 0,
+          "maxValue": 2.85,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0.7071067811865476,
+            0,
+            -0.7071067811865476
+          ]
+        }
+      ]
+    }
+  ]
+}

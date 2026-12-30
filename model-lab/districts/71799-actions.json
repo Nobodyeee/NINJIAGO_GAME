@@ -1,0 +1,416 @@
+{
+  "set": "71799",
+  "version": 3,
+  "space": "assembled-studs",
+  "parts": 6035,
+  "groups": [
+    {
+      "name": "B01 烘焙坊售货窗",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B01 烘焙坊售货窗",
+          "refs": [
+            546
+          ],
+          "pivot": [
+            -18.235,
+            7.6,
+            0.4
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "initialOpen": true,
+      "tapToggleOpenValue": 0,
+      "tapToggleClosedValue": -90
+    },
+    {
+      "name": "B02 铁匠铺楼上绿门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B02 铁匠铺楼上绿门",
+          "refs": [
+            1443,
+            1444
+          ],
+          "pivot": [
+            -19.225,
+            17.2,
+            -11.6
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 40,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 40,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B03 夏米尔商店红门一",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B03 夏米尔商店红门一",
+          "refs": [
+            2871,
+            2872
+          ],
+          "pivot": [
+            19.783,
+            9.2,
+            -5.517
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 85,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 85,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B04 夏米尔商店红门二",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B04 夏米尔商店红门二",
+          "refs": [
+            2999,
+            3000
+          ],
+          "pivot": [
+            26.217,
+            9.2,
+            -10.483
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B05 双人公寓蓝门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B05 双人公寓蓝门",
+          "refs": [
+            3243,
+            3244
+          ],
+          "pivot": [
+            20.4,
+            17.2,
+            -10.775
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 80,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 80,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B07 博格弧面入口门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B07 博格弧面入口门",
+          "refs": [
+            4889,
+            4891
+          ],
+          "pivot": [
+            -17.787,
+            28.8,
+            -8.513
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B08 博格楼上玻璃门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B08 博格楼上玻璃门",
+          "refs": [
+            5031,
+            5032
+          ],
+          "pivot": [
+            -21.775,
+            38.8,
+            -12.61
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -80,
+          "distance": 4,
+          "minValue": -80,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B09 歌厅入口双开门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B09 歌厅入口左扇",
+          "refs": [
+            5601,
+            5602
+          ],
+          "pivot": [
+            23.394,
+            27.212,
+            11.75
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": -90,
+          "distance": 4,
+          "minValue": -90,
+          "maxValue": 0,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "B09 歌厅入口右扇",
+          "refs": [
+            5603,
+            5604
+          ],
+          "pivot": [
+            28.606,
+            20.212,
+            11.75
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": {
+            "mode": "sync-rotate",
+            "source": 0,
+            "ratio": -1,
+            "circumference": 0
+          },
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B11 寿司吧售货翻窗",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B11 寿司吧售货翻窗",
+          "refs": [
+            6139
+          ],
+          "pivot": [
+            26.1,
+            36.15,
+            5
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 90,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 90,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "initialOpen": true,
+      "tapToggleOpenValue": 0,
+      "tapToggleClosedValue": 90
+    },
+    {
+      "name": "B12 寿司吧玻璃门",
+      "triggerMode": "part",
+      "playbackMode": "alternate",
+      "tapToggleDrag": true,
+      "actions": [
+        {
+          "label": "B12 寿司吧玻璃门",
+          "refs": [
+            6141,
+            6142
+          ],
+          "pivot": [
+            30.61,
+            37.2,
+            7.775
+          ],
+          "b": null,
+          "direction": "y",
+          "type": "continuous",
+          "transform": "rotate",
+          "angleDeg": 68,
+          "distance": 4,
+          "minValue": 0,
+          "maxValue": 68,
+          "unbounded": false,
+          "coupling": null,
+          "step": 1,
+          "delayMs": 0,
+          "axis": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

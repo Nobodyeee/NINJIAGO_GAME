@@ -11,6 +11,7 @@ from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'model-lab'))
+from pack_single import render_page
 from sticker_assets import texture
 from sticker_mapping import FOLDERS
 from sticker_outlines import DIES
@@ -82,7 +83,7 @@ def check():
         assert len(pages.infolist()) == 6 and pages.testzip() is None
         for name in pages.namelist():
             code = name[:5] if name[:5] in FOLDERS else 'figures'
-            assert pages.read(name) == (ROOT/(code+'.html')).read_bytes()
+            assert pages.read(name).decode('utf8') == render_page(code)
     print(count, 'crops,',film_count,'film separations, contour probes and both archives passed')
 
 
