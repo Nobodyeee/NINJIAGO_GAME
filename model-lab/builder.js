@@ -2,12 +2,16 @@ const $=s=>document.querySelector(s),ids=Object.keys(catalog),unit=.32;
 const byId=id=>locate(layout,id);
 const history=[],storage='ninjago.districts.layout.v3';
 const canvas=$('#scene'),guide=$('#guide'),floating=$('#float'),tray=$('#rack');
+const collection=document.body.hasAttribute('data-collection');
 let layout=defaultLayout,selected,ready=false,drag=null,storedAngle=0;
-try{
- const last=JSON.parse(localStorage.getItem(storage));
- if(last&&!check(last))layout=normalize(last);
-}catch{}
-if(parent.lastDistricts&&!check(parent.lastDistricts))layout=normalize(parent.lastDistricts);
+// The five-set card must still show all five sets after editing a smaller street.
+if(!collection){
+ try{
+  const last=JSON.parse(localStorage.getItem(storage));
+  if(last&&!check(last))layout=normalize(last);
+ }catch{}
+ if(parent.lastDistricts&&!check(parent.lastDistricts))layout=normalize(parent.lastDistricts);
+}
 selected=layout.at(-1).id;
 const ray=new T.Raycaster(),hitboxes=new Map();
 function note(msg,style=''){
@@ -117,15 +121,11 @@ $('#file').onchange=async e=>{
 const models=new Map(),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,1300);
 let renderer,controls,exploration,lighting,board;
 const meshBounds=new Map();
-const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
 @MECHANISMS@
 @HOME_JS@
 async function load(id){
- const raw=atob(parent.districtBytes(id)),bytes=new Uint8Array(raw.length);
- for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
- const buff=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- const {scene:src}=await new GLTFLoader().parseAsync(buff,'');
+ const src=await readModel(id);
  const obj=new T.Group();
  const parts=new Map();
  src.traverse(m=>{if(m.isMesh)parts.set(Number(m.userData.ref),m)});
@@ -133,7 +133,7 @@ async function load(id){
  if(id==='71799')alignMarketCable(parts,unit);
  setAligners[id]?.(parts,unit);
  src.updateMatrixWorld(true);
- const refs=parent.districtStickerRefs[id],textures=await decalTextures(stickerImagesFor(id),refs);
+ const [images,refs]=await parent.districtStickers(id),textures=await decalTextures(images,refs);
  const bounds=new T.Box3(),board=new T.Box3(),boxes=[];
  hitboxes.set(id,boxes);
  for(const m of parts.values()){
@@ -210,13 +210,14 @@ function fit(){
  if(!ready)return;
  // Fit the thin board and buildings separately so empty water corners
  // are not treated as towers as tall as the highest roof.
- const buildings=streetBounds(false),target=board.bounds.getCenter(V());
+ const buildings=streetBounds(false),frames=collection?[buildings]:[board.bounds,buildings];
+ const target=frames[0].getCenter(V());
  const dir=V(.18,.54,1).normalize(),right=V().crossVectors(camera.up,dir).normalize();
  const up=V().crossVectors(dir,right),tan=Math.tan(camera.fov*Math.PI/360);
  const dx=tan*camera.aspect*.91,dy=tan*(canvas.clientHeight<440?.71:.84);
  let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,near=0;
  const v=V();
- for(const {min,max} of [board.bounds,buildings])for(let i=0;i<8;i++){
+ for(const {min,max} of frames)for(let i=0;i<8;i++){
   v.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).sub(target);
   const x=v.dot(right),y=v.dot(up),z=v.dot(dir);
   l=Math.min(l,x-z*dx);r=Math.max(r,x+z*dx);
@@ -376,9 +377,12 @@ window.addEventListener('keydown',e=>{
  else if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)rotate();
  else if(e.key==='Delete')remove(selected);
 });
+// The regular menu works without loading any of the five buildings. A single
+// promise also handles several navigation requests while the street loads.
+let requestStreet=()=>{};
 async function boot(){
- renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));
+ renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:!touchScreen,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,touchScreen?1:1.45));
  controls=new OrbitControls(camera,renderer.domElement);
  controls.zoomToCursor=true;
  controls.mouseButtons.LEFT=null;
@@ -386,16 +390,23 @@ async function boot(){
  controls.maxPolarAngle=Math.PI*.475;controls.minDistance=1;controls.maxDistance=900;
  lighting=installDaylight({scene,renderer,render,wide:true,showWeatherControl:atHome});
  controls.enabled=!atHome;initHomeMenu();
- const outfit=loadPlayerSkin().then(skin=>{skinIcon(skin);return skin});
+ const outfit=collection?null:loadPlayerSkin().then(skin=>{skinIcon(skin);return skin});
+ if(deferHome){
+  document.body.dataset.loaded='menu';
+  $('#loading').textContent='';$('#play').disabled=false;
+  await new Promise(resolve=>{requestStreet=()=>resolve()});
+ }
  board=makeWaterBoard(scene,unit,lighting);
  for(const id of ids){
   $('#loading').textContent='正在载入'+catalog[id].name+'　'+(models.size+1)+' / 5';
+  if(touchScreen)await new Promise(resolve=>requestAnimationFrame(resolve));
   await load(id);
  }
  const skin=await outfit;
- exploration=installExploration({scene,camera,controls,renderer,render,skin,unit,onExit:leaveGame,
+ const assembly=previewControls(resize);
+ if(!collection)exploration=installExploration({scene,camera,controls,renderer,render,skin,unit,onExit:leaveGame,
   districts:()=>[byId(selected),...layout.filter(p=>p.id!==selected)].filter(Boolean).map(p=>[p.id,models.get(p.id)]),
-  assembly:previewControls(resize)});
+  assembly});
  let hadWalker=false;
  function resize(){
   const {clientWidth:w,clientHeight:h}=$('main');
@@ -403,17 +414,18 @@ async function boot(){
   if(drag)finish(null,true);
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   if(atHome){if(ready)drawHome(0)}
-  else if(exploration.active)exploration.resize();
+  else if(exploration?.active)exploration.resize();
   else if(hadWalker)render();
   else if(ready)fit();
-  hadWalker=exploration.active;
+  hadWalker=!!exploration?.active;
  }
  controls.addEventListener('change',render);
  new ResizeObserver(resize).observe($('main'));
  resize();ready=true;place(layout);refresh();
  if(atHome)frameHome();else fit();
- $('#play').disabled=false;note(help);
+ if(collection){updateSplitButton(false);note(previewHelp)}
+ else{$('#play').disabled=false;note(help)}
  window.__builderDebug={streets,camera,controls,propHit,board,homeCamera};
  $('#loading').textContent='';document.body.dataset.loaded='full';
 }
-boot().catch(e=>{console.error(e);$('#loading').textContent='拼接视图加载失败，请在支持 WebGL 2 的浏览器中打开。'});
+const streetReady=boot().catch(e=>{console.error(e);$('#loading').textContent='拼接视图加载失败，请在支持 WebGL 2 的浏览器中打开。';parent.viewerFailed?.(window)});

@@ -1,5 +1,6 @@
 // Everything below the viewer boundary is measured in studs. Keep the original
 // limb origins from the imported figure, independently of the street geometry.
+const touchScreen=matchMedia('(pointer:coarse)').matches;
 const skinKey='ninjago.skin';
 function chosenSkin(){
  let id;
@@ -12,18 +13,24 @@ function chooseSkin(id){
  try{localStorage.setItem(skinKey,id)}catch{}
 }
 // All six play views reuse the one figure archive already in the gallery.
-async function readFigures(data){
- const raw=atob(data),bytes=new Uint8Array(raw.length);
- for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i);
- const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+async function readModel(code){
+ const tag=document.getElementById('data');
+ let buffer;
+ if(tag?.textContent){
+  // Standalone exports carry their own gzipped GLB.
+  const raw=atob(tag.textContent),bytes=new Uint8Array(raw.length);
+  tag.remove();
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ }else buffer=await parent.districtModel(code,Uint8Array);
  return (await new GLTFLoader().parseAsync(buffer,'')).scene;
 }
 async function loadPlayerSkin(){
  const id=chosenSkin();
  if(id==='default'||parent===window)return null;
  try{
-  if(!parent.districtBytes)return null;
-  const figures=await readFigures(parent.districtBytes('figures'));
+  if(!parent.districtModel)return null;
+  const figures=await readModel('figures');
   const actor=figures.children.find(g=>g.children[0]?.userData.figure===id);
   return actor?.removeFromParent()||null;
  }catch(error){console.warn('未能读取皮肤，使用默认人仔',error);return null}

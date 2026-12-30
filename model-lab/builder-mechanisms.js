@@ -9,7 +9,7 @@ const liftRows={
 };
 const streets=new Map(),mobileParts=new WeakSet(),still=matchMedia('(prefers-reduced-motion: reduce)');
 const previewHelp='点击机关 · 按住拖动调节 · 中键旋转视角 · 双击复原';
-let preview=false,spread=0,unfolding=0,pressed=null,hovered=null,hoverFrame=0;
+let preview=collection,spread=0,unfolding=0,pressed=null,hovered=null,hoverFrame=0;
 function prepareStreet(id,model,parts){
  const spec=setSpecs[id],room=new Map(),owner=new Map(),levels=[];
  const check=(ok,why)=>{if(!ok)throw Error(id+' · '+why)};
@@ -104,7 +104,7 @@ function propHit(e){
  return hit;
 }
 function aimAt(e){
- if(!preview||unfolding||pressed||exploration?.picking||e.buttons)return;
+ if(!ready||!preview||unfolding||pressed||exploration?.picking||e.buttons)return;
  cancelAnimationFrame(hoverFrame);
  hoverFrame=requestAnimationFrame(()=>{
   const hit=propHit(e);
@@ -122,9 +122,10 @@ function aimAt(e){
 }
 function pointerDown(e){
  clearHighlight();
- if(!preview||unfolding||pressed||e.button!==0||exploration?.picking)return;
+ if(!ready||!preview||unfolding||pressed||e.button!==0||exploration?.picking)return;
  const hit=propHit(e);
- if(hit&&!exploration.active&&hit.street.id!==selected)select(hit.street.id);
+ if(collection&&!hit&&e.pointerType==='touch')return;
+ if(hit&&!exploration?.active&&hit.street.id!==selected)select(hit.street.id);
  const player=hit?.street.player;
  pressed={id:e.pointerId,x:e.clientX,y:e.clientY,hit,player,dragging:player?.dragStart(hit,e),moved:false};
  if(!document.pointerLockElement&&canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
@@ -158,9 +159,14 @@ function applySpread(value){
  lighting.frame(streetBounds(),value===0||value===1);
 }
 function updateSplitButton(open){
- const button=$('#split');
- button.disabled=!!unfolding;
- button.textContent=open?'全部合并':'全部拆分';
+ if(collection){
+  $('#dock-open').disabled=!!unfolding||open;
+  $('#collection-reset').disabled=!!unfolding;
+ }else{
+  const button=$('#split');
+  button.disabled=!!unfolding;
+  button.textContent=open?'全部合并':'全部拆分';
+ }
  document.body.dataset.spread=unfolding?'moving':open?'open':'closed';
 }
 function separate(open,instant=false){
@@ -177,7 +183,7 @@ function separate(open,instant=false){
   if(t===1&&!open)for(const street of streets.values())street.link(true);
   if(t===0||t===1)updateSplitButton(open);
   fit();
-  if(t===1)note(open?'全部向上拆分 · 合并后可操作跨层机关':previewHelp);
+  if(t===1)note(open?(collection?'已向上展开 · 全部复原后可操作跨层机关':'全部向上拆分 · 合并后可操作跨层机关'):previewHelp);
  }
  tick(start);
 }
@@ -186,7 +192,7 @@ function panorama(){
  endGesture();reassemble();$('#dock-reset').click();fit();note(previewHelp);
 }
 function setPreview(on){
- if(!ready||drag||pressed||exploration.active||exploration.picking)return;
+ if(collection||!ready||drag||pressed||exploration.active||exploration.picking)return;
  if(!on){reassemble();$('#dock-reset').click()}
  preview=on;
  document.body.toggleAttribute('data-preview',on);
@@ -200,23 +206,34 @@ function setPreview(on){
  }
  note(on?previewHelp:help);
 }
+function resetMechanisms(){
+ endGesture();for(const {player} of streets.values())player.reset();render();note(previewHelp);
+}
 function previewControls(resize){
- $('#preview').disabled=false;
- $('#preview').onclick=()=>setPreview(true);$('#build').onclick=()=>setPreview(false);
- // Reuse the exploration entry buttons; keep the in-walk toolbar on the canvas.
- $('#split').after($('#explore-enter'),$('#explore-pick'));
- $('#split').onclick=()=>separate(spread===0);
- $('#dock-reset').addEventListener('click',()=>{
-  endGesture();for(const {player} of streets.values())player.reset();render();note(previewHelp);
- });
- // Rejoin before choosing a landing or surveying collisions, in the original
- // click gesture so the browser can still lock the pointer immediately.
- for(const key of ['enter','pick'])$('#explore-'+key).addEventListener('click',()=>{
-  endGesture();reassemble();
- },true);
+ $('#dock-reset').addEventListener('click',resetMechanisms);
+ if(collection){
+  canvas.setAttribute('aria-label','五件套街景，可旋转观察或操作机关');
+  $('#dock-open').onclick=()=>separate(true);
+  $('#collection-reset').onclick=()=>{
+   resetMechanisms();
+   if(spread)separate(false);else fit();
+  };
+ }else{
+  $('#preview').disabled=false;
+  $('#preview').onclick=()=>setPreview(true);$('#build').onclick=()=>setPreview(false);
+  // Reuse the exploration entry buttons; keep the in-walk toolbar on the canvas.
+  $('#split').after($('#explore-enter'),$('#explore-pick'));
+  $('#split').onclick=()=>separate(spread===0);
+  // Rejoin before choosing a landing or surveying collisions, in the original
+  // click gesture so the browser can still lock the pointer immediately.
+  for(const key of ['enter','pick'])$('#explore-'+key).addEventListener('click',()=>{
+   endGesture();reassemble();
+  },true);
+ }
  canvas.addEventListener('pointerdown',e=>{
   if(!preview||e.button!==0||!e.isPrimary||exploration?.picking)return;
-  e.stopImmediatePropagation();pointerDown(e);
+  pointerDown(e);
+  if(!collection||pressed)e.stopImmediatePropagation();
  },true);
  canvas.addEventListener('pointermove',e=>{if(preview)pointerMove(e)});
  canvas.addEventListener('pointerup',pointerUp);

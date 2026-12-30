@@ -85,6 +85,18 @@ header #explore-enter svg{width:17px;height:17px;vertical-align:-3px;fill:none;s
  body[data-picking-start] #explore-pick{grid-column:span 2}
  body[data-picking-start] #explore-status{top:94px}
 }
+/* A fixed five-set view has no editor or individual floor controls. */
+body:not([data-collection]) #collection-bar,body[data-collection] header>:not(#collection-bar){display:none}
+body[data-collection][data-preview] header{display:flex;padding:10px clamp(10px,3vw,44px)}
+#collection-bar{width:100%;display:flex;align-items:center;gap:clamp(6px,1.5vw,24px)}
+#collection-bar b{font:900 clamp(16px,2vw,23px)/1.25 var(--title-font);letter-spacing:.055em;white-space:nowrap}
+#collection-bar a{font-size:14px;padding:7px 15px}
+#collection-bar button{white-space:nowrap;font-size:14px;padding:9px 16px}
+#collection-bar #dock-open{margin-left:auto}
+#collection-bar #dock-open:enabled,#collection-bar #dock-open:disabled + button:enabled{--wash:var(--vermilion)}
+#collection-bar button:disabled{opacity:.55}
+@media(max-width:540px){#collection-bar a,#collection-bar button{font-size:12px;letter-spacing:0;padding:8px 7px}#collection-bar b{font-size:15px}}
+@media(max-width:355px){#collection-bar b{display:none}}
 @LIGHTING_STYLE@
 @HOME_CSS@
 </style>
@@ -95,6 +107,10 @@ header #explore-enter svg{width:17px;height:17px;vertical-align:-3px;fill:none;s
  <nav class="row links" aria-label="导航"><a href="#home" target="_parent">← 主页</a></nav>
  <div class="controls build-only"><button id="undo" title="Ctrl + Z">撤销</button><button id="save">导出布局</button><button id="load">导入布局</button><button id="preview" disabled>场景预览 →</button></div>
  <div class="controls preview-only"><button id="build">← 返回搭建</button><button id="dock-reset">机关复位</button><button id="split">全部拆分</button></div>
+ <nav id="collection-bar" aria-label="五件套预览">
+  <a href="#sets" target="_parent">← 套装预览</a><b>五件套</b>
+  <button id="dock-open" disabled>全部展开</button><button id="collection-reset" disabled>全部复原</button>
+ </nav>
  <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
 <main>

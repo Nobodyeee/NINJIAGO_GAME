@@ -239,7 +239,7 @@ function installExploration({scene,camera,controls,renderer,render,skin,unit,dis
  let yaw=0,pitch=0,boom=10,vertical=0,grounded=true,phase=0,stride=0,turn=null;
  let eyeBase=0,viewProgress=0,tight=false;
  let raf=0,last=0,toast=0,stickId=null,startPointer=null,dirty=true;
- let look='free';
+ let look='free',lastMouseTime=-Infinity,lastMouseY=0,mouseBatch=null;
  const dragOffset=new T.Vector2();
  const locked=()=>active&&document.pointerLockElement===canvas;
  enter.disabled=false;
@@ -251,6 +251,7 @@ function installExploration({scene,camera,controls,renderer,render,skin,unit,dis
  }
  function setLook(mode){
   look=mode;
+  lastMouseTime=-Infinity;lastMouseY=0;mouseBatch=null;
   document.body.toggleAttribute('data-look-locked',mode==='locked');
   $('#explore-look').textContent=mode==='locked'?'移动鼠标转向':mode==='denied'?'右键拖动转向':'光标自由';
   $('#explore-toggle').textContent=mode==='locked'?'显示光标':'恢复跟随';
@@ -307,6 +308,16 @@ function installExploration({scene,camera,controls,renderer,render,skin,unit,dis
  function rotateView(dx,dy,scale){
   if(!dx&&!dy)return;
   yaw+=dx*scale;pitch=clamp(pitch-dy*scale,-1.35,1.35);dirty=true;
+ }
+ // A single bad relative Y on lock or cursor recentering can point the
+ // camera straight up. Keep horizontal turns and the original sensitivity.
+ function mouseLook({movementX:dx,movementY:dy,timeStamp}){
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)||(!dx&&!dy))return;
+  const gap=timeStamp-lastMouseTime;
+  const limit=gap<0||gap>100?64:clamp(Math.abs(lastMouseY)*4,112,256);
+  lastMouseTime=timeStamp;
+  lastMouseY=Math.abs(dy)>limit?0:dy;
+  rotateView(dx,lastMouseY,.003);
  }
  function floorAt(x,z,low,high){
   let y=-Infinity;
@@ -626,7 +637,13 @@ function installExploration({scene,camera,controls,renderer,render,skin,unit,dis
  window.addEventListener('mousemove',e=>{
   if(!locked())return;
   block(e);
-  if(!assembly?.dragging)rotateView(e.movementX,e.movementY,.003);
+  const batch=mouseBatch;mouseBatch=null;
+  if(look!=='locked'||assembly?.dragging)return;
+  // Inspect the individual samples of a fast sweep when available. Consume
+  // motion only here, never twice via both pointermove and mousemove.
+  if(batch&&batch.timeStamp===e.timeStamp){
+   for(const sample of batch.samples)mouseLook(sample);
+  }else mouseLook(e);
  },true);
  window.addEventListener('keydown',e=>{
   if((!active&&!picking)||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -681,6 +698,9 @@ function installExploration({scene,camera,controls,renderer,render,skin,unit,dis
    if(assembly?.dragging){
     dragOffset.x+=e.movementX;dragOffset.y+=e.movementY;
     assembly.pointerMove(aimEvent(e));
+   }else if(e.pointerType==='mouse'){
+    const samples=e.getCoalescedEvents?.();
+    mouseBatch=samples?.length>1?{timeStamp:e.timeStamp,samples}:null;
    }
    return;
   }

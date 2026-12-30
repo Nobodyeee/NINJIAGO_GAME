@@ -113,7 +113,17 @@ def with_lighting(doc):
     return doc.replace('@RAIN_JS@',(LAB/'rain.js').read_text(encoding='utf8'))
 
 
-def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
+def import_map():
+    def mod(path):
+        data=(LAB/'three'/path).read_text(encoding='utf8').replace('../utils/BufferGeometryUtils.js','three/addons/utils/BufferGeometryUtils.js')
+        return 'data:text/javascript;base64,'+base64.b64encode(data.encode()).decode()
+    imports={'three':mod('build/three.module.js')}
+    for key in ['controls/OrbitControls.js','loaders/GLTFLoader.js','utils/BufferGeometryUtils.js']:
+        imports['three/addons/'+key]=mod('examples/jsm/'+key)
+    return json.dumps(dict(imports=imports))
+
+
+def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None, shared=False):
     """Render directly from project inputs, keeping intermediate HTML in memory."""
     if code=='70620':
         info=dict(title='城市',english='CITY',footprint=[32,32],view=[.76,.44,1])
@@ -125,12 +135,6 @@ def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
         attribution='districts/'+code+'-credits.txt'
     def read(path):
         return (LAB/path).read_text(encoding='utf8')
-    def mod(path):
-        data=read('three/'+path).replace('../utils/BufferGeometryUtils.js','three/addons/utils/BufferGeometryUtils.js')
-        return 'data:text/javascript;base64,'+base64.b64encode(data.encode()).decode()
-    imports={'three':mod('build/three.module.js')}
-    for key in ['controls/OrbitControls.js','loaders/GLTFLoader.js','utils/BufferGeometryUtils.js']:
-        imports['three/addons/'+key]=mod('examples/jsm/'+key)
     doc=with_lighting(read('figures.html' if code=='figures' else 'district.html'))
     if code=='figures':
         doc=with_walker(doc)
@@ -168,15 +172,18 @@ def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
             assembly_panel+='<template id="program-bindings">'+bindings+'</template>'
         assembly_setup = ('installDocks({model,camera,controls,renderer,render,floor,lighting},'
                           + json.dumps(config,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c') + ')')
-    sticker_images,sticker_refs=assets(code) if stickers is None else stickers
+    if shared:
+        sticker_data=f'await parent.districtStickers("{code}")'
+    else:
+        sticker_data=json.dumps(assets(code) if stickers is None else stickers,separators=(',',':'))
     tokens=dict(TITLE=info['title'],CODE=code,ENGLISH=info['english'],
                 ROSTER=json.dumps(info.get('roster',[]),ensure_ascii=False),CREDITS=html.escape(read('three/LICENSE')+'\n'+read(attribution)),
-                IMPORTS=json.dumps(dict(imports=imports)),MODEL=base64.b64encode(gzip.compress(data,6,mtime=0)).decode(),
+                IMPORTS='@SHARED_IMPORTS@' if shared else import_map(),
+                MODEL='' if shared else base64.b64encode(gzip.compress(data,6,mtime=0)).decode(),
                 STICKER_SURFACE=read('sticker_surface.js'),
                 ASSEMBLY_STYLE=assembly_style,ASSEMBLY_PANEL=assembly_panel,ASSEMBLY_JS=assembly_js,
                 ASSEMBLY_SETUP=assembly_setup,
-                STICKER_REFS=json.dumps(sticker_refs,separators=(',',':')),
-                STICKERS=json.dumps(sticker_images,separators=(',',':')))
+                STICKER_DATA=sticker_data)
     for k,v in tokens.items():doc=doc.replace('@'+k+'@',v)
     if code=='70620':
         doc=doc.replace('幻影忍者城市城市','幻影忍者城市')

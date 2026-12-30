@@ -278,6 +278,62 @@ async function touch(browser){
   console.log('PASS touch entry, swipe, joystick and exit without mouse lock');
  }finally{await page.close()}
 }
+// Exercise pointer lock in the shipped file, including a spurious jump on lock.
+async function mouseLook(ctx){
+ const page=await ctx.newPage();
+ try{
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(pathToFileURL('五套街景.html').href+'#70657');
+  const f=await (await page.waitForSelector('iframe')).contentFrame();
+  await f.waitForSelector('body[data-loaded="full"]',{timeout:60000});
+  await f.evaluate(()=>{
+   const canvas=document.querySelector('canvas'),{camera}=window.__docksDebug;
+   window.lookAngle=()=>{
+    const v=camera.getWorldDirection(camera.position.clone());
+    return [Math.atan2(v.x,-v.z),Math.asin(v.y)];
+   };
+   window.mouseDelta=(x,y)=>canvas.dispatchEvent(new MouseEvent('mousemove',{
+    bubbles:true,movementX:x,movementY:y,clientX:420,clientY:260
+   }));
+   document.addEventListener('pointerlockchange',()=>{
+    if(document.pointerLockElement!==canvas)return;
+    window.beforeLockMotion=lookAngle();mouseDelta(0,-560);
+   });
+  });
+  const checkEntry=async()=>{
+   await checkLock(f,true);await settle(f);
+   const diff=await f.evaluate(()=>lookAngle()[1]-beforeLockMotion[1]);
+   assert.ok(Math.abs(diff)<1e-5,'unexpected tilt on lock: '+diff);
+  };
+  await f.click('#explore-enter');await checkEntry();
+  await page.keyboard.press('v');await waitView(f,true);
+  const delta=async events=>f.evaluate(async events=>{
+   const start=lookAngle();
+   for(const [x,y] of events)mouseDelta(x,y);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   return lookAngle().map((v,i)=>v-start[i]);
+  },events);
+  const near=(value,goal)=>assert.ok(Math.abs(value-goal)<1e-5,`${value} vs ${goal}`);
+  const [yaw,pitch]=await delta([[6,-2],[7,-480],[4,1]]);
+  near(yaw,17*.003);near(pitch,.003);
+  const [turn,tilt]=await delta(Array.from({length:12},()=>[27,-9]));
+  near(turn,324*.003);near(tilt,108*.003);
+  const sweep=await f.evaluate(async()=>{
+   const canvas=document.querySelector('canvas');
+   const start=lookAngle();
+   const pointer=new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse',movementX:30,movementY:180});
+   const mouse=new MouseEvent('mousemove',{bubbles:true,movementX:30,movementY:180});
+   Object.defineProperty(mouse,'timeStamp',{value:pointer.timeStamp});
+   pointer.getCoalescedEvents=()=>Array.from({length:10},()=>({timeStamp:pointer.timeStamp,movementX:3,movementY:18}));
+   canvas.dispatchEvent(pointer);canvas.dispatchEvent(mouse);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   return lookAngle().map((v,i)=>v-start[i]);
+  });
+  near(sweep[0],30*.003);near(sweep[1],-180*.003);
+  await middle(page,false,f);await middle(page,true,f);await checkEntry();
+  console.log('PASS locked mouse look, large vertical spikes, continuous motion and relock');
+ }finally{await page.close()}
+}
 async function gallery(ctx){
  const page=await ctx.newPage();
  page.on('pageerror',e=>errors.push(e.message));
@@ -325,8 +381,9 @@ async function gallery(ctx){
  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
   const ctx=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:850,height:586}});
-  for(const code of process.argv.length>2?process.argv.slice(2):['70657','70620','71741','71799','71837','gallery','unavailable','touch']){
-   if(code==='gallery')await gallery(ctx);
+  for(const code of process.argv.length>2?process.argv.slice(2):['70657','70620','71741','71799','71837','gallery','mouse','unavailable','touch']){
+   if(code==='mouse')await mouseLook(ctx);
+   else if(code==='gallery')await gallery(ctx);
    else if(code==='unavailable')await unavailable(ctx);
    else if(code==='touch')await touch(browser);
    else await testSet(ctx,code);

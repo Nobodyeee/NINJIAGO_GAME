@@ -1,7 +1,8 @@
 // The home camera is independent so the editor never inherits a flyby pose.
 const homeCamera=new T.PerspectiveCamera(35,1,.08,260);
 let atHome=document.body.hasAttribute('data-home'),directPlay=false;
-let orbitFrame=0,orbitTime=0,orbitAngle=.43,orbitPaused=still.matches;
+const deferHome=atHome&&touchScreen;
+let orbitFrame=0,orbitTime=0,orbitAngle=.43,orbitPaused=still.matches||deferHome;
 const homeTarget=V(),homeSize=V();
 function frameHome(){
  const bounds=streetBounds(false);
@@ -35,7 +36,11 @@ function syncOrbit(){
  b.title=orbitPaused?'继续环绕':'暂停环绕';b.setAttribute('aria-label',b.title);
  b.querySelector('svg').innerHTML=orbitPaused?'<use href="#ic-play"/>':'<path d="M8 5v14m8-14v14"/>';
 }
-$('#orbit-toggle').onclick=()=>{orbitPaused=!orbitPaused;syncOrbit();orbitTime=0;drawHome(0)};
+$('#orbit-toggle').onclick=()=>{
+ orbitPaused=!orbitPaused;syncOrbit();orbitTime=0;
+ if(!orbitPaused)requestStreet();
+ drawHome(0);
+};
 function weatherMenu(open){
  $('#home-menu').hidden=open;$('#weather-menu').hidden=!open;
  $('#environment').setAttribute('aria-expanded',String(open));
@@ -58,7 +63,7 @@ function initHomeMenu(){
    b.setAttribute('aria-pressed',String(b.value===id));b.querySelector('.next').style.visibility=b.value===id?'visible':'hidden';
   }
  };
- reflect();window.addEventListener('environmentchange',reflect);
+ reflect();window.addEventListener('environmentchange',()=>{reflect();requestStreet()});
  button.onclick=()=>weatherMenu(true);$('#weather-back').onclick=()=>weatherMenu(false);
  window.addEventListener('keydown',e=>{if(atHome&&e.key==='Escape'&&!panel.hidden)weatherMenu(false)});
  document.addEventListener('visibilitychange',()=>{orbitTime=0;if(atHome)drawHome(0)});
@@ -99,6 +104,7 @@ function openScenePage(home){
  lighting?.setWeatherControlVisible(home);
  parent.document.title=home?'幻影忍者城市':'场景搭建 · 幻影忍者城市';
  if(controls)controls.enabled=!home;
+ if(!home)requestStreet();
  if(!ready)return;
  if(home){
   $('#home-menu').hidden=false;$('#weather-menu').hidden=true;
@@ -111,8 +117,12 @@ function openScenePage(home){
  }
 }
 window.setScenePage=openScenePage;
-$('#play').onclick=e=>{
- if(!atHome||!ready)return;
+$('#play').onclick=async e=>{
+ if(!atHome)return;
+ if(!ready){
+  $('#play').disabled=true;requestStreet();await streetReady;
+  if(!ready||!atHome||!window.frameElement?.isConnected)return;
+ }
  atHome=false;cancelAnimationFrame(orbitFrame);orbitFrame=0;
  document.body.removeAttribute('data-home');document.body.removeAttribute('data-orbiting');
  controls.enabled=true;setPreview(true);

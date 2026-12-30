@@ -40,14 +40,12 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 @LIGHTING_JS@
 const $=s=>document.querySelector(s);
-const stickerImages=@STICKERS@;
-const stickerRecords=@STICKER_REFS@;
 @STICKER_SURFACE@
 @ASSEMBLY_JS@
 @EXPLORATION_JS@
 async function open(){
- const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:!touchScreen,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,touchScreen?1:1.7));
  const camera=new T.PerspectiveCamera(32,1,.04,380),scene=new T.Scene();
  const controls=new OrbitControls(camera,renderer.domElement);
  controls.mouseButtons.LEFT=null;
@@ -57,12 +55,8 @@ async function open(){
  controls.minDistance=1;
  controls.maxDistance=190;
  controls.zoomToCursor=true;
- const raw=$('#data'),bin=atob(raw.textContent.trim());
- raw.remove();
- const bytes=new Uint8Array(bin.length);
- for(let i=0;i<bytes.length;i++)bytes[i]=bin.charCodeAt(i);
- const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- const {scene:model}=await new GLTFLoader().parseAsync(buffer,'');
+ const model=await readModel('@CODE@');
+ const [stickerImages,stickerRecords]=@STICKER_DATA@;
  const textures=await decalTextures(stickerImages,stickerRecords);
  model.traverse(o=>{if(!o.isMesh)return;if(o.material.transparent){
  o.material.depthWrite=false;o.material.opacity=o.material.name==='Trans_Clear' ? .23 : .5;}});
@@ -97,6 +91,6 @@ async function open(){
  window.addEventListener('resize',resize);
  resize();$('#msg').textContent='';document.body.dataset.loaded='full';
 }
-open().catch(e=>{$('#msg').textContent='模型载入失败，请使用支持 WebGL 2 的新版 Edge 或 Chrome。';console.error(e)});
+open().catch(e=>{console.error(e);$('#msg').textContent='模型载入失败，请使用支持 WebGL 2 的新版 Edge 或 Chrome。';if(parent!==window)parent.viewerFailed?.(window)});
 </script>
 </html>

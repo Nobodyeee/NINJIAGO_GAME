@@ -15,7 +15,7 @@ small{font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.105em;color:var(--b
 h1,h2{line-height:1.2;margin:8px 0 0}
 h1{font-size:clamp(32px,3.5vw,62px)}h2{font-size:clamp(21px,1.9vw,34px)}
 .actions a{padding:12px 24px;white-space:nowrap;font-size:clamp(15px,1.2vw,19px)}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.65vw,32px)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.65vw,32px)}
 .card{display:block;min-width:0;text-decoration:none;color:inherit;transition:transform .2s}
 .card:is(:hover,:focus-visible){transform:translateY(-5px)}
 .pic{position:relative;background:linear-gradient(160deg,#fff9eb,#faebd9);clip-path:polygon(0 1.6%,100% 0,100% 98%,0 100%)}
@@ -27,67 +27,83 @@ h1{font-size:clamp(32px,3.5vw,62px)}h2{font-size:clamp(21px,1.9vw,34px)}
 .card:is(:hover,:focus-visible) small{color:var(--cream)}
 .card span{float:right;line-height:1.15;font-weight:500;font-size:.83em}
 footer{margin-top:4vh;color:var(--brass);font-size:14px;line-height:1.8}
-#startup{position:fixed;inset:0;display:grid;place-items:center}
+[hidden]{display:none!important}
+#startup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:20px;padding:8vw}
+#startup a{color:var(--brass)}
 #stage{position:fixed;inset:0;background:var(--ink)}
 #stage #back{position:absolute;top:5px;left:clamp(14px,2.4vw,40px);padding:6px 20px 7px 14px;font-size:14px;line-height:20px;z-index:1}
 #stage.scene iframe{margin:0;height:100%}
 iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:0}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:5vh}}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:5vh}}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}main{padding:4vh 4vw}header{align-items:start;flex-direction:column;margin-bottom:20px}small{font-size:10px;letter-spacing:.04em}.actions a{font-size:14px;padding:9px 15px}.actions{gap:8px}.card section{padding:10px}footer{font-size:12px}}
 @media(max-width:340px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
-<div id="startup" role="status">正在载入街景…</div>
+<div id="startup" role="status"><span>请将原文件保存到本机，用浏览器或电脑打开。</span><a href="#sets" hidden>套装预览</a></div>
 <main hidden>
-<header><div><small>NINJAGO CITY　 /　 01 — 05</small><h1>套装预览</h1></div><nav class="actions"><a class="assemble" href="#home">返回主页　→</a></nav></header>
+<header><div><small>NINJAGO CITY　 /　 COLLECTION</small><h1>套装预览</h1></div><nav class="actions"><a class="assemble" href="#home">返回主页　→</a></nav></header>
 <div class="grid">@CARDS@</div>
-<footer>点击房间可单独拆装，点击或拖动机关可直接操作。也可以用「全部展开」和「全部复原」查看整套结构。</footer>
+<footer>五件套可整体向上展开，单套可点击房间单独拆装。点击或拖动机关即可操作。</footer>
 </main>
 <div id="stage" hidden></div>
 <script>
+@ASSET_READER@
 const theme=document.querySelector('#interface-style').textContent;
-const library=@LIBRARY@;
-const pages=@PAGES@;
-const builder=@ASSEMBLY@;
-window.districtStickerImages=@STICKERS@;
-window.districtStickerRefs=@STICKER_REFS@;
-window.districtBytes=code=>pages[code].match(/<script id="data"[^>]*>([A-Za-z0-9+/=]+)/)[1];
-const stage=document.querySelector('#stage'),main=document.querySelector('main');
-function route(){
- const target=location.hash.slice(1);
- const code=target==='sets'||target==='builder'||Object.hasOwn(pages,target)?target:'home';
- const street=code==='home'||code==='builder',current=stage.querySelector('iframe');
+const codes=@CODES@,stage=document.querySelector('#stage'),main=document.querySelector('main');
+const startup=document.getElementById('startup');
+startup.querySelector('span').textContent='正在载入街景…';
+let revision=0;
+function failed(){
+ stage.replaceChildren();stage.hidden=true;startup.hidden=false;
+ startup.querySelector('span').textContent='当前窗口无法加载 3D 街景。请保存 HTML 原文件，用新版浏览器或电脑打开。';
+ startup.querySelector('a').hidden=false;
+}
+window.viewerFailed=source=>{
+ if(stage.querySelector('iframe')?.contentWindow===source)failed();
+};
+async function route(){
+ const ticket=++revision,target=location.hash.slice(1);
+ const code=[...codes,'figures','builder','sets','home','collection'].includes(target)?target:'home';
+ const collection=code==='collection',street=collection||code==='home'||code==='builder';
+ const current=stage.querySelector('iframe');
  stage.classList.toggle('scene',street);
- if(street&&current?.dataset.scene&&current.contentWindow.setScenePage){
+ if(street&&!collection&&current?.dataset.scene&&current.contentWindow.setScenePage){
   current.contentWindow.setScenePage(code==='home');current.title=document.title;return;
  }
- const show=code!=='sets';
- stage.replaceChildren();
- main.hidden=show;stage.hidden=!show;
- if(!show){document.title='套装预览 · 幻影忍者城市';return}
- const frame=document.createElement('iframe');
- if(street){
-  frame.dataset.scene='true';
-  frame.title=document.title=code==='home'?'幻影忍者城市':'场景搭建 · 幻影忍者城市';
-  frame.srcdoc=builder.replace('@SHARED_THEME@',()=>theme).replace('@LANDING@',code==='home'?'data-home':'').replace('@LIB@',()=>library);
- }else{
-  const back=document.createElement('a');back.id='back';
-  back.href=code==='figures'?'#home':'#sets';
-  back.textContent=code==='figures'?'←　主页':'←　套装预览';
-  stage.append(back);
-  frame.title=document.title=(code==='figures'?'皮肤选择':code)+' · 幻影忍者城市';
-  frame.srcdoc=pages[code].replace('@SHARED_THEME@',()=>theme).replace('@SHARED_IMPORTS@',()=>library);
- }
- stage.append(frame)
+ stage.replaceChildren();stage.hidden=true;startup.hidden=true;
+ main.hidden=code!=='sets';
+ if(!main.hidden){document.title='套装预览 · 幻影忍者城市';return}
+ if(!window.DecompressionStream||!window.WebGL2RenderingContext||!HTMLScriptElement.supports?.('importmap'))return failed();
+ startup.querySelector('span').textContent='正在载入街景…';
+ startup.querySelector('a').hidden=true;startup.hidden=false;
+ try{
+  const [library,page]=await Promise.all([textAsset('library'),textAsset(street?'builder':'page-'+code)]);
+  if(ticket!==revision)return;
+  const frame=document.createElement('iframe');
+  const doc=page.replace('@SHARED_THEME@',()=>theme);
+  if(street){
+   if(!collection)frame.dataset.scene='true';
+   frame.title=document.title=collection?'五件套 · 幻影忍者城市':code==='home'?'幻影忍者城市':'场景搭建 · 幻影忍者城市';
+   const flags=collection?'data-collection data-preview':code==='home'?'data-home':'';
+   frame.srcdoc=doc.replace('@LANDING@',flags).replace('@LIB@',()=>library);
+  }else{
+   const back=document.createElement('a');back.id='back';
+   back.href=code==='figures'?'#home':'#sets';
+   back.textContent=code==='figures'?'←　主页':'←　套装预览';
+   stage.append(back);
+   frame.title=document.title=(code==='figures'?'皮肤选择':code)+' · 幻影忍者城市';
+   frame.srcdoc=doc.replace('@SHARED_IMPORTS@',()=>library);
+  }
+  startup.hidden=true;stage.hidden=false;stage.append(frame);
+ }catch(error){if(ticket===revision){console.error(error);failed()}}
 }
-document.querySelector('#startup').remove();
-window.addEventListener('hashchange',route);
 // The parent still has keyboard focus until the first click inside the viewer.
 window.addEventListener('keydown',e=>{
  if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
   stage.querySelector('iframe')?.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{code:e.code}));
  }
 });
-route()
 </script>
+@ASSETS@
+<script>window.addEventListener('hashchange',route);route()</script>
 </html>

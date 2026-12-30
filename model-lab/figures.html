@@ -59,13 +59,13 @@ const names={'70620':'城市','70657':'码头','71741':'花园','71799':'集市'
 const V=(...args)=>new T.Vector3(...args);
 @WALKER_JS@
 async function open(){
- const area=$('main'),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+ const area=$('main'),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!touchScreen});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,touchScreen?1:2));
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,500),scene=new T.Scene(),controls=new OrbitControls(camera,canvas);
  controls.mouseButtons.LEFT=null;
  controls.mouseButtons.MIDDLE=T.MOUSE.ROTATE;
  controls.maxPolarAngle=Math.PI*.5;controls.minZoom=.42;controls.maxZoom=45;
- const raw=$('#data'),source=await readFigures(raw.textContent.trim());raw.remove();
+ const source=await readModel('figures');
  const model=new T.Group();scene.add(model);
  const unit=source.userData.stud;
  const shade=document.createElement('canvas');shade.width=shade.height=96;
@@ -175,6 +175,6 @@ async function open(){
  new ResizeObserver(view).observe(area);
  display('all');$('#msg').textContent='';document.body.dataset.loaded='full';
 }
-open().catch(e=>{console.error(e);$('#msg').textContent='无法显示皮肤，请用支持 WebGL 2 的浏览器打开。'});
+open().catch(e=>{console.error(e);$('#msg').textContent='无法显示皮肤，请用支持 WebGL 2 的浏览器打开。';if(parent!==window)parent.viewerFailed?.(window)});
 </script>
 </html>

@@ -1,6 +1,7 @@
 /* The same street canvas stays alive behind both the main menu and the editor. */
 body[data-home] :is(header,footer,#guide,#status,#daylight,#explore-ui),body:not([data-home]) #home,#home [hidden]{display:none!important}
 body[data-home] #scene{pointer-events:none;cursor:default}
+body[data-home][data-loaded="menu"] #scene{background:center / cover no-repeat url(data:image/webp;base64,@MENU_BACKGROUND@)}
 body[data-home] #loading{top:auto;bottom:3.2vh;left:6.5vw;z-index:7;transform:none;padding:0;background:none;box-shadow:none;color:#fff4d4;font-size:13px;letter-spacing:.08em}
 #home{position:absolute;inset:0;z-index:6;overflow:hidden;color:#fff8e7;--gold:#ebd6ae;--gap:clamp(7px,1.5vh,16px);--row:clamp(48px,7.6vh,78px);background:linear-gradient(90deg,rgba(13,12,14,.97),rgba(17,15,17,.87) 19%,rgba(17,14,17,.53) 33%,transparent 57%),linear-gradient(0deg,#100d10ce,transparent 25%,transparent 77%,#241a230d);font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
 #home-left{--menu-width:clamp(270px,24vw,434px);position:absolute;top:50%;left:6.5vw;transform:translateY(-51%);display:flex;flex-direction:column;gap:clamp(20px,4.6vh,58px)}
