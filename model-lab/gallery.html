@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
+<script>if(location.protocol==='file:'&&/\/index\.html$/i.test(location.pathname))location.replace('./五套街景.html'+location.hash)</script>
 <title>幻影忍者城市</title>
 <style id="interface-style">@INTERFACE_STYLE@</style>
 <style>
@@ -39,7 +40,7 @@ iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:
 @media(max-width:340px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
-<div id="startup" role="status"><span>请将原文件保存到本机，用浏览器或电脑打开。</span><a href="#sets" hidden>套装预览</a></div>
+<div id="startup" role="status"><button type="button" hidden style="justify-self:center;padding:9px 24px;color:#fff1d9;background:#b10e05;font:900 16px var(--title-font);cursor:pointer;border:0">重试加载</button><span>请将原文件保存到本机，用浏览器或电脑打开。</span><a href="#sets" hidden>套装预览</a></div>
 <main hidden>
 <header><div><small>NINJAGO CITY　 /　 COLLECTION</small><h1>套装预览</h1></div><nav class="actions"><a class="assemble" href="#home">返回主页　→</a></nav></header>
 <div class="grid">@CARDS@</div>
@@ -47,6 +48,7 @@ iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:
 </main>
 <div id="stage" hidden></div>
 <script>
+@NETWORK@
 @ASSET_READER@
 const theme=document.querySelector('#interface-style').textContent;
 const codes=@CODES@,stage=document.querySelector('#stage'),main=document.querySelector('main');
@@ -55,7 +57,8 @@ startup.querySelector('span').textContent='正在载入街景…';
 let revision=0;
 function failed(){
  stage.replaceChildren();stage.hidden=true;startup.hidden=false;
- startup.querySelector('span').textContent='当前窗口无法加载 3D 街景。请保存 HTML 原文件，用新版浏览器或电脑打开。';
+ startup.querySelector('span').textContent=onlineAsset?.failed()?'网络连接中断，已保留加载完成的资源。':onlineAsset?'无法显示 3D 街景，请使用支持 WebGL 2 的浏览器。':'当前窗口无法加载 3D 街景。请保存 HTML 原文件，用新版浏览器或电脑打开。';
+ startup.querySelector('button').hidden=!onlineAsset;
  startup.querySelector('a').hidden=false;
 }
 window.viewerFailed=source=>{
@@ -63,6 +66,7 @@ window.viewerFailed=source=>{
 };
 async function route(){
  const ticket=++revision,target=location.hash.slice(1);
+ startup.querySelector('button').hidden=true;onlineAsset?.resume();
  const code=[...codes,'figures','builder','sets','home','collection'].includes(target)?target:'home';
  const collection=code==='collection',street=collection||code==='home'||code==='builder';
  const current=stage.querySelector('iframe');
@@ -105,5 +109,5 @@ window.addEventListener('keydown',e=>{
 });
 </script>
 @ASSETS@
-<script>window.addEventListener('hashchange',route);route()</script>
+<script>startup.querySelector('button').onclick=route;window.addEventListener('hashchange',route);route()</script>
 </html>

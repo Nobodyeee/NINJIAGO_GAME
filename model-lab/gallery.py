@@ -5,6 +5,7 @@ from sticker_assets import assets
 from player_asset import with_exploration
 from pack_single import aligners, action_groups, render_page, with_lighting, interface_style, import_map
 from gallery_assets import block, model_blocks
+from web_assets import publish
 from PIL import Image, ImageOps
 import json, io, base64, sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -91,7 +92,8 @@ for code in models:
     if code in sticker_assets:
         blocks.append(block('stickers-'+code,encode(sticker_assets[code])))
 blocks.extend(model_blocks(models))
-gallery=gallery.replace('@ASSETS@','\n'.join(blocks))
+publish(root,gallery,blocks,read('web-assets.js'))
+gallery=gallery.replace('@NETWORK@','const onlineAsset=null;').replace('@ASSETS@','\n'.join(blocks))
 archive=root/'五套街景.html'
 # Replace the finished file in one step, even while the previous HTML is open.
 with TemporaryDirectory(dir=root) as folder:

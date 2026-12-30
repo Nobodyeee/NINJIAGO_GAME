@@ -1,8 +1,12 @@
 // Leave the large payloads as inert text until a particular view needs them.
-async function unpack(name){
+function inlineBytes(name){
  const text=document.getElementById('asset-'+name).textContent;
  const raw=atob(text),bytes=new Uint8Array(raw.length);
  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes;
+}
+async function unpack(name){
+ const bytes=onlineAsset?await onlineAsset(name):inlineBytes(name);
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
@@ -14,8 +18,13 @@ let modelIndex;
 // GLTFLoader checks instanceof ArrayBuffer inside the viewer. Allocate in that
 // frame's realm so the final GLB can be passed to it without cloning the file.
 window.districtModel=async (code,Bytes=Uint8Array)=>{
- modelIndex??=textAsset('models').then(JSON.parse);
+ modelIndex??=textAsset('models').then(JSON.parse).catch(e=>{modelIndex=null;throw e});
  const [size,copies]=(await modelIndex)[code];
+ if(onlineAsset){
+  const names=['header-'+code,...Object.keys(copies)];
+  if(code!=='figures')names.push('stickers-'+code);
+  await onlineAsset.prepare(names);
+ }
  const file=new Bytes(size);
  file.set(await unpack('header-'+code));
  for(const [name,ranges] of Object.entries(copies)){

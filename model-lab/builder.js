@@ -398,6 +398,7 @@ async function boot(){
  }
  board=makeWaterBoard(scene,unit,lighting);
  for(const id of ids){
+  if(!window.frameElement?.isConnected)return;
   $('#loading').textContent='正在载入'+catalog[id].name+'　'+(models.size+1)+' / 5';
   if(touchScreen)await new Promise(resolve=>requestAnimationFrame(resolve));
   await load(id);
