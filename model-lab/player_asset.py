@@ -49,9 +49,14 @@ def player_data():
         credits[1], *sources])
 
 
-def with_exploration(page):
+def with_walker(page):
     data, credits = player_data()
+    code = (LAB/'walker.js').read_text('utf8').replace('@PLAYER_DATA@', data)
+    return page.replace('@WALKER_JS@', code).replace('@PLAYER_CREDITS@', credits)
+
+
+def with_exploration(page):
     for kind, extension in [('STYLE','css'), ('PANEL','html'), ('JS','js')]:
         text = (LAB/('exploration.'+extension)).read_text('utf8')
         page = page.replace('@EXPLORATION_'+kind+'@', text)
-    return page.replace('@PLAYER_DATA@',data).replace('@PLAYER_CREDITS@',credits)
+    return with_walker(page)

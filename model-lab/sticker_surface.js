@@ -36,7 +36,7 @@ function stickerPlane(mesh,assets,code,rec){
  const id=Number.parseInt(rec,10),part=String(e.part);
  const tex=assets[rec].clone();
  tex.needsUpdate=true;
- const material=new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.025,side:T.DoubleSide,
+ const material=new T.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.025,side:T.DoubleSide,
    depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false});
  const bounds=mesh.geometry.boundingBox,d=bounds.getSize(V()).multiplyScalar(1/decalUnit);
  const mid=bounds.getCenter(V()).multiplyScalar(1/decalUnit);

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from sticker_assets import assets
 from player_asset import with_exploration
-from pack_single import aligners, action_groups, render_page
+from pack_single import aligners, action_groups, render_page, with_lighting, interface_style
 from PIL import Image, ImageOps
 import json, re, io, base64, sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -46,9 +46,12 @@ assert imports in fig
 pages['figures']=fig.replace(imports,'@SHARED_IMPORTS@')
 gallery=(lab/'gallery.html').read_text(encoding='utf8')
 builder=(lab/'builder.html').read_text(encoding='utf8')
-layout='\n'.join((lab/path).read_text(encoding='utf-8-sig') for path in ('layout.js','drag-layout.js'))
+layout='\n'.join((lab/path).read_text(encoding='utf-8-sig') for path in ('layout.js','drag-layout.js','water-board.js'))
 builder=builder.lstrip('\ufeff').replace('@CATALOG@',encode(catalog)).replace('@LAYOUT@',layout).replace('@BUILDER@',(lab/'builder.js').read_text(encoding='utf-8-sig'))
-builder=with_exploration(builder)
+for ext in ('js','html','css'):
+    builder=builder.replace('@HOME_'+ext.upper()+'@',(lab/('home.'+ext)).read_text(encoding='utf8'))
+builder=builder.replace('@HOME_LOGO@',base64.b64encode((lab/'home-brand.svg').read_bytes()).decode())
+builder=with_lighting(with_exploration(builder))
 builder=builder.replace('@STICKER_SURFACE@',(lab/'sticker_surface.js').read_text(encoding='utf8'))
 # The builder uses the same checked groups and program implementations as the
 # single-set pages. Programs use the same inert bindings for model-only playback.
@@ -79,6 +82,11 @@ runtime.extend(read(name+'.js') for name in ('rope','crane-cable','market-cable'
                                              'mechanism-player','builder-mechanisms'))
 builder=builder.replace('@MECHANISMS@','\n'.join(runtime))
 builder=builder.replace('@PROGRAM_BINDINGS@',''.join(bindings))
+# Share the large UI assets across the embedded pages, as with the import map.
+theme=interface_style()
+gallery=gallery.replace('@INTERFACE_STYLE@',theme)
+pages={code:page.replace(theme,'@SHARED_THEME@') for code,page in pages.items()}
+builder=builder.replace(theme,'@SHARED_THEME@')
 gallery=gallery.replace('@CARDS@',''.join(cards)).replace('@LIBRARY@',encode(imports)).replace('@PAGES@',encode(pages)).replace('@ASSEMBLY@',encode(builder))
 gallery=gallery.replace('@STICKERS@',encode(sticker_assets)).replace('@STICKER_REFS@',encode(sticker_refs))
 archive=root/'五套街景.html'
@@ -89,7 +97,7 @@ with TemporaryDirectory(dir=root) as folder:
     output.replace(archive)
 if '--zip' in sys.argv:
     with ZipFile(root/'五套街景-独立网页.zip','w',compression=ZIP_DEFLATED) as out:
-        for code,title in [*zip(codes,names), ('figures','人仔展示区')]:
+        for code,title in [*zip(codes,names), ('figures','皮肤选择')]:
             name=title if code=='figures' else code+'-'+title
-            out.writestr(name+'.html',pages[code].replace('@SHARED_IMPORTS@',imports))
+            out.writestr(name+'.html',pages[code].replace('@SHARED_IMPORTS@',imports).replace('@SHARED_THEME@',theme))
 print(archive,archive.stat().st_size)

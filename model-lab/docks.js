@@ -1,6 +1,6 @@
 // One joint per assembly, using stable part refs from the original LXF or
 // Studio import. Keep local transforms and decal children intact.
-function installDocks({model,camera,controls,renderer,render,floor},spec){
+function installDocks({model,camera,controls,renderer,render,floor,lighting},spec){
  const panel=$('#dock-panel'),canvas=renderer.domElement,label=$('#dock-label');
  const compact=matchMedia('(max-width:900px),(max-height:679px)');
  const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -130,7 +130,7 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
   refresh(){player.pose();updatePanel();render()},
   ready:()=>!!player&&!moving
  },ride):null;
- const updateCable=()=>{crane?.();ride?.visibility();programs?.visibility()};
+ const updateCable=()=>{crane?.();ride?.visibility();programs?.visibility();lighting.invalidate()};
 
  function place(){
   ride?.link(['station','track','cabin'].every(key=>!room.get(key).open&&!room.get(key).at));
@@ -160,6 +160,9 @@ function installDocks({model,camera,controls,renderer,render,floor},spec){
    }
   }
   model.updateMatrixWorld(true);
+  const bounds=new T.Box3();
+  for(const j of sections)bounds.union(j.box.clone().applyMatrix4(j.node.matrixWorld));
+  lighting.frame(bounds,!moving||joints.every(j=>j.at===Number(j.open)));
  }
 
  // Fit the projected part bounds, including the balloon and the overhanging

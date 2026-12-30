@@ -6,25 +6,24 @@
 <title>@CODE@ 幻影忍者城市@TITLE@</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#183c3b;background:radial-gradient(ellipse at 54% 38%,#fcfbf4,#deebe9 72%,#ccdeda);font:14px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 54% 38%,#fcfbf4,#deebe9 72%,#ccdeda);font:14px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
 canvas{display:block;touch-action:none}
-footer{position:fixed;left:clamp(14px,2.4vw,40px);bottom:clamp(14px,3vh,32px);z-index:1;pointer-events:none;user-select:none;max-width:calc(100vw - 28px);display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;padding:7px 12px;border-radius:10px;background:#f9fcf9e6;color:#44635d;font-size:12px;line-height:1.55}
+footer{position:fixed;left:clamp(14px,2.4vw,40px);bottom:clamp(14px,3vh,32px);z-index:1;pointer-events:none;user-select:none;max-width:calc(100vw - 28px);display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;padding:7px 12px;font-size:12px;line-height:1.55}
 footer span{white-space:nowrap}
-footer b{color:#174e45;font-weight:600;margin-right:.32em}
-#set-badge{position:fixed;z-index:4;top:14px;left:clamp(14px,2.4vw,40px);pointer-events:none;user-select:none;color:#174e45;line-height:1.15}
-#set-badge div{display:flex;align-items:baseline;gap:7px;font:600 10px ui-monospace,monospace;letter-spacing:.09em;color:#4d7770}
-#set-badge strong{font-size:11px;color:#318276}
+footer b{font-weight:600;margin-right:.32em}
+#set-badge{position:fixed;z-index:4;top:14px;left:clamp(14px,2.4vw,40px);pointer-events:none;user-select:none;line-height:1.15}
+#set-badge div{display:flex;align-items:baseline;gap:7px;font:600 10px ui-monospace,monospace;letter-spacing:.09em;}
+#set-badge strong{font-size:11px;}
 #set-badge b{display:block;margin-top:4px;font-size:17px;letter-spacing:.015em}
 p{margin:3px 0;color:#395953;font-size:13px}
 summary{cursor:pointer;font-size:13px}
 @media(max-width:640px){footer{padding:6px 10px;gap:2px 12px;font-size:11px;max-width:min(305px,calc(100vw - 28px))}}
 button{font:inherit;font-weight:600;color:inherit;background:transparent;border:none;border-radius:9px;padding:10px 16px;cursor:pointer}
-button:hover{background:#d4e7e4}
-button[aria-pressed="true"]{color:#fff;background:#175951}
-#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;background:#ffffffe8;border-radius:12px}
+#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;}
 #msg:empty{display:none}
 @ASSEMBLY_STYLE@
 @EXPLORATION_STYLE@
+@LIGHTING_STYLE@
 </style>
 <script type="importmap">@IMPORTS@</script>
 <canvas aria-label="@TITLE@互动模型" aria-describedby="gestures"></canvas>
@@ -39,6 +38,7 @@ button[aria-pressed="true"]{color:#fff;background:#175951}
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+@LIGHTING_JS@
 const $=s=>document.querySelector(s);
 const stickerImages=@STICKERS@;
 const stickerRecords=@STICKER_REFS@;
@@ -57,11 +57,6 @@ async function open(){
  controls.minDistance=1;
  controls.maxDistance=190;
  controls.zoomToCursor=true;
- const sun=new T.DirectionalLight(0xfff1d8,2.18);
- sun.position.set(8,20,12);
- const fill=new T.DirectionalLight(0xc5e1ff,1.18);
- fill.position.set(-8,9,-8);
- scene.add(sun,fill,new T.HemisphereLight(0xf4faff,0xf1ded5,1.76));
  const raw=$('#data'),bin=atob(raw.textContent.trim());
  raw.remove();
  const bytes=new Uint8Array(bin.length);
@@ -83,13 +78,15 @@ async function open(){
  const shade=document.createElement('canvas');
  shade.width=shade.height=128;
  const ctx=shade.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
- g.addColorStop(0,'#153435c0');g.addColorStop(.58,'#15343570');g.addColorStop(1,'#15343500');
+ g.addColorStop(0,'#15343580');g.addColorStop(.58,'#1534353b');g.addColorStop(1,'#15343500');
  ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
  const floor=new T.Mesh(new T.PlaneGeometry(span.x*1.65,span.z*1.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
  const render=()=>renderer.render(scene,camera);
+ const lighting=installDaylight({scene,renderer,render});
+ lighting.prepare(model);
  const assembly=@ASSEMBLY_SETUP@;
- const exploration=installExploration({scene,camera,controls,renderer,render,assembly,
+ const exploration=installExploration({scene,camera,controls,renderer,render,skin:await loadPlayerSkin(),assembly,
   districts:()=>[['@CODE@',model]],unit:assembly.unit});
  function resize(){
   renderer.setSize(innerWidth,innerHeight);

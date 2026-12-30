@@ -291,8 +291,14 @@ async function gallery(ctx){
  assert.equal(await frame.locator('body').getAttribute('data-exploring'),'first');
  await page.keyboard.press('Escape');
  await checkLock(frame,false);
- await page.click('#back');await page.click('a[href="#builder"]');
+ await page.click('#back');
+ assert.equal(await page.locator('a[href="#builder"]').count(),0);
+ await page.click('a[href="#home"]');
+ await frame.locator('#go-build').click();
+ await page.waitForURL(/#builder$/);
  await frame.locator('body[data-loaded="full"]').waitFor({timeout:75000});
+ assert.equal(await page.locator('#back').count(),0);
+ assert.equal(await frame.locator('#daylight').count(),0);
  await frame.locator('#rotate').click();
  const layout=await frame.locator('#selected').textContent();
  await frame.locator('#preview').click();

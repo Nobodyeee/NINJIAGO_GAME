@@ -9,10 +9,26 @@ const assert=require('node:assert/strict');
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack?.slice(0,700))});
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,500))}});
-  await page.goto(pathToFileURL('五套街景.html').href);
+  await page.goto(pathToFileURL('五套街景.html').href+'#builder');
   const f=await (await page.waitForSelector('iframe')).contentFrame();
   await f.waitForFunction(()=>document.body.dataset.loaded==='full'||document.querySelector('#loading').textContent.includes('失败'),null,{timeout:60000});
   assert.deepEqual(errors,[]);
+  const checkBoard=async()=>{
+   const state=await f.evaluate(()=>{
+    const {board:{root,bounds,water},streets}=window.__builderDebug;
+    const size=bounds.getSize(bounds.max.clone()).divideScalar(.32).toArray().map(Math.round);
+    const cells=new Set(),m=water.matrix.clone();
+    for(let i=0;i<water.count;i++){
+     water.getMatrixAt(i,m);
+     cells.add([m.elements[12],m.elements[14]].join(','));
+    }
+    const heights=root.children.map(o=>Math.round(o.geometry.boundingBox.max.y*10));
+    return {size,cells:cells.size,heights,counts:root.children.map(o=>o.count),
+     normals:[...streets.values()].every(s=>[...s.moving.values()].every(o=>!!o.geometry.attributes.normal))};
+   });
+   assert.deepEqual(state,{size:[192,1,128],cells:68,heights:[0,6,8],counts:[68,68,68],normals:true});
+  };
+  await checkBoard();
   const visible=s=>f.locator(s).isVisible();
   assert.ok(!await visible('#explore-enter')&&!await visible('#mech-tools'));
   await f.click('#rotate');

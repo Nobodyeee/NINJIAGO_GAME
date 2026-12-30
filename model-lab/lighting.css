@@ -1,0 +1,19 @@
+#daylight{position:absolute;z-index:4;top:14px;right:clamp(14px,2.4vw,40px);display:flex;align-items:center;}
+#daylight:focus-within{outline:2px solid #f1be79;outline-offset:1px}
+#daylight select{appearance:none;color:inherit;font:600 13px/18px system-ui,"Microsoft YaHei",sans-serif;padding:8px 27px 8px 35px;border:0;background:transparent;outline:none;cursor:pointer}
+#daylight svg{position:absolute;left:10px;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#daylight svg:last-child{left:auto;right:9px;width:11px;height:11px}
+body:not([data-exploring])>#daylight{top:auto;bottom:clamp(14px,3vh,32px)}
+body #gestures{max-width:calc(100vw - 152px)}
+body[data-light=evening]:has(>#daylight),body[data-light=evening] main{background:radial-gradient(ellipse at 67% 40%,#fff0d5,#f9dfce 45%,#c6bdcc 100%)}
+body[data-exploring] #daylight{top:auto;bottom:14px;right:14px}
+body[data-exploring] #explore-help{max-width:calc(100vw - 216px)}
+body[data-look-locked] #daylight,body.dragging #daylight{display:none}
+@media(max-width:640px){#daylight{top:9px;right:10px}#daylight select{padding:7px 21px 7px 30px;font-size:12px}#daylight svg{left:8px;width:15px;height:15px}#daylight svg:last-child{right:6px}body #gestures{max-width:min(305px,calc(100vw - 116px))}}
+@media(pointer:coarse){body[data-exploring] #daylight{bottom:151px;right:12px}}
+body[data-light=moon]:has(>#daylight),body[data-light=moon] main{background:radial-gradient(ellipse at 70% 15%,#455890,#202d57 43%,#101a35)}
+body[data-light=rain]:has(>#daylight),body[data-light=rain] main{background:linear-gradient(#4b6279,#94a9bc 52%,#bdcbd2)}
+body[data-home][data-light=evening] main{background:radial-gradient(circle at 75% 24%,#fffae5 0 3.8%,#ffde9a 4%,#ffbb8266 14%,transparent 38%),linear-gradient(170deg,#a47692,#f5ab7b 34%,#ffdfac 65%,#ab95a0)}
+body[data-home][data-light=moon] main{background:radial-gradient(circle at 77% 18%,#f3fbff 0 3%,#bcd9ff 3.1%,#7090c878 5%,transparent 18%),radial-gradient(ellipse at 62% 60%,#4d6297,#16254d 57%,#070f26)}
+body[data-home][data-light=moon] main:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 83% 38%,#efeeff,transparent),radial-gradient(1px 1px at 52% 68%,#cee7ff,transparent);background-size:151px 170px,229px 163px,187px 269px}
+body[data-home][data-light=day] main{background:linear-gradient(#86c7ea,#c9e6f8 35%,#fff7e9 69%)}

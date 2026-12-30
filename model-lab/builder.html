@@ -5,50 +5,44 @@
 <title>场景搭建</title>
 <style>
 *{box-sizing:border-box}
-:root{color:#143f39;font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:#f9faf4}
+:root{color:var(--cream);font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:#f9faf4}
 body{margin:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
-button{cursor:pointer;font:inherit;font-weight:600;color:inherit;border:1px solid #c8d7cd;background:#fffffff0;border-radius:9px;padding:8px 14px;white-space:nowrap}
-button:hover:enabled{background:#165c51;color:#fff;border-color:#165c51}
+button{cursor:pointer;font:inherit;font-weight:600;color:inherit;border:0;background:none;padding:8px 14px;white-space:nowrap}
 button:disabled{opacity:.38;cursor:default}
 header,footer,.row,.controls{display:flex;gap:8px;align-items:center}
-header{justify-content:space-between;gap:14px;padding:12px 2.5vw;border-bottom:1px solid #d2e1d8}
+header{justify-content:space-between;gap:14px;padding:12px 2.5vw;border:0}
 h1{font-size:23px;line-height:1.2;letter-spacing:-.045em;margin:0}
-#summary,#sizes{font-size:12px;color:#466a60;white-space:nowrap}
+#summary,#sizes{font-size:12px;white-space:nowrap}
 .meta{display:flex;gap:9px;margin-top:5px}
-#sizes{padding-left:9px;border-left:1px solid #c1d4cd}
+#sizes{padding-left:9px;border-left:1px solid}
 main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 54% 33%,#fcfcf5,#dfedeb 73%,#d0e1de)}
 #scene,#guide,#float{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #scene{cursor:grab}
 #guide,#float{pointer-events:none}
 #float{opacity:1;will-change:transform}
 #float[hidden]{display:none}
-#guide polygon{fill:none;stroke:#0a8966;stroke-width:2.6;stroke-linejoin:round}
-#guide path{stroke:#117b63;stroke-width:2.3;fill:transparent;stroke-linejoin:round}
-#guide .moving{fill:#e6ae5c26;stroke:#ad6c22;stroke-dasharray:7 5}
-#guide .hint{fill:none;stroke:#1d695e70;stroke-width:1.6;stroke-dasharray:5 5}
-#guide .selected{fill:none;stroke:#0f705f;stroke-width:1.75;stroke-opacity:.4}
-#guide polygon:last-child:not(.hint):not(.selected){fill:none;stroke:#086149a0;stroke-width:2}
-#loading,#status{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#fffffff0;padding:9px 18px;border-radius:10px;box-shadow:0 3px 12px #2043390d;max-width:96%;width:max-content}
-#status{bottom:12px;color:#355751;font-size:13px}
-#status.bad{color:#8b4223}
-#status.ok{background:#115a4d;color:white}
+#guide polygon{fill:none;stroke:#ae2816;stroke-width:2.6;stroke-linejoin:round}
+#guide path{stroke:#b82410;stroke-width:2.3;fill:transparent;stroke-linejoin:round}
+#guide .moving{fill:#f34a222b;stroke:#ef5839;stroke-dasharray:7 5}
+#guide .hint{fill:none;stroke:#92231299;stroke-width:1.6;stroke-dasharray:5 5}
+#guide .selected{fill:none;stroke:#ae2816;stroke-width:1.75;stroke-opacity:.78}
+#guide polygon:last-child:not(.hint):not(.selected){fill:none;stroke:#b82410;stroke-width:2}
+#loading,#status{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;padding:9px 18px;max-width:96%;width:max-content}
+#status{bottom:12px;font-size:13px}
 #loading{top:45%}#loading:empty{display:none}
-footer{gap:20px;padding:13px 2.5vw 15px;border-top:1px solid #cfdfd6;justify-content:center}
+footer{gap:20px;padding:13px 2.5vw 15px;justify-content:center}
 #rack{display:flex;gap:9px;flex:1;max-width:1000px;min-width:0}
-.tile{display:flex;align-items:center;justify-content:flex-start;text-align:left;flex:1;min-width:0;gap:10px;line-height:1.35;padding:6px 9px 6px 6px;cursor:grab;touch-action:none;overflow:hidden}
-.tile img{width:clamp(38px,4.3vw,60px);height:60px;object-fit:cover;border-radius:5px;pointer-events:none}
+.tile{display:flex;align-items:center;justify-content:flex-start;text-align:left;flex:1;min-width:0;gap:10px;line-height:1.35;padding:6px 9px 6px 6px;cursor:grab;touch-action:none;overflow:visible}
+.tile img{width:clamp(38px,4.3vw,60px);height:60px;object-fit:cover;pointer-events:none}
 .tile b{display:block;font-size:16px}
 .tile small{display:block;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:4px}
-.tile[aria-pressed=true]{box-shadow:0 0 0 1px #175e53;border-color:#175e53;background:#e0f2e9}
-.tile.out{border-style:dashed}.tile.out img{opacity:.45}
-.tile:hover:enabled{color:#143f39;background:#e5efea}
+.tile.out img{opacity:.45}
 body.dragging,body.dragging #scene,body.dragging button{cursor:grabbing}
 #edit{display:grid;grid-template-columns:auto auto;gap:6px}
 #edit div{grid-column:1/-1;font-weight:600;font-size:13px}
 #edit button{font-size:13px}
-#drop{display:none;font-weight:600;padding:10px 15px;border:1px dashed #986147;color:#89452a;border-radius:10px;pointer-events:none}
+#drop{display:none;font-weight:600;padding:10px 15px;pointer-events:none}
 .removable #drop{display:block}.removable #edit{display:none}
-.over{background:#f8e4d7}
 @media(max-width:960px){
  header{padding:9px 14px}h1{font-size:19px}button{font-size:12px;padding:8px 10px}
  footer{gap:12px;padding:9px 14px}#rack{gap:6px}.tile{padding:5px;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -74,31 +68,31 @@ body[data-exploring] :is(header,footer,#guide,#status){display:none}
 body[data-exploring] #scene{cursor:default}
 main #explore-ui{position:absolute}
 header{gap:10px}header>div:first-child{flex-shrink:0}
-header a{color:#36665b;text-underline-offset:4px;text-decoration:none;font-weight:550;white-space:nowrap;padding:6px}
+header a{text-underline-offset:4px;text-decoration:none;font-weight:550;white-space:nowrap;padding:6px}
 header a:hover{text-decoration:underline}
-#preview{background:#165c51;color:white;border-color:#165c51}
-#preview:hover:enabled{background:#0b4b41}
 body:not([data-preview]) .preview-only,body[data-preview] :is(.build-only,footer,#guide),body:not([data-exploring]) #explore-ui{display:none}
 body[data-preview] #scene{cursor:default}
-header #explore-enter{background:#165c51;color:white;border-color:#165c51}
-header #explore-enter:hover{background:#0b4b41}
 header #explore-enter svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#prop-label{position:absolute;z-index:5;pointer-events:none;color:#154d40;background:#fcfffae8;border-radius:7px;padding:5px 10px;box-shadow:0 2px 9px #13433616;font-size:12px;max-width:94%}
+#prop-label{position:absolute;z-index:5;pointer-events:none;padding:5px 10px;font-size:12px;max-width:94%}
 @media(max-width:920px){header{flex-wrap:wrap;padding:7px 12px}header a{font-size:12px}header .controls{gap:5px}header .controls button{font-size:12px;padding:7px 9px}.build-only.links{order:0;margin-left:auto}}
 @media(max-width:650px){header>div:first-child{width:auto}.controls{justify-content:space-between}header .controls button{padding:6px 5px}.links{gap:2px}header a{padding:3px}#preview{flex:1.8}.meta{display:none}header #explore-enter svg{display:none}}
-@media(max-width:400px){
- body[data-preview] header{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+@media(max-width:510px){
+ body[data-preview] header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-inline:12px}
+ body[data-preview] header>div:first-child{grid-column:span 2}
  body[data-preview] .preview-only{display:contents}
+ body[data-preview] header .controls button{padding-inline:2px;font-size:clamp(11px,3.2vw,13px)}
  body[data-preview] h1{font-size:16px}
  body[data-picking-start] #explore-pick{grid-column:span 2}
- body[data-picking-start] #explore-status{top:106px}
+ body[data-picking-start] #explore-status{top:94px}
 }
+@LIGHTING_STYLE@
+@HOME_CSS@
 </style>
 <script type="importmap">@LIB@</script>
-<body>
+<body @LANDING@>
 <header>
  <div><h1>场景搭建</h1><div class="meta"><span id="summary">载入中</span><span id="sizes"></span></div></div>
- <nav class="row links build-only" aria-label="独立预览"><a href="#sets" target="_parent">单套预览</a><a href="#figures" target="_parent">人仔展示</a></nav>
+ <nav class="row links" aria-label="导航"><a href="#home" target="_parent">← 主页</a></nav>
  <div class="controls build-only"><button id="undo" title="Ctrl + Z">撤销</button><button id="save">导出布局</button><button id="load">导入布局</button><button id="preview" disabled>场景预览 →</button></div>
  <div class="controls preview-only"><button id="build">← 返回搭建</button><button id="dock-reset">机关复位</button><button id="split">全部拆分</button></div>
  <input type="file" id="file" accept=".json,application/json" hidden>
@@ -107,6 +101,7 @@ header #explore-enter svg{width:17px;height:17px;vertical-align:-3px;fill:none;s
  <canvas id="scene" aria-label="拖动建筑拼接，按住滚轮拖动旋转视角"></canvas>
  <svg id="guide" aria-hidden="true"></svg>
  <canvas id="float" aria-hidden="true" hidden></canvas>
+ @HOME_HTML@
  @EXPLORATION_PANEL@
  <template id="program-bindings">@PROGRAM_BINDINGS@</template>
  <div id="prop-label" hidden></div>
@@ -118,6 +113,8 @@ header #explore-enter svg{width:17px;height:17px;vertical-align:-3px;fill:none;s
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+@LIGHTING_JS@
 const catalog=@CATALOG@;
 @LAYOUT@
 @EXPLORATION_JS@

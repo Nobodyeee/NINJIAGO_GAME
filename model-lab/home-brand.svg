@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 118" role="img" aria-label="THE NINJAGO GAME">
+ <title>THE NINJAGO GAME</title>
+ <defs>
+  <linearGradient id="vermilion" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="95">
+   <stop stop-color="#ff5125"/><stop offset=".44" stop-color="#ff3211"/><stop offset=".86" stop-color="#ed1909"/><stop offset="1" stop-color="#da1206"/>
+  </linearGradient>
+  <linearGradient id="ochre" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="434" y2="0">
+   <stop stop-color="#cf9350"/><stop offset=".2" stop-color="#ffdea1"/><stop offset=".51" stop-color="#fff0c8"/><stop offset=".81" stop-color="#ffdb96"/><stop offset="1" stop-color="#c98941"/>
+  </linearGradient>
+  <filter id="bristle" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+   <feTurbulence baseFrequency=".077 .47" numOctaves="3" seed="19" type="fractalNoise" result="fibres"/>
+   <feDisplacementMap in="SourceGraphic" in2="fibres" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="paper" x="-5%" y="-8%" width="110%" height="116%" color-interpolation-filters="sRGB">
+   <feTurbulence baseFrequency=".64" numOctaves="3" seed="34" type="fractalNoise"/>
+   <feColorMatrix type="saturate" values="0" result="dust"/>
+   <feComposite in="SourceGraphic" in2="dust" operator="arithmetic" k2="1" k3=".24" k4="-.116"/>
+   <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+  <path id="letters" fill-rule="evenodd" d="M81 35H104L120 54V35H144L134 46V83L106 55V82H91V48ZM141 49L153 37L154 41V82H141ZM160 35H172L188 54V35H199L205 46H200V83L172 55V82H160ZM206 35H224V61Q223 87 193 102Q214 84 214 61V47ZM231 35H263V60L272 82H256L241 65L236 82H223L231 60ZM242 44V49L253 61V44ZM302 35L293 46H281V69L283 73H296V56L299 53L309 64V79L305 82H277L273 78L268 62V42L272 35ZM317 35H366L355 47V78L351 82H316L312 78V42ZM327 46V73H339V46Z"/>
+  <!-- Drawn as outlines so the two small inscriptions never depend on a font. -->
+  <path id="the" d="M82 12H95V16H91V29H86V16H82Z M97 12H102V18.4H106.5V12H111.5V29H106.5V22.3H102V29H97Z M114 12H126V16H119V18.7H125V22.2H119V25H126V29H114Z"/>
+  <path id="game" fill-rule="evenodd" d="M227 86H245L242 91H231V101.5H239V98H235V94H245V104L242.5 106.5H227L224 103.5V89Z M252 86H264L270.5 106.5H263.4L262.5 103H253.5L252.5 106.5H246Z M257.8 90L255 98.5H261L258.4 90Z M272 86H281L286.1 97L291.5 86H300V106.5H293.6V94.7L288.4 106.5H283.6L278.4 94.7V106.5H272Z M303 86H324L320.5 91H310V94H320V98.5H310V101.5H324L320.5 106.5H303Z"/>
+ </defs>
+ <g filter="url(#paper)">
+  <!-- Ink and the two broken, opposing strokes of warm pigment. -->
+  <g filter="url(#bristle)">
+   <path fill="#110f10" d="M7 15L50 15L39 12L97 14L140 14L131 12Q270 17 417 11L397 15L440 13L413 24L426 23L390 34L401 33L375 44L386 44L374 52L383 57L377 61L395 66L381 68L406 78L395 78L437 95L412 93L428 98L314 99L324 102L249 101L201 105L199 100L98 101L120 99L9 102L36 94L22 94L67 79L45 81L67 72L53 71L76 64L60 59L73 56L45 46L64 47L40 34L54 36L15 22L32 23Z"/>
+   <path fill="#100f10" d="M76 7L117 8L130 6L133 27L119 34H77Z M221 81H333L327 91L330 103L316 111L261 110L219 113Z M31 37L74 49L63 49ZM363 37L425 26L366 44ZM369 74L425 83L383 80ZM16 86L91 73L80 79Z"/>
+   <path fill="url(#ochre)" d="M16 18L82 18V29L51 28L39 26L63 26L34 24L24 21L50 22Z M128 18L304 18L411 16L391 19L430 17L399 23L411 23L385 27L331 29L353 27L296 29L129 29Z M12 97L41 91L28 91L51 88L103 86L84 88L144 86H204L191 95L89 95L45 97L65 94Z M324 86L398 86L424 91L391 90L437 96L374 95L393 96H325Z"/>
+   <path fill="#fff4ce" d="M31 19L74 20L77 22L48 21Z M133 18H307L386 17L362 20L197 21L139 20Z M59 93L102 92L85 91L201 89L192 93Z M327 88L381 87L407 90L360 89L376 91L328 90Z"/>
+   <path fill="#211812" d="M27 25L66 27L75 30L49 30Z M298 28L344 24L318 28L396 23L369 28Z M14 99L71 92L51 96L95 94L38 101Z M353 96L395 93L369 96Z"/>
+  </g>
+  <g fill="#eeb86c">
+   <path d="M11 15L59 16L42 17ZM232 15L399 12L379 14ZM347 30L416 24L385 28ZM46 84L153 84L78 85ZM19 101L88 97L52 100ZM331 99L436 99L402 100Z"/>
+   <circle cx="34" cy="82" r="1.6"/><circle cx="27" cy="85" r=".85"/><circle cx="19" cy="89" r=".65"/>
+   <circle cx="410" cy="31" r="1.55"/><circle cx="416" cy="29" r=".75"/><circle cx="403" cy="32.5" r=".85"/>
+  </g>
+  <g fill="#0e0d0c" stroke="#0e0d0c" stroke-linejoin="round">
+   <use href="#the" stroke-width="8"/><use href="#game" stroke-width="8"/><use href="#letters" stroke-width="7" transform="translate(0 1)"/>
+  </g>
+  <g fill="#fff4d8">
+   <use href="#the"/><use href="#game"/>
+  </g>
+  <use href="#letters" fill="#800d07" stroke="#800d07" stroke-width="1.1" transform="translate(1.5 2)"/>
+  <use href="#letters" fill="url(#vermilion)"/>
+  <!-- A narrow warm edge and deep red returns keep the silhouette legible. -->
+  <path fill="#ae1007" d="M102 50L106 55V82L102 79ZM131 45L144 35L134 46V83L131 77ZM151 42L153 37L154 41V82L151 79ZM169 50L172 55V82L169 79ZM197 43L205 46H200V83L197 77ZM221 39L224 35V61Q223 87 193 102Q221 84 221 61ZM242 44H253V47H242ZM260 38L263 35V60L272 82L268 79L260 61ZM278 43H292L302 35L293 46H281V69L278 67ZM306 65L309 64V79L305 82V67ZM324 43H341L344 47V73H339V46H327ZM352 45L366 35L355 47V78L351 82Z"/>
+  <path fill="#ff9560" d="M81 35H104L120 54L103 37H83ZM120 35H144L140 37H120ZM141 49L153 37L143 51V77ZM160 35H172L188 54L171 37H160ZM188 35H199L200 37H188ZM206 35H224L221 37H208ZM231 35H263L261 37H231ZM272 35H302L299 37H273L268 43ZM317 35H366L363 37H318L312 43Z"/>
+ </g>
+</svg>

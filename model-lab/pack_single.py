@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 import sys
 from sticker_assets import assets
-from player_asset import with_exploration
+from player_asset import with_exploration, with_walker
 
 LAB = Path(__file__).resolve().parent
 HOME = LAB.parent
@@ -96,6 +96,23 @@ def aligners(codes, sets=SETS):
     return 'const setAligners={'+','.join(entries)+'};'
 
 
+def interface_style():
+    """Inline the common typeface, stroke mask and controls in an offline page."""
+    brush=base64.b64encode((LAB/'home-brush.png').read_bytes()).decode()
+    theme=(LAB/'theme.css').read_text(encoding='utf8').replace('@BRUSH@',brush)
+    font=base64.b64encode((LAB/'menu.woff').read_bytes()).decode()
+    license=(LAB/'menu-font-license.txt').read_text(encoding='utf8')
+    return (f'/* {license} */\n'+"@font-face{font-family:'City Menu SC';font-weight:900;"
+            +"src:url(data:font/woff;base64,"+font+") format('woff');font-display:swap}\n"+theme)
+
+
+def with_lighting(doc):
+    doc=doc.replace('</style>',interface_style()+'\n</style>',1)
+    for key, ext in [('STYLE','css'),('JS','js')]:
+        doc=doc.replace('@LIGHTING_'+key+'@',(LAB/('lighting.'+ext)).read_text(encoding='utf8'))
+    return doc.replace('@RAIN_JS@',(LAB/'rain.js').read_text(encoding='utf8'))
+
+
 def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
     """Render directly from project inputs, keeping intermediate HTML in memory."""
     if code=='70620':
@@ -114,7 +131,9 @@ def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
     imports={'three':mod('build/three.module.js')}
     for key in ['controls/OrbitControls.js','loaders/GLTFLoader.js','utils/BufferGeometryUtils.js']:
         imports['three/addons/'+key]=mod('examples/jsm/'+key)
-    doc=read('figures.html' if code=='figures' else 'district.html')
+    doc=with_lighting(read('figures.html' if code=='figures' else 'district.html'))
+    if code=='figures':
+        doc=with_walker(doc)
     data=glb.read_bytes()
     # The layout editor still consumes unmodified GLBs and drags whole sets.
     assembly_view = code in ('70620','70657','71741','71799','71837')
@@ -147,7 +166,7 @@ def render_page(code, *, sets=SETS, actions_dir=DEST, stickers=None):
             bindings+=optional('html')
         if bindings:
             assembly_panel+='<template id="program-bindings">'+bindings+'</template>'
-        assembly_setup = ('installDocks({model,camera,controls,renderer,render,floor},'
+        assembly_setup = ('installDocks({model,camera,controls,renderer,render,floor,lighting},'
                           + json.dumps(config,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c') + ')')
     sticker_images,sticker_refs=assets(code) if stickers is None else stickers
     tokens=dict(TITLE=info['title'],CODE=code,ENGLISH=info['english'],

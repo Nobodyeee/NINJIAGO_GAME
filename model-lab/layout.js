@@ -1,4 +1,10 @@
 // Coordinates are integer studs at the upper-left corner in plan view.
+const boardSize={width:192,depth:128,step:16};
+function layoutExtent(items){
+ const rects=items.map(box);
+ const x=Math.min(...rects.map(p=>p.x)),z=Math.min(...rects.map(p=>p.z));
+ return {x,z,w:Math.max(...rects.map(p=>p.x+p.w))-x,d:Math.max(...rects.map(p=>p.z+p.d))-z};
+}
 const defaultLayout=[
  {"id":"70657","x":48,"z":0,"r":0},
  {"id":"71741","x":0,"z":0,"r":2},
@@ -24,8 +30,10 @@ function check(arr){
  if(new Set(arr.map(p=>p.id)).size!==arr.length)return '每套模型只放置一次。';
  for(const p of arr){
   if(!Object.hasOwn(catalog,p.id)||typeof p.id!=='string'||![0,1,2,3].includes(p.r)||
-    ![p.x,p.z].every(v=>Number.isSafeInteger(v)&&v%16===0&&Math.abs(v)<512))return '坐标、套装编号或方向不正确。';
+    ![p.x,p.z].every(v=>Number.isSafeInteger(v)&&v%boardSize.step===0&&Math.abs(v)<512))return '坐标、套装编号或方向不正确。';
  }
+ const span=layoutExtent(arr);
+ if(span.w>boardSize.width||span.d>boardSize.depth)return '布局超过 192 × 128 格底板，请换一条边或旋转套装。';
  const a=arr.map(box),visited=new Set([0]);
  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
   if(adjacent(a[i],a[j])<0)return '底板与'+catalog[a[j].id].name+'或'+catalog[a[i].id].name+'重叠，请换一条边。';

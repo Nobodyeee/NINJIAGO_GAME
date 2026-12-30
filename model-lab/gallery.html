@@ -3,48 +3,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>场景搭建 · 幻影忍者城市</title>
+<title>幻影忍者城市</title>
+<style id="interface-style">@INTERFACE_STYLE@</style>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#153e38;background:#f6f6ee;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1660px;margin:auto;padding:7vh 4vw}
-header{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid #becdc0;padding:0 0 3vh;margin-bottom:4vh;gap:12px}
-small{font:600 12px ui-monospace,monospace;letter-spacing:.1em;color:#196457}
-h1,h2{letter-spacing:-.04em;line-height:1.2;margin:10px 0 0}
-h1{font-size:clamp(34px,4vw,72px)}h2{font-size:clamp(22px,2vw,36px);margin:8px 0 10px}
-header p{margin:0 0 3px;color:#41615c}strong{font-weight:650}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.3vw,24px)}
-.card{display:block;background:white;overflow:hidden;border-radius:14px;text-decoration:none;color:inherit;border:1px solid #d1e0da;transition:transform .2s,box-shadow .2s}
-.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 12px 25px #1d4d4217}
-.card section{padding:clamp(12px,1.3vw,24px)}
-.pic{background:#e0ebe6;overflow:hidden}img{width:100%;height:auto;display:block}
-section div{font-size:clamp(12px,1vw,15px);color:#47615a;font-variant-numeric:tabular-nums}
-section p{font-size:12px;margin:12px 0 0;color:#1f6556}
-span{float:right;font-size:.75em;font-weight:400}
-footer{margin:3vh 0 0;font-size:13px;color:#536c65}
-#startup{position:fixed;inset:0;display:grid;place-items:center;color:#41615c}
-#stage{position:fixed;inset:0;background:#eef4ef}
-#stage a{position:absolute;top:0;left:0;color:#194f46;text-decoration:none;padding:10px 18px;font-size:14px;font-weight:600}
-#stage a:hover{text-decoration:underline}
-#stage.scene #back{display:none}#stage.scene iframe{margin:0;height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--cream);background:var(--grain),radial-gradient(ellipse at 68% 12%,#2d2220,#100e10 72%);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1660px;margin:auto;padding:clamp(32px,8vh,124px) 5vw 4vh}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{margin-bottom:clamp(28px,6vh,76px)}
+small{font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.105em;color:var(--brass)}
+h1,h2{line-height:1.2;margin:8px 0 0}
+h1{font-size:clamp(32px,3.5vw,62px)}h2{font-size:clamp(21px,1.9vw,34px)}
+.actions a{padding:12px 24px;white-space:nowrap;font-size:clamp(15px,1.2vw,19px)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.65vw,32px)}
+.card{display:block;min-width:0;text-decoration:none;color:inherit;transition:transform .2s}
+.card:is(:hover,:focus-visible){transform:translateY(-5px)}
+.pic{position:relative;background:linear-gradient(160deg,#fff9eb,#faebd9);clip-path:polygon(0 1.6%,100% 0,100% 98%,0 100%)}
+.pic img{width:100%;height:auto;display:block;mix-blend-mode:multiply;filter:sepia(.12) saturate(1.14)}
+.card section{position:relative;isolation:isolate;padding:clamp(12px,1.25vw,23px) 6% 7%;margin-top:-3%}
+.card section:before{content:"";position:absolute;inset:-1% -8% 0 -1%;z-index:-1;background:var(--grain),#171516;mask:var(--brush) left top/102% 300% no-repeat}
+.card:nth-child(even) section:before{mask-position:left bottom}
+.card:is(:hover,:focus-visible) section:before{background:var(--red)}
+.card:is(:hover,:focus-visible) small{color:var(--cream)}
+.card span{float:right;line-height:1.15;font-weight:500;font-size:.83em}
+footer{margin-top:4vh;color:var(--brass);font-size:14px;line-height:1.8}
+#startup{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:fixed;inset:0;background:var(--ink)}
+#stage #back{position:absolute;top:5px;left:clamp(14px,2.4vw,40px);padding:6px 20px 7px 14px;font-size:14px;line-height:20px;z-index:1}
+#stage.scene iframe{margin:0;height:100%}
 iframe{display:block;width:100%;height:calc(100% - 41px);margin-top:41px;border:0}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:5vh}header{display:block}header p{margin-top:14px;font-size:14px}}
-@media(max-width:630px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}main{padding:4vh 4vw}header{margin-bottom:20px}small{font-size:10px;letter-spacing:.04em}section div{font-size:11px}section p{margin:5px 0 0}h2{margin:4px 0 6px}.card section{padding:10px}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}main{padding-top:5vh}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}main{padding:4vh 4vw}header{align-items:start;flex-direction:column;margin-bottom:20px}small{font-size:10px;letter-spacing:.04em}.actions a{font-size:14px;padding:9px 15px}.actions{gap:8px}.card section{padding:10px}footer{font-size:12px}}
 @media(max-width:340px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.actions a{display:inline-block;background:#fff;color:#15584d;border-radius:10px;padding:11px 18px;text-decoration:none;font-weight:600;border:1px solid #b9cec6}
-.actions .assemble,.actions a:hover{background:#15584d;color:white;border-color:#15584d}
-.actions .assemble:hover{background:#0c4038}
-@media(max-width:1000px){.actions{margin-top:16px}}
-@media(max-width:630px){.actions a{font-size:13px;padding:9px 10px}.actions{gap:6px}}
 </style>
 <div id="startup" role="status">正在载入街景…</div>
 <main hidden>
-<header><div><small>NINJAGO CITY　 /　 01 — 05</small><h1>单套预览</h1></div><nav class="actions"><a class="assemble" href="#builder">返回场景搭建　→</a></nav></header>
+<header><div><small>NINJAGO CITY　 /　 01 — 05</small><h1>套装预览</h1></div><nav class="actions"><a class="assemble" href="#home">返回主页　→</a></nav></header>
 <div class="grid">@CARDS@</div>
 <footer>点击房间可单独拆装，点击或拖动机关可直接操作。也可以用「全部展开」和「全部复原」查看整套结构。</footer>
 </main>
-<div id="stage" hidden><a id="back" href="#sets">←　单套预览</a></div>
+<div id="stage" hidden></div>
 <script>
+const theme=document.querySelector('#interface-style').textContent;
 const library=@LIBRARY@;
 const pages=@PAGES@;
 const builder=@ASSEMBLY@;
@@ -54,27 +55,39 @@ window.districtBytes=code=>pages[code].match(/<script id="data"[^>]*>([A-Za-z0-9
 const stage=document.querySelector('#stage'),main=document.querySelector('main');
 function route(){
  const target=location.hash.slice(1);
- const code=target==='sets'||Object.hasOwn(pages,target)?target:'builder';
- stage.classList.toggle('scene',code==='builder');
- const back=document.querySelector('#back');
- back.href=code==='figures'?'#builder':'#sets';
- back.textContent=code==='figures'?'←　场景搭建':'←　单套预览';
+ const code=target==='sets'||target==='builder'||Object.hasOwn(pages,target)?target:'home';
+ const street=code==='home'||code==='builder',current=stage.querySelector('iframe');
+ stage.classList.toggle('scene',street);
+ if(street&&current?.dataset.scene&&current.contentWindow.setScenePage){
+  current.contentWindow.setScenePage(code==='home');current.title=document.title;return;
+ }
  const show=code!=='sets';
- stage.querySelector('iframe')?.remove();
+ stage.replaceChildren();
  main.hidden=show;stage.hidden=!show;
- if(!show){document.title='单套预览 · 幻影忍者城市';return}
+ if(!show){document.title='套装预览 · 幻影忍者城市';return}
  const frame=document.createElement('iframe');
- if(code==='builder'){
-  frame.title=document.title='场景搭建 · 幻影忍者城市';
-  frame.srcdoc=builder.replace('@LIB@',()=>library);
+ if(street){
+  frame.dataset.scene='true';
+  frame.title=document.title=code==='home'?'幻影忍者城市':'场景搭建 · 幻影忍者城市';
+  frame.srcdoc=builder.replace('@SHARED_THEME@',()=>theme).replace('@LANDING@',code==='home'?'data-home':'').replace('@LIB@',()=>library);
  }else{
-  frame.title=document.title=(code==='figures'?'人仔展示区':code)+' · 幻影忍者城市';
-  frame.srcdoc=pages[code].replace('@SHARED_IMPORTS@',()=>library);
+  const back=document.createElement('a');back.id='back';
+  back.href=code==='figures'?'#home':'#sets';
+  back.textContent=code==='figures'?'←　主页':'←　套装预览';
+  stage.append(back);
+  frame.title=document.title=(code==='figures'?'皮肤选择':code)+' · 幻影忍者城市';
+  frame.srcdoc=pages[code].replace('@SHARED_THEME@',()=>theme).replace('@SHARED_IMPORTS@',()=>library);
  }
  stage.append(frame)
 }
 document.querySelector('#startup').remove();
 window.addEventListener('hashchange',route);
+// The parent still has keyboard focus until the first click inside the viewer.
+window.addEventListener('keydown',e=>{
+ if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  stage.querySelector('iframe')?.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{code:e.code}));
+ }
+});
 route()
 </script>
 </html>

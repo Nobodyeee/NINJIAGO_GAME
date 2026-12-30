@@ -42,8 +42,7 @@ function refresh(){
  $('#selected').textContent=catalog[selected].name+'　'+(item?'朝向 '+item.r*90+'°':'待添加 · '+storedAngle*90+'°');
  $('#undo').disabled=!history.length;
  $('#remove').disabled=!item||layout.length<=1;
- const rects=layout.map(box);
- $('#sizes').textContent=Math.max(...rects.map(p=>p.x+p.w))+' × '+Math.max(...rects.map(p=>p.z+p.d))+' 格';
+ $('#sizes').textContent='底板 '+boardSize.width+' × '+boardSize.depth+' 格';
  $('#summary').textContent=layout.length+' 套 · '+layout.reduce((s,p)=>s+catalog[p.id].parts,0).toLocaleString('en-US')+' 个部件';
 }
 function select(id){
@@ -109,17 +108,19 @@ $('#file').onchange=async e=>{
   const data=JSON.parse(await file.text());
   if(data.version!==1||!Array.isArray(data.layout))throw Error();
   if(!ready||drag)return;
-  if(check(data.layout)){note('这份布局有重叠、断开或无效的坐标。','bad');return}
+  const problem=check(data.layout);
+  if(problem){note(problem,'bad');return}
   commit(data.layout);note('已导入布局');
  }catch{note('无法读取，请选择本页导出的布局文件。',true)}
 };
 
 const models=new Map(),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,1300);
-let renderer,controls,exploration;
+let renderer,controls,exploration,lighting,board;
 const meshBounds=new Map();
 const stickerImagesFor=id=>parent.districtStickerImages?.[id]||{};
 @STICKER_SURFACE@
 @MECHANISMS@
+@HOME_JS@
 async function load(id){
  const raw=atob(parent.districtBytes(id)),bytes=new Uint8Array(raw.length);
  for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
@@ -174,13 +175,15 @@ async function load(id){
   layer.batches.clear();
  }
  document.body.dataset.stickers=Number(document.body.dataset.stickers||0)+stickers;
+ lighting.prepare(obj);
  obj.name=id;obj.visible=false;models.set(id,obj);meshBounds.set(id,bounds);scene.add(obj);
 }
 function render(){
+ if(atHome){if(ready)renderer.render(scene,homeCamera);return}
  renderer.render(scene,camera);
  if(!preview)drawSelection();
 }
-function place(items,skip){
+function place(items,skip,dragImage=false){
  for(const o of models.values())o.visible=false;
  for(const item of items){
   if(item.id===skip)continue;
@@ -190,25 +193,37 @@ function place(items,skip){
   o.rotation.y=-item.r*Math.PI/2;
   o.updateMatrixWorld();
  }
+ board.place(items,skip,dragImage);
+ lighting.frame(streetBounds(),true,dragImage);
 }
-function fit(){
- if(!ready)return;
+function streetBounds(includeBoard=true){
  const bounds=new T.Box3();
+ if(includeBoard&&board.root.visible)bounds.union(board.bounds);
  for(const [id,o] of models)if(o.visible){
   if(spread){
    for(const layer of streets.get(id).levels)bounds.union(layer.box.clone().applyMatrix4(layer.node.matrixWorld));
   }else bounds.union(meshBounds.get(id).clone().applyMatrix4(o.matrixWorld));
  }
- const target=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
- const dir=new T.Vector3(.18,.54,1);
- dir.normalize();
- const right=new T.Vector3().crossVectors(camera.up,dir).normalize(),up=new T.Vector3().crossVectors(dir,right);
- const tangent=Math.tan(camera.fov*Math.PI/360);
- let distance=1;
- for(let i=0;i<8;i++){
-  const v=new T.Vector3((i&1?1:-1)*size.x/2,(i&2?1:-1)*size.y/2,(i&4?1:-1)*size.z/2);
-  distance=Math.max(distance,v.dot(dir)+Math.max(Math.abs(v.dot(right))/(camera.aspect*(innerWidth<640?.88:.80)),Math.abs(v.dot(up))*.99/(canvas.clientHeight<440?.64:.79))/tangent);
+ return bounds;
+}
+function fit(){
+ if(!ready)return;
+ // Fit the thin board and buildings separately so empty water corners
+ // are not treated as towers as tall as the highest roof.
+ const buildings=streetBounds(false),target=board.bounds.getCenter(V());
+ const dir=V(.18,.54,1).normalize(),right=V().crossVectors(camera.up,dir).normalize();
+ const up=V().crossVectors(dir,right),tan=Math.tan(camera.fov*Math.PI/360);
+ const dx=tan*camera.aspect*.91,dy=tan*(canvas.clientHeight<440?.71:.84);
+ let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,near=0;
+ const v=V();
+ for(const {min,max} of [board.bounds,buildings])for(let i=0;i<8;i++){
+  v.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).sub(target);
+  const x=v.dot(right),y=v.dot(up),z=v.dot(dir);
+  l=Math.min(l,x-z*dx);r=Math.max(r,x+z*dx);
+  b=Math.min(b,y-z*dy);t=Math.max(t,y+z*dy);near=Math.max(near,z+1);
  }
+ const distance=Math.max(near,(r-l)/(2*dx),(t-b)/(2*dy));
+ target.addScaledVector(right,(r+l)*.5).addScaledVector(up,(t+b)*.5-distance*tan*.045);
  controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance);
  if(!controls.update())render();
 }
@@ -233,7 +248,7 @@ function pick(e){
  return result;
 }
 function start(e,fromTray){
- if(preview||exploration?.active||exploration?.picking||!ready||!e.isPrimary||e.button!==0||drag)return;
+ if(atHome||preview||exploration?.active||exploration?.picking||!ready||!e.isPrimary||e.button!==0||drag)return;
  const id=fromTray?e.currentTarget.dataset.id:pick(e);
  if(!id)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -269,7 +284,7 @@ function beginMove(d){
   const focus=controls.target.clone();
   d.sample={...d.part,x:focus.x/unit-box(d.part).w/2,z:focus.z/unit-box(d.part).d/2};
  }else d.sample=d.cur;
- place([d.sample]);
+ place([d.sample],null,true);
  renderer.render(scene,camera);
  floating.width=canvas.width;floating.height=canvas.height;
  floating.getContext('2d').drawImage(canvas,0,0);
@@ -354,7 +369,7 @@ window.addEventListener('pointercancel',e=>finish(e,true),true);
 window.addEventListener('lostpointercapture',e=>finish(e,true),true);
 window.addEventListener('blur',()=>finish(null,true));
 window.addEventListener('keydown',e=>{
- if(preview||exploration?.active||exploration?.picking)return;
+ if(atHome||preview||exploration?.active||exploration?.picking)return;
  if(e.key==='Escape'){finish(null,true);return}
  if(!ready||e.repeat||drag)return;
  if(e.key.toLowerCase()==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
@@ -369,14 +384,16 @@ async function boot(){
  controls.mouseButtons.LEFT=null;
  controls.mouseButtons.MIDDLE=T.MOUSE.ROTATE;
  controls.maxPolarAngle=Math.PI*.475;controls.minDistance=1;controls.maxDistance=900;
- const sun=new T.DirectionalLight(0xfff1d8,2.18),fill=new T.DirectionalLight(0xc5e1ff,1.18);
- sun.position.set(8,20,12);fill.position.set(-8,9,-8);
- scene.add(sun,fill,new T.HemisphereLight(0xf4faff,0xf1ded5,1.76));
+ lighting=installDaylight({scene,renderer,render,wide:true,showWeatherControl:atHome});
+ controls.enabled=!atHome;initHomeMenu();
+ const outfit=loadPlayerSkin().then(skin=>{skinIcon(skin);return skin});
+ board=makeWaterBoard(scene,unit,lighting);
  for(const id of ids){
   $('#loading').textContent='正在载入'+catalog[id].name+'　'+(models.size+1)+' / 5';
   await load(id);
  }
- exploration=installExploration({scene,camera,controls,renderer,render,unit,
+ const skin=await outfit;
+ exploration=installExploration({scene,camera,controls,renderer,render,skin,unit,onExit:leaveGame,
   districts:()=>[byId(selected),...layout.filter(p=>p.id!==selected)].filter(Boolean).map(p=>[p.id,models.get(p.id)]),
   assembly:previewControls(resize)});
  let hadWalker=false;
@@ -385,15 +402,18 @@ async function boot(){
   if(!w||!h)return;
   if(drag)finish(null,true);
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  if(exploration.active)exploration.resize();
+  if(atHome){if(ready)drawHome(0)}
+  else if(exploration.active)exploration.resize();
   else if(hadWalker)render();
   else if(ready)fit();
   hadWalker=exploration.active;
  }
  controls.addEventListener('change',render);
  new ResizeObserver(resize).observe($('main'));
- resize();ready=true;place(layout);refresh();fit();note(help);
- window.__builderDebug={streets,camera,controls,propHit};
+ resize();ready=true;place(layout);refresh();
+ if(atHome)frameHome();else fit();
+ $('#play').disabled=false;note(help);
+ window.__builderDebug={streets,camera,controls,propHit,board,homeCamera};
  $('#loading').textContent='';document.body.dataset.loaded='full';
 }
 boot().catch(e=>{console.error(e);$('#loading').textContent='拼接视图加载失败，请在支持 WebGL 2 的浏览器中打开。'});

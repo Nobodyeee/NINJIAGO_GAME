@@ -1,0 +1,108 @@
+/* The same assets are embedded once in the offline gallery and reused by each view. */
+:root{
+ --brush:url(data:image/png;base64,@BRUSH@);
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 1 1 0 -1 1 1 1 0 -1 1 1 1 0 -1 0 0 0 0 .105'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+ --ink:#171517;--cream:#fff1d9;--brass:#e2cdb0;
+ --vermilion:linear-gradient(95deg,#c61106,#b10e05 62%,#940c05);
+ --red:var(--grain),var(--vermilion);
+ --soot:linear-gradient(105deg,#201e1e,#141315 77%);
+ --plate:var(--grain),var(--soot);
+ --title-font:'City Menu SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+}
+body>header,body>footer:not(#gestures){background:var(--ink);color:var(--cream);border:0}
+body>header .links{margin-right:auto}
+body>header :is(small,#current,#summary,#sizes),body>footer :is(small,#hint,#help){color:var(--brass)}
+body>header #sizes{border-color:#776758}
+body>header #current{background:none;border:0;padding:0;letter-spacing:.02em;font-size:12px}
+body>header #current:hover{color:var(--cream)}
+h1,h2,#set-badge b,#info,#selected,.tile b,#caption,#collision-info b{
+ font-family:var(--title-font);font-weight:900;letter-spacing:.05em;
+}
+/* Short, dry red marks under page headings. */
+h1,dialog h2{position:relative;isolation:isolate;width:max-content}
+h1:before,dialog h2:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:75% -33% -7% -4%;
+ background:var(--red);mask:var(--brush) left top/100% 300% no-repeat;transform:rotate(-1.5deg);
+}
+/* Keep masks on backing layers. Click targets and type never fade with the ink. */
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:not(#current),header a,#stage #back,body #daylight{
+ --wash:var(--soot);isolation:isolate;color:var(--cream);border:0;border-radius:0;background:none;box-shadow:none;
+ text-decoration:none;text-shadow:0 1px 3px #0d080898;letter-spacing:.055em;font-family:var(--title-font);font-weight:900;
+}
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:not(#current),header a{position:relative;white-space:nowrap}
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:not(#current):before,header a:before,#stage #back:before,body #daylight:before{
+ content:"";pointer-events:none;position:absolute;z-index:-1;inset:-7% -11% -7% -3%;
+ background:var(--grain),var(--wash);mask:var(--brush) left top/108% 300% no-repeat;
+ transition:filter .16s,transform .16s;transform-origin:left center;
+}
+:is(header,footer,#explore-ui,#dock-panel) button:nth-child(even):before,header a:nth-child(even):before{mask-position:left bottom}
+:is(header,footer,#explore-ui,#dock-panel) button:nth-child(3n):before{mask-position:left center}
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:is(#preview,#apply,#explore-enter,#explore-exit,#dock-open,[aria-pressed=true]):enabled,
+#dock-open:disabled + #dock-reset:enabled,header a.assemble,body[data-picking-start] #explore-pick,dialog button:not(#current){--wash:var(--vermilion)}
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:enabled:is(:hover,:focus-visible),header a:is(:hover,:focus-visible),#stage #back:is(:hover,:focus-visible),#daylight:is(:hover,:focus-within){color:#fff9ec}
+:where(header,footer,dialog,#explore-ui,#dock-panel) button:enabled:is(:hover,:focus-visible):before,header a:is(:hover,:focus-visible):before,#stage #back:is(:hover,:focus-visible):before,#daylight:is(:hover,:focus-within):before{filter:brightness(1.45);transform:scaleX(1.04)}
+:is(button,a,summary):focus-visible,body #daylight:focus-within{outline:2px solid #f1be79;outline-offset:1px}
+body>header nav.links a{padding-inline:14px}
+body>footer #rack .tile:before{inset:-6% -6% -6% -2%}
+.tile img{filter:sepia(.24);border-radius:0;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+body>footer #rack .tile small{color:inherit;font-family:system-ui,'Microsoft YaHei',sans-serif;letter-spacing:0}
+body.removable>footer #drop{position:relative;isolation:isolate;font-family:var(--title-font);font-weight:900}
+body.removable>footer #drop:before{content:"";position:absolute;inset:-8% -9% -8% -4%;z-index:-1;background:var(--red);mask:var(--brush) left center/112% 300% no-repeat}
+body.removable>footer.over #drop:before{filter:brightness(1.4)}
+/* Labels over the world have a dark center for legibility during camera movement. */
+body :is(#set-badge,#gestures,#dock-label,#prop-label,#msg,#status,#loading,#caption,#explore-help,#explore-status,#collision-info){
+ --wash:var(--soot);isolation:isolate;color:var(--cream);background:none;border:0;border-radius:0;box-shadow:none;
+ font-weight:550;letter-spacing:.025em;text-shadow:0 1px 2px #0d080899;
+}
+body :is(#set-badge,#gestures,#dock-label,#prop-label,#msg,#status,#loading,#caption,#explore-help,#explore-status,#collision-info):not(:empty):before{
+ content:"";pointer-events:none;position:absolute;inset:-9% -6% -9% -2%;z-index:-1;
+ background:var(--grain),var(--wash);mask:var(--brush) left bottom/118% 300% no-repeat;
+}
+/* Extend the pigment behind long hints, then feather only the last few pixels. */
+body :is(#gestures,#explore-help,#status,#explore-status,#collision-info,#prop-label,#dock-label,#caption):not(:empty):before{
+ right:clamp(-56px,-8%,-14px);
+ mask:var(--brush) left bottom/146% 300% no-repeat,linear-gradient(to left,transparent,#000 clamp(15px,9%,64px));
+ mask-composite:intersect;
+}
+body #status.bad{--wash:var(--vermilion)}
+body #status.ok{--wash:linear-gradient(95deg,#5d291d,#3c231f)}
+body #gestures b,body #explore-help b,body #set-badge div,body #set-badge strong,body #collision-info b{color:var(--brass)}
+body #set-badge{padding:9px 24px 10px 14px}
+body #set-badge b{font-size:19px}
+body #set-badge div{font:700 11px/1.15 system-ui,sans-serif;letter-spacing:.085em}
+body #set-badge strong{color:#ffb091}
+body #set-badge:not(:empty):before{right:-18%;mask-size:106% 300%}
+body #dock-panel{top:78px}
+body #dock-panel,body #explore-ui{padding:0;gap:9px;background:none;border:0;border-radius:0;box-shadow:none}
+body #explore-ui button,body #dock-panel button{padding:10px 15px;font-size:14px}
+body #daylight select{color-scheme:dark;font-family:var(--title-font);font-weight:900;letter-spacing:.065em}
+body #daylight option{background:#201e20;color:var(--cream)}
+body #caption{padding:7px 14px;font-weight:900}
+body #step #apply:disabled{--wash:var(--soot);color:var(--brass)}
+body #info{color:var(--cream);font-weight:900}
+body #step #return{font-weight:900}
+dialog{color:var(--cream);background:var(--plate);line-height:1.75;box-shadow:0 18px 80px #0d080890}
+dialog::backdrop{background:#100c0ec7}
+dialog h2{color:var(--cream);margin:0 0 1em;line-height:1.25}
+dialog summary{color:var(--brass);cursor:pointer}
+body #collision-info{top:91px}
+@media(max-width:960px){body>header .links{margin-left:auto;margin-right:0}}
+@media(max-width:640px){
+ body #set-badge{padding:6px 10px}body #set-badge b{font-size:15px}body #collision-info{top:116px}
+ body #explore-ui,body #dock-panel{gap:5px}body #explore-ui button,body #dock-panel button{padding:8px 9px;font-size:12px}
+ body #dock-panel{top:63px}body>header nav.links a{padding-inline:8px}
+}
+@media(max-width:440px){body #set-badge{padding:5px 7px}body #set-badge b{font-size:14px}body #explore-ui{gap:3px}
+ body:not([data-exploring]) #set-badge{max-width:calc(100vw - 184px)}
+ body:not([data-exploring]) #set-badge div{font-size:8px;letter-spacing:0;gap:3px}
+ body #explore-ui button,body #dock-panel button{letter-spacing:.015em}
+}
+@media(max-width:360px){
+ body #explore-ui button,body #dock-panel button{font-size:11px;padding-inline:5px}
+ body:not([data-exploring]) #set-badge{max-width:calc(100vw - 145px)}
+}
+@media(pointer:coarse){
+ body #explore-touch :is(button,#explore-stick){background:var(--plate);color:var(--cream);border-color:#d7b48e82;font-family:var(--title-font);font-weight:900}
+ body #explore-stick i{background:var(--red)}
+}
+@media(prefers-reduced-motion:reduce){body :is(button,a,label):before{transition:none}}

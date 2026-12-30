@@ -54,7 +54,7 @@ function prepareStreet(id,model,parts){
   moving.set(key,p);mobileParts.add(p);
  }
  player=installMechanisms({...context,parts:moving,billboard:spec.billboard,programs,ride,hoverOnly:true,
-  updateCable(){crane?.();ride?.visibility();programs?.visibility()}});
+  updateCable(){crane?.();ride?.visibility();programs?.visibility();lighting.invalidate()}});
  ride?.bindPlayer(player);
  const groups=player.setGroups(spec.groups);
  player.pose();
@@ -155,6 +155,7 @@ function applySpread(value){
   for(const layer of levels)layer.node.position.y=layer.rise*value;
   model.updateMatrixWorld(true);
  }
+ lighting.frame(streetBounds(),value===0||value===1);
 }
 function updateSplitButton(open){
  const button=$('#split');
@@ -189,6 +190,7 @@ function setPreview(on){
  if(!on){reassemble();$('#dock-reset').click()}
  preview=on;
  document.body.toggleAttribute('data-preview',on);
+ lighting.setWeatherControlVisible(on);
  $('h1').textContent=on?'场景预览':'场景搭建';
  parent.document.title=$('h1').textContent+' · 幻影忍者城市';
  canvas.setAttribute('aria-label',on?'点击或拖动机关，按住滚轮拖动旋转视角':'拖动建筑拼接，按住滚轮拖动旋转视角');
@@ -223,7 +225,7 @@ function previewControls(resize){
  canvas.addEventListener('dblclick',e=>{if(preview&&e.button===0)panorama()});
  controls.addEventListener('start',clearHighlight);
  window.addEventListener('blur',endGesture);
- return {ready:()=>ready&&preview&&!drag&&!pressed&&!unfolding,panorama,resize,clearHighlight,endGesture,aimAt,pointerDown,pointerMove,pointerUp,
+ return {water:board.water,ready:()=>ready&&preview&&!drag&&!pressed&&!unfolding,panorama,resize,clearHighlight,endGesture,aimAt,pointerDown,pointerMove,pointerUp,
   get dragging(){return !!pressed?.dragging},movable:p=>mobileParts.has(p),
   tap(e){const hit=propHit(e);if(hit)hit.street.player.play(hit.group,hit.part)},
   setExploring(){endGesture()}};

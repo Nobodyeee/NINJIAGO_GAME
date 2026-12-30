@@ -1,116 +1,20 @@
-// Everything below the viewer boundary is measured in studs. Keep the original
-// limb origins from the imported figure, independently of the street geometry.
-function makeWalker(unit){
- const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[];
- root.name='street-walker';root.scale.setScalar(unit);root.add(body);
- head.name='walker-head';body.add(head);
- const paint=new Map(),headPaint=new Map(),armPaint=new Map();
- function material(color,palette=paint){
-  if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({color,roughness:.54,flatShading:true,side:T.DoubleSide}));
-  return palette.get(color);
- }
- function fade(palette,alpha){
-  for(const m of palette.values()){
-   if(m.opacity===alpha)continue;
-   m.visible=alpha>0;
-   m.opacity=alpha;
-   if(m.transparent!==(alpha<1)){m.transparent=alpha<1;m.needsUpdate=true}
-  }
- }
- const colors={973:0xd04b21,3818:0xe86322,3819:0xe86322,3820:0xffc225,
-  '3815b':0x13293b,'3816c':0x204562,'3817c':0x204562,'3626c':0xffc225,20597:0x39231e};
- const pieces=@PLAYER_DATA@;
- for(const [part,pivot,vertices,indices] of pieces){
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geo.setIndex(indices);
-  const isHead=part==='3626c'||part==='20597';
-  const isArm=part==='3818'||part==='3819'||part==='3820';
-  const mesh=new T.Mesh(geo,material(colors[part],isHead?headPaint:isArm?armPaint:paint));
-  mesh.name=part;
-  let joint=isHead?head:body;
-  if(part==='3818'||part==='3819'||part==='3816c'||part==='3817c'){
-   joint=new T.Group();joint.position.fromArray(pivot);body.add(joint);
-   if(part.endsWith('c'))legs[part==='3816c'?0:1]=joint;
-   else arms[pivot[0]<0?0:1]=joint;
-  }else if(part==='3820')joint=arms[pivot[0]<0?0:1];
-  mesh.position.copy(joint.position).negate();
-  joint.add(mesh);
- }
- // Small pack and a two-colour clasp keep the back readable at street scale.
- function patch(w,h,d,x,y,z,color){
-  const p=new T.Mesh(new T.BoxGeometry(w,h,d),material(color,headPaint));
-  p.position.set(x,y,z);head.add(p);
- }
- patch(1.24,1.16,.44,0,2.83,-.71,0x134b4a);
- patch(1.29,.43,.52,0,3.17,-.73,0x17716a);
- patch(.25,.36,.07,0,2.99,-1,0xfabd49);
- for(const x of [-.22,.22]){
-  const eye=new T.Mesh(new T.SphereGeometry(.061,10,7),material(0x291c18,headPaint));
-  eye.position.set(x,4.23,.605);head.add(eye);
- }
- const shade=document.createElement('canvas');shade.width=shade.height=64;
- const ctx=shade.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);
- gradient.addColorStop(0,'#0f1b1fe0');gradient.addColorStop(.54,'#0f1b1f8a');gradient.addColorStop(1,'#0f1b1f00');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
- const shadow=new T.Mesh(new T.PlaneGeometry(3.5,2.6),new T.MeshBasicMaterial({
-  map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
- shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;root.add(shadow);
- return {root,pose(stride,air,close,pitch,aspect,distance,faceOffset,duck,hand){
-  // The eyes and hair must clear the lens before it passes through the head.
-  // The hands use their own yellow material so they stay visible.
-  const smooth=T.MathUtils.smoothstep;
-  const headAlpha=smooth(distance,2.2,4.7);
-  head.visible=headAlpha>0;
-  fade(headPaint,headAlpha);
-  // The collar has a stud which reaches eye height. Restore the chest
-  // only once the camera has cleared its front edge. Arms stay in motion.
-  fade(paint,Math.max(smooth(distance,1.55,3.8),smooth(faceOffset,.32,.5)));
-  fade(armPaint,Math.max(smooth(distance,1.3,2.8),1-smooth(distance,.05,.85)));
-  // Keep both legs rigid and hinge at the original hip pins. Move the
-  // waist back under the leaning torso while the legs fold forwards.
-  const lean=.3*duck,fold=1.53*duck,swing=stride*(1-.82*duck);
-  legs[0].rotation.x=-fold-lean+swing;legs[1].rotation.x=-fold-lean-swing;
-  body.rotation.x=lean;
-  body.position.set(0,1.4*(Math.cos(fold)-Math.cos(lean))+.4375*Math.sin(fold)+.12*Math.abs(swing),
-   -1.4*Math.sin(lean)-.65*duck);
-  // Raise the same hinged arms into the lower field of view. Lower them
-  // again when looking down to leave the torso and the walking legs clear.
-  const down=smooth(-pitch,.08,1.2);
-  const lift=close*(1-down);
-  const narrow=1-smooth(aspect,.55,1.3);
-  const angle=T.MathUtils.lerp(air?-.4:.48,(air?-.55:-.398)+down-.1*narrow*(1-down),close);
-  for(let i=0;i<2;i++){
-   const side=i===0?1:-1;
-   arms[i].rotation.set(angle-lean-side*swing*(.85-.51*lift)-duck*.21*(1-close),
-    side*lift*T.MathUtils.clamp(.76-.35*aspect,-.06,.58),0,'YXZ');
-  }
-  if(hand>0){
-   // The right arm is on negative local X. Lift, tap, lift off, relax.
-   const arm=arms[0].rotation;
-   const weight=smooth(hand,0,.14)*(1-smooth(hand,.42,.59));
-   const press=smooth(hand,.14,.30)*(1-smooth(hand,.30,.42));
-   arm.x=T.MathUtils.lerp(arm.x,T.MathUtils.lerp(-1.24+.22*close,-.10-.41*close,press)-lean,weight);
-   arm.y=T.MathUtils.lerp(arm.y,.35+.29*close+.12*narrow,weight);
-  }
-  shadow.visible=!air;
- }};
-}
+@WALKER_JS@
 
 // Nearby bricks only. The builder has instanced batches, while the individual
 // pages have movable meshes. Both use the same world-space collision grid.
 function surveyStreet(districts,unit,assembly){
- const grid=new Map(),dynamic=[],boards=[],all=[],surfaces=new Map();
+ const grid=new Map(),dynamic=[],boards=[],all=[],surfaces=new Map(),proxies=new Map();
  const cell=x=>Math.floor(x/4),key=(x,z)=>x*10000+z;
  const matrix=new T.Matrix4(),local=new T.Matrix4();
  const bounds=new T.Box3();
- function add(geometry,world,part,mesh){
+ function add(geometry,world,part,mesh,code,ref){
   const source=geometry.boundingBox;
   const box=source.clone().applyMatrix4(world);
   box.min.divideScalar(unit);box.max.divideScalar(unit);
-  if(part==='3811'||part==='3857')boards.push(box);
+  const board=part==='3811'||part==='3857'||part==='water';
+  if(board)boards.push(box);
   bounds.union(box);
-  const shape={box,geometry,world:mesh?mesh.matrixWorld:world.clone()};
+  const shape={box,geometry,code,ref,part,world:mesh?mesh.matrixWorld:world.clone()};
   all.push(shape);
   if(mesh&&assembly.movable(mesh)){
    surfaces.set(box,shape);
@@ -125,7 +29,7 @@ function surveyStreet(districts,unit,assembly){
     const tread=new T.Box3(V(-2,top-1.4,k===5?-4:2-k),V(2,top,3-k));
     tread.min.multiplyScalar(unit);tread.max.multiplyScalar(unit);
     tread.applyMatrix4(world);tread.min.divideScalar(unit);tread.max.divideScalar(unit);
-    index(tread);
+    index(tread);proxies.set(tread,shape);
    }
   }else if(part==='60596'&&box.max.y-box.min.y>5){
    // Leave the centre of a door frame open even after the door has moved.
@@ -134,11 +38,11 @@ function surveyStreet(districts,unit,assembly){
     ['y','min','max',.45],['y','max','min',.57]]){
     const strip=box.clone();
     strip[opposite][a]=box[edge][a]+(edge==='min'?1:-1)*thickness;
-    index(strip);
+    index(strip);proxies.set(strip,shape);
    }
   }else{
    index(box);
-   if(part!=='3811'&&part!=='3857')surfaces.set(box,shape);
+   if(!board)surfaces.set(box,shape);else proxies.set(box,shape);
   }
  }
  function index(b){
@@ -147,17 +51,24 @@ function surveyStreet(districts,unit,assembly){
    grid.get(k).push(b);
   }
  }
- for(const [,root] of districts){
+ for(const [code,root] of districts){
   root.updateMatrixWorld(true);
   root.traverseVisible(o=>{
    if(!o.isMesh||o.userData.stickerPlane)return;
    if(o.isInstancedMesh){
     for(let i=0;i<o.count;i++){
      o.getMatrixAt(i,local);
-     add(o.geometry,matrix.multiplyMatrices(o.matrixWorld,local),String(o.userData.parts[i].part),null);
+     add(o.geometry,matrix.multiplyMatrices(o.matrixWorld,local),String(o.userData.parts[i].part),null,code,o.userData.parts[i].ref);
     }
-   }else if(o.userData.part!=null)add(o.geometry,o.matrixWorld,String(o.userData.part),o);
+   }else if(o.userData.part!=null)add(o.geometry,o.matrixWorld,String(o.userData.part),o,code,o.userData.ref);
   });
+ }
+ // Treat a water tile as one walkable surface. Its submerged plate and
+ // studs need no extra collision or picking entries.
+ const water=assembly?.water;
+ if(water)for(let i=0;i<water.count;i++){
+  water.getMatrixAt(i,local);
+  add(water.geometry,matrix.multiplyMatrices(water.matrixWorld,local),'water',null);
  }
  function sync(){
   let changed=false;
@@ -237,15 +148,84 @@ function surveyStreet(districts,unit,assembly){
   probe.material.dispose();
   return best?.point.divideScalar(unit);
  }
- return {nearby,onBoard,bounds,cameraRoom,sync,pick,touches};
+ const source=box=>surfaces.get(box)||proxies.get(box);
+ return {nearby,onBoard,bounds,cameraRoom,sync,pick,touches,source};
 }
-function installExploration({scene,camera,controls,renderer,render,unit,districts,assembly,
+// Diagnostic only. The attempted move supplies the actual rejecting part, so
+// a camera obstruction or a neighbouring display mesh cannot be mistaken for it.
+function collisionView(scene,unit,radius,step){
+ const panel=$('#collision-info'),hit=$('#collision-hit'),size=$('#collision-size');
+ const layer=new T.Group(),body=new T.Box3Helper(new T.Box3(),0x30edff);
+ layer.name='collision-view';layer.scale.setScalar(unit);
+ const ring=new T.Mesh(new T.RingGeometry(radius-.025,radius,48),new T.MeshBasicMaterial({color:0x30edff,side:T.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;
+ const blocker=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xff3818,opacity:.45,side:T.DoubleSide}));
+ const cube=blocker.geometry;
+ blocker.matrixAutoUpdate=false;blocker.visible=false;
+ for(const m of [body,ring,blocker]){
+  Object.assign(m.material,{depthTest:false,depthWrite:false,transparent:true});
+  m.renderOrder=m===blocker?100:101;layer.add(m);
+ }
+ const contact=V(),width=(2*radius).toFixed(2);
+ let reason='',part=null,box=null;
+ function clear(){blocker.visible=false;hit.textContent='';box=part=null;reason=''}
+ return {
+  show(){panel.hidden=false;scene.add(layer)},
+  hide(){panel.hidden=true;clear();layer.removeFromParent();blocker.geometry=cube},
+  clear,
+  reject(feet,b,source,why){
+   const changed=b!==box||reason!==why;
+   contact.copy(feet);box=b;part=source;reason=why;
+   return changed;
+  },
+  draw(feet,height,flying,close){
+   if(reason&&((flying&&reason!=='无法落地')||contact.distanceToSquared(feet)>1))clear();
+   const text=`宽 ${width} × 深 ${width} × 高 ${height.toFixed(2)} 格`;
+   if(size.textContent!==text)size.textContent=text;
+   const label=flying?'飞行中 · 暂停步行碰撞':`初筛半径 ${radius} 格 · 跨步上限 ${step} 格`;
+   if($('#collision-step').textContent!==label)$('#collision-step').textContent=label;
+   // Both tests are world-aligned. Do not rotate the box with the avatar.
+   body.visible=ring.visible=!flying&&close<.96;
+   body.box.min.set(feet.x-radius,feet.y,feet.z-radius);
+   body.box.max.set(feet.x+radius,feet.y+height,feet.z+radius);
+   ring.position.copy(feet);
+   blocker.visible=!!box;
+   if(box){
+    if(part.box===box){
+     blocker.geometry=part.geometry;
+     blocker.matrix.makeScale(1/unit,1/unit,1/unit).multiply(part.world);
+    }else{
+     // A staircase tread or a frame strip has its own collision surface.
+     blocker.geometry=cube;box.getCenter(blocker.position);box.getSize(blocker.scale);blocker.updateMatrix();
+    }
+    blocker.matrixWorldNeedsUpdate=true;
+   }
+   const desc=part?.code?` · ${part.code} #${part.ref}（${part.part}）`:part?' · 水面':'';
+   const dims=box?`\n${part.box===box?'零件包围盒':'分段碰撞盒'} ${(box.max.x-box.min.x).toFixed(2)} × ${(box.max.z-box.min.z).toFixed(2)} × ${(box.max.y-box.min.y).toFixed(2)} 格`:'';
+   const message=reason?'最近受阻 · '+reason+desc+dims:'';
+   if(hit.textContent!==message)hit.textContent=message;
+  }
+ };
+}
+function installExploration({scene,camera,controls,renderer,render,skin,unit,districts,assembly,onExit,
  ready=assembly?.ready,panorama=assembly?.panorama}){
  const canvas=renderer.domElement,status=$('#explore-status');
  const enter=$('#explore-enter'),pick=$('#explore-pick'),view=$('#explore-view'),fly=$('#explore-fly');
  const keys=new Set(),feet=V(),heading=V(),back=V(),eye=V(),right=V(),forward=V();
  const stick=new T.Vector2(),pad=$('#explore-stick'),up=$('#explore-up'),down=$('#explore-down');
- const eyeHeight=4.2,standing=5.1,radius=.55,step=1.41,gravity=32;
+ // The bare 3626c head ends five studs above the soles, independent of headgear.
+ const eyeHeight=4.2,standing=5.0,radius=.55,step=1.41,gravity=32;
+ let diagnostic=null,showCollision=false;
+ function toggleCollision(){
+  showCollision=!showCollision;
+  diagnostic??=collisionView(scene,unit,radius,step);
+  if(showCollision)diagnostic.show();else diagnostic.hide();
+  dirty=true;
+ }
+ function reject(box,why){
+  if(showCollision&&diagnostic.reject(feet,box,street.source(box),why))dirty=true;
+  return false;
+ }
  const crouch=$('#explore-crouch');
  let height=standing,lowered=false,bend=0,duck=0,hand=0,pressId=null;
  const clamp=T.MathUtils.clamp;
@@ -340,9 +320,11 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   // The flat surface is typically 0.2 stud below the tops of the studs.
   return street.touches(b,x,z,radius,b.max.y-.23,b.max.y+.01);
  }
- function clear(x,y,z,h=height){
-  return !street.nearby(x,z,radius).some(b=>b.min.y<y+h-.01&&b.max.y>y+.025&&
+ function clear(x,y,z,h=height,reason=''){
+  const obstacle=street.nearby(x,z,radius).find(b=>b.min.y<y+h-.01&&b.max.y>y+.025&&
    street.touches(b,x,z,radius,y+.025,y+h-.01));
+  if(obstacle&&reason)reject(obstacle,reason);
+  return !obstacle;
  }
  function landing(point,range){
   // Search a small ring around the click, not a roof several storeys higher.
@@ -428,6 +410,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   camera.position.copy(eye).addScaledVector(back,pull).addScaledVector(forward,face).multiplyScalar(unit);
   camera.lookAt(eye.copy(camera.position).add(heading));
   camera.updateMatrixWorld();
+  if(showCollision)diagnostic.draw(feet,height,flying,close);
   render();dirty=viewProgress!==target;
   if(locked())assembly?.aimAt(aimPoint());
  }
@@ -436,6 +419,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   camera.updateProjectionMatrix();project(0,snap);
  }
  function reset(){
+  diagnostic?.clear();
   tight=false;viewProgress=first?1:0;
   feet.copy(home.spot);eyeBase=feet.y;yaw=home.yaw;pitch=0;boom=10;
   flying=false;grounded=true;vertical=stride=phase=0;
@@ -459,7 +443,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   saved={eye:camera.position.clone(),q:camera.quaternion.clone(),target:controls.target.clone(),
    enabled:controls.enabled,near:camera.near,fov:camera.fov,view:camera.view&&{...camera.view}};
   controls.enabled=false;
-  if(!walker)walker=makeWalker(unit);
+  if(!walker)walker=makeWalker(unit,skin);
   scene.add(walker.root);
   canvas.focus({preventScroll:true});
   const touch=input?.pointerType==='touch'||(!input?.pointerType&&matchMedia('(pointer:coarse)').matches);
@@ -471,6 +455,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  function exit(){
   if(!active)return;
   cancelAnimationFrame(raf);raf=0;release();unlock();note('');
+  if(showCollision)toggleCollision();
   active=false;street=null;walker.root.removeFromParent();
   delete document.body.dataset.exploring;delete document.body.dataset.travel;
   assembly?.setExploring(false);
@@ -479,12 +464,13 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   camera.fov=saved.fov;camera.near=saved.near;camera.view=saved.view;
   camera.updateProjectionMatrix();
   if(assembly)assembly.resize();else render();
+  onExit?.();
  }
  function switchView(){
   first=!first;refresh();
  }
  function toggleFly(){
-  if(flying&&!clear(feet.x,feet.y,feet.z,standing)){
+  if(flying&&!clear(feet.x,feet.y,feet.z,standing,'无法落地')){
    note('这里空间不足，请先飞到空旷处。');return;
   }
   if(flying&&!street.onBoard(feet.x,feet.z)){
@@ -495,7 +481,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  }
  function toggleCrouch(){
   if(flying)return;
-  if(lowered&&!clear(feet.x,feet.y,feet.z,standing)){
+  if(lowered&&!clear(feet.x,feet.y,feet.z,standing,'站立空间不足')){
    note('上方空间不足，移到开阔处再站起。');return;
   }
   lowered=!lowered;refresh();
@@ -520,20 +506,22 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  function jump(){
   if(!flying&&grounded){grounded=false;vertical=12.8;dirty=true}
  }
- function advance(dx,dz){
+ function advance(dx,dz,trace=false){
   const x=feet.x+dx,z=feet.z+dz,y=feet.y;
-  if(!street.onBoard(x,z))return false;
+  if(!street.onBoard(x,z))return trace?reject(null,'底板边界'):false;
   let next=y;
   for(const b of street.nearby(x,z,radius)){
    if(b.max.y<=y+.025||b.min.y>=y+height-.01)continue;
    if(grounded&&b.max.y<=y+step&&supports(b,x,z))next=Math.max(next,b.max.y);
-   else if(street.touches(b,x,z,radius,y+.025,y+height-.01))return false;
+   else if(street.touches(b,x,z,radius,y+.025,y+height-.01)){
+    return trace?reject(b,b.min.y>y+step?'上方受阻':'前方受阻'):false;
+   }
   }
-  if(next>y&&!clear(x,next,z))return false;
+  if(next>y&&!clear(x,next,z,height,trace?'跨步后空间不足':''))return false;
   feet.set(x,next,z);return true;
  }
  function stepWalk(dx,dz,dt){
-  if((dx||dz)&&!advance(dx,dz)){
+  if((dx||dz)&&!advance(dx,dz,showCollision)){
    // Preserve the tangential component against vertical and diagonal walls.
    const alongX=dx&&advance(dx,0);
    const alongZ=dz&&advance(0,dz);
@@ -551,6 +539,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(vertical>0){
    for(const b of street.nearby(feet.x,feet.z,radius)){
     if(b.min.y>=y+height-.01&&b.min.y<next+height&&street.touches(b,feet.x,feet.z,radius,y+height-.01,next+height)){
+     if(showCollision)reject(b,'跳跃碰头');
      next=Math.max(y,b.min.y-height);vertical=0;
     }
    }
@@ -647,7 +636,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
    return;
   }
   if(!active)return;
-  if(!['KeyW','KeyA','KeyS','KeyD','KeyC','KeyV','KeyF','KeyR','Space','ShiftLeft','ShiftRight',
+  if(!['KeyW','KeyA','KeyS','KeyD','KeyC','KeyV','KeyF','KeyR','KeyB','Space','ShiftLeft','ShiftRight',
    'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Delete'].includes(e.code))return;
   e.preventDefault();e.stopImmediatePropagation();keys.add(e.code);
   if(e.repeat)return;
@@ -655,6 +644,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   if(e.code==='KeyC')toggleCrouch();
   if(e.code==='KeyF')toggleFly();
   if(e.code==='KeyR')reset();
+  if(e.code==='KeyB')toggleCollision();
   if(e.code==='Space')jump();
  },true);
  window.addEventListener('keyup',e=>keys.delete(e.code),true);
@@ -737,7 +727,7 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
  onCanvas('dblclick',e=>{
   block(e);
   if(!active||e.button!==0)return;
-  exit();panorama();
+  exit();if(!document.body.hasAttribute('data-home'))panorama();
  });
  function dragStick(e){
   if(e.pointerId!==stickId)return;
@@ -752,5 +742,6 @@ function installExploration({scene,camera,controls,renderer,render,unit,district
   button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);keys.add(code);if(button===up)jump()};
   button.onlostpointercapture=()=>keys.delete(code);
  }
- return {get active(){return active},get picking(){return picking},resize};
+ return {get active(){return active},get picking(){return picking},resize,
+  start:e=>begin(null,e),stop(){if(picking)setPick(false);exit()}};
 }
